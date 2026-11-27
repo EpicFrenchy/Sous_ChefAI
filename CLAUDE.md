@@ -23,13 +23,14 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/vision` | Container / mixing detector interfaces and simulators |
 | `backend/app/voice` | Voice input / speech output interfaces, simulators, deterministic intent parser |
 | `backend/app/runtime.py` | Edge runtime: wires bus + engine, executes actions (timers, tracking) |
-| `backend/app/scenarios` | YAML scenario DSL and runner |
+| `backend/app/scenarios` | `Simulation` harness (FakeClock + all simulators), YAML scenario DSL and runner |
 | `backend/app/storage` | JSONL session log and replayer |
 | `backend/app/recipes` | Recipe loading and validator CLI |
 | `backend/app/console` | Terminal dev console (text as the voice channel) |
 | `backend/app/api` | FastAPI app (only `/health` for now) |
-| `backend/tests` | unit / property / scenarios / golden tests |
-| `data/` | `densities.json`, `recipes/`, `scenarios/`, `golden/` |
+| `backend/tests` | `unit/`, `property/` (hypothesis), `scenarios/` (YAML + console e2e), `golden/` (replay) |
+| `scripts/` | `export_schemas.py`, `make_golden.py` |
+| `data/` | `densities.json`, `recipes/`, `scenarios/` (YAML), `golden/` (replay logs), `console/` (console demo scripts) |
 | `docs/` | `architecture.md`, `engine_rules.md`, JSON schemas, density and recipe TODOs |
 | `frontend/`, `firmware/` | Placeholders |
 
@@ -37,10 +38,11 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 - `make setup`: install deps (uv) and pre-commit hook
 - `make test` / `make lint` / `make typecheck` / `make ci` (all three)
 - `make dev`: run the API with reload
-- `make console`: terminal session with the pancake recipe
+- `make console`: interactive terminal session (pancakes). `make demo` runs both recipes from scripts.
 - `make scenarios`: run every YAML scenario
 - `make schemas`: regenerate `docs/schemas/*.json`
-- `make validate-recipes`, `make golden` (regenerate replay golden files)
+- `make validate-recipes`, `make golden` (regenerate replay golden files after an intended behavior change)
+- `cd backend && uv run python -m app.storage.replay LOG.jsonl`: replay a session log
 
 ## Coding conventions
 - Type hints everywhere; `mypy --strict` for `app.engine`, `app.domain`, `app.units`.

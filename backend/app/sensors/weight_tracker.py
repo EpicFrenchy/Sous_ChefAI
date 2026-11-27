@@ -66,6 +66,7 @@ class WeightTracker:
         self._hist: deque[tuple[float, float]] = deque()
         self.filtered: float | None = None
         self.tare_g = 0.0
+        self._tare_pending = False
         self.target: float | None = None
         self.tolerance = 0.0
         self._band = self.p.stable_band_g
@@ -81,9 +82,16 @@ class WeightTracker:
 
     # --- commands from engine actions ------------------------------------------------
     def tare(self) -> None:
-        """Zero on the current filtered gross weight."""
-        if self.filtered is not None:
+        """Zero on the current filtered gross weight.
+
+        If the filter has no full window yet (e.g. a tare right at session start), the tare is
+        deferred to the first full window, and tracking events are held back until then.
+        """
+        if self.filtered is not None and len(self._raw) == self.p.median_n:
             self.tare_g = self.filtered
+            self._tare_pending = False
+        else:
+            self._tare_pending = True
 
     def start(self, target: float, tolerance: float) -> None:
         """Track a pour toward ``target`` net grams."""
@@ -136,6 +144,10 @@ class WeightTracker:
         self._raw.append(r.grams)
         self.filtered = statistics.median(self._raw)
         self._hist.append((t, self.filtered))
+        if self._tare_pending:
+            if len(self._raw) < self.p.median_n:
+                return out
+            self.tare()
         stable = self._stable(t)
 
         # Bowl lifted / replaced.

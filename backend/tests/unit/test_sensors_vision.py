@@ -315,3 +315,15 @@ def test_tracker_slow_trickle_into_small_target_is_not_stable_early() -> None:
     assert t >= 1.5 + 2.8  # not while the trickle is still well under way
     # Within the declared tolerance; median lag + tare noise make tiny pours read slightly low.
     assert isinstance(e, TargetReached) and e.grams == pytest.approx(6, abs=1.0)
+
+
+def test_tracker_tare_before_any_reading_is_deferred() -> None:
+    s = SimulatedScale(seed=8)
+    tr = WeightTracker()
+    tr.tare()  # engine tares at session start, before the first sample
+    tr.start(227, 6.8)
+    s.pour(2, 227, 40)
+    ts = types(run_scale(s, tr, 12))
+    assert Overshoot not in ts
+    assert ts.count(TargetReached) == 1
+    assert tr.tare_g == pytest.approx(350, abs=1.5)

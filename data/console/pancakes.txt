@@ -1,0 +1,25 @@
+# Full pancake session for the terminal console: python -m app.console --recipe pancakes --script ../data/console/pancakes.txt
+done
+:show
+:fill
+:show sugar
+# Oops, that's the sugar. Get the baking powder.
+:show baking powder
+:fill
+:show
+:fill
+:show
+:fill
+:mix 20
+done
+:fill
+repeat
+done
+:fill
+:mix 25
+how much time is left?
+:wait 300
+:wait 120
+:wait 90
+done
+done

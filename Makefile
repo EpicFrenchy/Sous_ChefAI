@@ -1,4 +1,4 @@
-.PHONY: setup test lint format typecheck dev console scenarios schemas validate-recipes golden ci
+.PHONY: setup test lint format typecheck dev console demo scenarios schemas validate-recipes golden ci
 
 BACKEND := backend
 UV := cd $(BACKEND) && uv run
@@ -26,7 +26,11 @@ dev:
 	$(UV) uvicorn app.api.main:app --reload
 
 console:
-	$(UV) python -m app.console --recipe ../data/recipes/pancakes.json
+	$(UV) python -m app.console --recipe pancakes
+
+demo:
+	$(UV) python -m app.console --recipe pancakes --script ../data/console/pancakes.txt
+	$(UV) python -m app.console --recipe chocolate_chip_cookies --script ../data/console/cookies.txt
 
 scenarios:
 	$(UV) python -m app.scenarios ../data/scenarios

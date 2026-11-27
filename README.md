@@ -14,7 +14,9 @@ make ci
 ```
 
 ```bash
-make console
+make demo
 ```
 
-See `CLAUDE.md` for design decisions and `docs/architecture.md` for the data flow.
+Runs both recipes end to end in the terminal console from scripts. Use `make console` to type commands yourself.
+
+See `CLAUDE.md` for design decisions, `docs/architecture.md` for the data flow, `docs/engine_rules.md` for the dialogue rules, and `PROGRESS.md` for status.

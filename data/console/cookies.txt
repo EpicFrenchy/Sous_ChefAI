@@ -1,0 +1,29 @@
+# Full cookie session for the terminal console: python -m app.console --recipe chocolate_chip_cookies --script ../data/console/cookies.txt
+done
+:fill
+:show
+:fill
+:show
+:pour 175
+# Too much brown sugar: spoon some out.
+too much
+:remove 14
+:mix 100
+done
+done
+:mix 40
+:show
+:fill
+:show
+:fill
+:show
+:fill
+:mix 25
+:show
+:fill
+:mix 15
+done
+how much time is left?
+:wait 600
+:wait 120
+done

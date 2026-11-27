@@ -1,0 +1,105 @@
+# Architecture
+
+Sous Chef AI is a **pure, deterministic dialogue engine** surrounded by **edges** that do all the I/O.
+Sensors and perception are behind interfaces with simulators, so the whole system runs and is tested
+with no hardware.
+
+## Data flow
+
+```mermaid
+flowchart LR
+    subgraph Inputs["Inputs (real or simulated)"]
+        SCALE["Load cell<br/>Scale / SimulatedScale"]
+        CAM["Camera<br/>Camera / SimulatedCamera"]
+        MIC["Speech-to-text<br/>VoiceInput / SimulatedVoice"]
+        CLOCK["Clock<br/>RealClock / FakeClock"]
+    end
+
+    subgraph Perception["Edge perception (heuristics live here)"]
+        WT["WeightTracker<br/>median filter, stability,<br/>overshoot hold, lift/disconnect"]
+        AR["ArucoContainerDetector<br/>tag debounce + registry"]
+        MX["HeuristicMixingDetector<br/>motion + texture plateau<br/>(HEURISTIC)"]
+        IP["Intent parser<br/>deterministic rules<br/>(+ optional LLM fallback)"]
+    end
+
+    BUS(("EventBus<br/>typed pub/sub<br/>per-type overflow policy"))
+
+    subgraph Runtime["SessionRuntime (edge)"]
+        RT["feeds events one at a time<br/>executes actions"]
+        ENG["Engine: step(state, event)<br/>→ (state, actions)<br/>PURE: no I/O, no clock reads"]
+    end
+
+    subgraph Outputs
+        TTS["SpeechOutput<br/>priority / preemption"]
+        UI["Display (ShowStep)"]
+        TIM["Timers via Clock.call_later"]
+        LOG[("JSONL session log")]
+    end
+
+    SCALE --> WT --> BUS
+    CAM --> AR --> BUS
+    CAM --> MX --> BUS
+    MIC --> IP --> BUS
+    CLOCK -. stamps ts_mono / ts_wall .-> BUS
+    BUS --> RT
+    RT <--> ENG
+    RT --> TTS
+    RT --> UI
+    RT --> TIM
+    TIM -- TimerFired --> BUS
+    RT -- Tare / Start/StopWeightTracking --> WT
+    RT -- Start/StopMixingDetection --> MX
+    RT -- every event + its actions --> LOG
+    LOG -. replay: events into a fresh engine .-> ENG
+```
+
+## Layers
+
+| Layer | Package | I/O? | Notes |
+|---|---|---|---|
+| Domain models | `app.domain` | no | Pydantic v2. Recipe, CompletionCondition, Event and Action unions. JSON Schemas in `docs/schemas/`. |
+| Units and densities | `app.units` | reads `densities.json` | `grams_for` returns grams plus a confidence, or None. |
+| **Engine** | `app.engine` | **never** | `step(state, event)`. Time comes only from `event.ts_mono`. Enforced by import-linter and an AST test. |
+| Bus and clock | `app.events` | asyncio | Bounded per-subscriber queues. Safety and state events are never dropped. |
+| Perception | `app.sensors`, `app.vision`, `app.voice` | yes | Interfaces, simulators and the edge heuristics. |
+| Runtime | `app.runtime` | yes | Executes actions; the only place timers are scheduled. |
+| Recipes | `app.recipes` | yes | Loader computes grams at load time; validator CLI. |
+| Storage | `app.storage` | yes | JSONL log, replay. |
+| Tooling | `app.scenarios`, `app.console` | yes | YAML scenarios, terminal console. |
+
+## Where each design decision is enforced
+
+| # | Decision | Enforced by |
+|---|---|---|
+| 1 | ArUco containers, not visual powder classification | `app/vision/aruco.py` is the only container identification path. No image classifier exists. |
+| 2 | Weight from load cell; volume to grams via a cited table | `data/densities.json` (every entry has `source`); `tests/unit/test_units.py::test_every_entry_is_cited_and_has_a_value` |
+| 3 | Interfaces with simulators | `Scale`, `Camera`, `VoiceInput`, `SpeechOutput`, `Clock` protocols. All tests and the console use simulators. |
+| 4 | Pure engine | import-linter contract (`make lint`); `tests/unit/test_engine_purity.py`; hypothesis determinism property |
+| 5 | Templated speech; no LLM in the speaking path | All text comes from `app/engine/templates.py`. The LLM hook is only `IntentFallback`, which returns an intent, never words. |
+| 6 | JSONL log, deterministic replay | `app/storage`; golden logs in `data/golden/`; console logs replay identically (`tests/scenarios/test_console.py`) |
+| 7 | Honest about heuristics | See the table below |
+
+## Reliable vs heuristic
+
+| Signal | Status | Why / mitigation |
+|---|---|---|
+| ArUco tag identity | **Reliable** | Fiducial markers are designed for unambiguous detection. Debounced over 3 frames. User can override by voice; overrides are logged. |
+| Weight (load cell) | **Reliable** | It is a measurement. The edge filtering (median, stability band, overshoot hold) is tunable, and very small targets (a few grams) can read up to about 1 g low (see `weight_tracker.py`). Below 5 g the engine does not weigh at all. |
+| Volume to grams | **Approximate** | Depends on the density table. Scooped vs spooned flour differs by about 20%. Every computed value carries a confidence. |
+| Mixing done | **HEURISTIC** | Motion plus texture-change plateau is a proxy. The engine enforces min time, falls back to asking after max time, and logs `vision_inconclusive`. |
+| Voice intent | **Rule-based** | Keyword and regex rules. Unknown phrases get a help prompt. An LLM fallback can be plugged in for intent only. |
+
+## Determinism and replay
+- The engine is a pure function, and the runtime processes one event at a time (`post` → `pump`, draining the bus after each).
+- The `Simulation` harness advances a `FakeClock` in fixed ticks with a fixed order: timers, voice, raw events, scale, camera, then processing. All simulators are seeded.
+- The session log embeds the recipe and config, and records each consumed event followed by its actions. `replay()` feeds the events into a fresh engine on a `FakeClock` and compares actions group by group.
+- Golden logs are regression tests: if engine behavior changes, `test_scenario_still_produces_golden_log` fails. If the change is intended, run `make golden` and review the diff.
+
+## Bus overflow policy
+`NEVER_DROP` (backpressure: the publisher waits) applies to every safety event (`TimerFired`, `ScaleDisconnected`) and every
+state-changing event. `DROP_OLDEST` applies only to superseded telemetry (`PourProgress`, `WeightStable`, `MixingPlateau`).
+Handler exceptions are isolated per subscriber and counted. See `app/events/bus.py`.
+
+## Not built yet
+Real hardware drivers (HX711 firmware, OpenCV ArUco, STT/TTS), the FastAPI session API, the React frontend,
+and LLM-based recipe parsing and post-session notes. Each slots in behind an existing interface.
