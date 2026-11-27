@@ -1,0 +1,72 @@
+{
+  "done": {
+    "segments": [
+      {
+        "text": "Done.",
+        "start_s": 0.63,
+        "end_s": 0.85
+      }
+    ],
+    "duration_s": 1.88
+  },
+  "repeat_that": {
+    "segments": [
+      {
+        "text": "Repeat that.",
+        "start_s": 0.63,
+        "end_s": 1.21
+      }
+    ],
+    "duration_s": 2.24
+  },
+  "time_left": {
+    "segments": [
+      {
+        "text": "How much time is left?",
+        "start_s": 0.63,
+        "end_s": 1.78
+      }
+    ],
+    "duration_s": 2.81
+  },
+  "override_flour": {
+    "segments": [
+      {
+        "text": "No, this is flour.",
+        "start_s": 0.63,
+        "end_s": 2.05
+      }
+    ],
+    "duration_s": 3.08
+  },
+  "short_pause": {
+    "segments": [
+      {
+        "text": "Okay.",
+        "start_s": 0.63,
+        "end_s": 1.04
+      },
+      {
+        "text": "Next.",
+        "start_s": 1.35,
+        "end_s": 1.7
+      }
+    ],
+    "duration_s": 2.73
+  },
+  "long_pause": {
+    "segments": [
+      {
+        "text": "Skip.",
+        "start_s": 0.63,
+        "end_s": 1.0
+      },
+      {
+        "text": "Go back.",
+        "start_s": 2.26,
+        "end_s": 2.65
+      }
+    ],
+    "duration_s": 3.68
+  }
+}

@@ -9,6 +9,11 @@ dependencies = [
     "pydantic>=2.6",
     "pyyaml>=6.0",
     "numpy>=2.4.6",
+    "onnxruntime>=1.32.0",
+    "webrtcvad-wheels>=2.0.14.post1",
+    "faster-whisper>=1.2.1",
+    "piper-tts>=1.8.0",
+    "rapidfuzz>=3.14.6",
 ]
 
 [dependency-groups]
@@ -63,6 +68,10 @@ warn_unused_ignores = true
 [[tool.mypy.overrides]]
 module = ["app.engine.*", "app.domain.*", "app.units.*"]
 strict = true
+
+[[tool.mypy.overrides]]
+module = ["onnxruntime.*", "webrtcvad", "piper.*", "faster_whisper.*", "ctranslate2.*", "huggingface_hub.*"]
+ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = ["tests.*"]

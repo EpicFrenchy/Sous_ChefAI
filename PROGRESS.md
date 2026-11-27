@@ -29,8 +29,18 @@ Plan: browser capture with AEC/NS/AGC, 16 kHz PCM over WebSocket, VAD, STT, inte
   - Tests: 29 vitest, 20 pytest, and 3 real-Chromium tests with a fake mic.
   - Bugs the browser test caught: the worklet's batch was detached after transfer (length 0), so only one message ever went out; and a successful connect wiped the mic-permission error from the page.
 
+- **V2 VAD and endpointing (done)**:
+  - Silero VAD v5 on onnxruntime (vendored ONNX, MIT, no torch), with WebRTC VAD as the fallback and a scripted VAD for tests.
+  - Endpointer with hysteresis, start/end/min/max/pre-roll settings, and per-utterance timing records (logged and sent as `metrics`).
+  - `VoiceSettings` with `VOICE_*` environment overrides; `VoicePipeline` wired into `/ws/voice`.
+  - Committed CC0 speech fixtures with ground-truth boundaries.
+  - Network: the Sous_ChefAI environment now allows Hugging Face plus its CDN host for model downloads (`make models`).
+  - Findings:
+    - A synthesized "Done." is 230 ms of speech, so `min_utterance_ms` defaults to 150, not 250.
+    - Piper's `lessac` voice has a restrictive dataset license, so the default assistant voice is CC0 `joe`.
+
 ## In progress
-- V2 VAD and endpointing
+- V3 STT
 
 ## Next (later prompts)
 - Real adapters behind the existing interfaces: HX711 serial scale, OpenCV ArUco and mixing features, STT/TTS.

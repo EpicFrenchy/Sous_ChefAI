@@ -1,5 +1,5 @@
 .PHONY: setup test lint format typecheck dev console demo scenarios schemas validate-recipes golden ci \
-	fe-setup fe-test fe-lint fe-typecheck fe-build fe-ci test-browser voice-dev
+	fe-setup fe-test fe-lint fe-typecheck fe-build fe-ci test-browser voice-dev models audio-fixtures
 
 BACKEND := backend
 UV := cd $(BACKEND) && uv run
@@ -75,3 +75,11 @@ test-browser: fe-build
 # Build the debug page and serve it with the API on http://localhost:8000/debug.html
 voice-dev: fe-build
 	$(UV) uvicorn app.api.main:app --host 127.0.0.1 --port 8000
+
+# Download STT/TTS models into $SOUS_CHEF_MODELS (default ~/.cache/sous_chef/models).
+models:
+	$(UV) python ../scripts/fetch_models.py
+
+# Regenerate the committed CC0 speech fixtures used by the VAD tests.
+audio-fixtures:
+	$(UV) python ../scripts/make_audio_fixtures.py

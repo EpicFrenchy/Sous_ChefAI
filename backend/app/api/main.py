@@ -9,7 +9,9 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.ws import router as ws_router
 from app.events.clock import RealClock
-from app.voice.transport import LevelOnlyConsumer, VoiceSessionRegistry
+from app.voice.config import VoiceSettings
+from app.voice.pipeline import VoicePipeline
+from app.voice.transport import VoiceSessionRegistry
 
 FRONTEND_DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
 
@@ -20,8 +22,9 @@ def create_app(
     """Build the app. Tests pass their own registry (fake clock, fake pipeline)."""
     app = FastAPI(title="Sous Chef AI")
     clock = RealClock()
+    settings = VoiceSettings.from_env()
     app.state.voice_registry = registry or VoiceSessionRegistry(
-        clock, lambda outbox, _sid: LevelOnlyConsumer(outbox, clock)
+        clock, lambda outbox, _sid: VoicePipeline(outbox, clock, settings)
     )
 
     @app.get("/health")

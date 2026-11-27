@@ -58,3 +58,16 @@ def test_permission_denied_is_shown(live_server, browser_factory) -> None:  # ty
     page.click("#start")
     page.wait_for_function("window.__voiceDebug.error !== ''", timeout=5_000)
     assert "permission" in page.evaluate("window.__voiceDebug.error").lower()
+
+
+def test_vad_detects_speech_through_the_browser(live_server, browser_factory) -> None:  # type: ignore[no-untyped-def]
+    """Speech fixture as the fake mic -> browser AEC/NS/AGC + resampler -> server VAD."""
+    fixture = Path(__file__).resolve().parents[1] / "fixtures" / "audio" / "long_pause.wav"
+    browser = browser_factory(fixture)
+    page = browser.new_page()
+    page.goto(f"{live_server.url}/debug.html?autostart")
+    page.wait_for_function("window.__voiceDebug.conn === 'open'", timeout=10_000)
+    # Each utterance produces an endpoint_delay metric once the endpointer fires.
+    page.wait_for_function("'endpoint_delay' in window.__voiceDebug.metrics", timeout=15_000)
+    delay = page.evaluate("window.__voiceDebug.metrics.endpoint_delay")
+    assert 400 <= delay <= 700
