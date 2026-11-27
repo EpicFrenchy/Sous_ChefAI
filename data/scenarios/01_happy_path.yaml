@@ -1,0 +1,41 @@
+name: happy_path
+description: Every step completes the normal way; the oven timer outlives the steps.
+recipe: test_mini
+duration: 400
+timeline:
+  - {at: 0.5, voice: "let's start"}
+  - {at: 2, show_tag: 1}
+  - {at: 3.5, pour: {grams: 120, rate: 30}}
+  - {at: 10, show_tag: 2}
+  - {at: 11.5, pour: {grams: 99, rate: 30}}
+  - {at: 18, voice: "done"}            # salt: below scale resolution
+  - {at: 21, voice: "done"}            # matcha: unknown density
+  - {at: 23, pour: {grams: 118.3, rate: 30}}   # water: untagged, pour directly
+  - {at: 30, mix: {duration: 30, converge_tau: 4}}
+  - {at: 85, voice: "done"}            # serve
+expect:
+  - step: flour
+  - speak: "we need 120 grams"
+  - speak: "Pour it into the bowl"
+  - speak: "Almost there"
+    priority: cue
+  - speak: "Stop."
+  - step: sugar
+  - speak: "Stop."
+  - step: salt
+  - speak: "below what the scale can measure reliably"
+  - step: matcha
+  - speak: "don't have a reliable weight for matcha powder"
+  - step: water
+  - speak: "Stop."
+  - step: mix
+  - speak: "well mixed"
+  - step: rest
+  - speak: "Resting timer is done!"
+    priority: safety
+  - step: serve
+  - speak: "I'll let you know when the Oven timer is done"
+  - speak: "Oven timer is done!"
+    priority: safety
+  - ended: completed
+  - no_speak: "Please get the"

@@ -1,0 +1,18 @@
+name: bowl_lifted_mid_pour
+description: Half the flour is in when the bowl is lifted off the scale and put back; the pour then finishes.
+recipe: test_mini
+duration: 30
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 2, show_tag: 1}
+  - {at: 3.5, pour: {grams: 60, rate: 30}}
+  - {at: 7, lift: true}
+  - {at: 10, replace: true}
+  - {at: 12, pour: {grams: 60, rate: 30}}
+expect:
+  - speak: "The bowl is off the scale"
+    priority: correction
+  - speak: "60 grams so far"
+  - speak: "Stop."
+  - step: sugar
+  - no_speak: "grams over"

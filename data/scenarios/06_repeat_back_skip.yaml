@@ -1,0 +1,25 @@
+name: repeat_back_and_skip
+description: Repeat is verbatim; skip moves on; back re-announces; going back to a weighed step says it can't be undone.
+recipe: test_mini
+duration: 40
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 1.5, voice: "sorry, can you repeat that?"}
+  - {at: 3, show_tag: 1}
+  - {at: 4.5, pour: {grams: 120, rate: 30}}
+  - {at: 14, voice: "skip"}
+  - {at: 16, voice: "go back"}
+  - {at: 18, voice: "go back"}
+  - {at: 20, voice: "continue"}
+expect:
+  - speak: "First, the all-purpose flour. Grab the container: we need 120 grams."
+  - speak: "First, the all-purpose flour. Grab the container: we need 120 grams."
+  - step: sugar
+  - note: step_skipped
+  - step: salt
+  - note: step_back
+  - step: sugar
+  - speak: "Next, 99 grams of granulated sugar."
+  - step: flour
+  - speak: "can't take it back out of the bowl"
+  - step: sugar

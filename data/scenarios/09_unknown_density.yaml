@@ -1,0 +1,16 @@
+name: unknown_density_ingredient
+description: Matcha has no density entry, so the step uses voice confirmation and says why. Showing its container does nothing.
+recipe: test_mini
+duration: 20
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 2, voice: "skip"}
+  - {at: 4, voice: "skip"}
+  - {at: 6, voice: "skip"}
+  - {at: 7, show_tag: 4}
+  - {at: 10, voice: "ready"}
+expect:
+  - step: matcha
+  - speak: "I don't have a reliable weight for matcha powder, so just say done when it's in"
+  - step: water
+  - no_speak: "Pour it into the bowl"

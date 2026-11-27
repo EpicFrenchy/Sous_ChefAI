@@ -1,0 +1,20 @@
+name: mixing_detection_fails_falls_back_to_time
+description: The camera never sees the batter settle (bad lighting). After max_seconds the engine asks the cook and logs that vision did not conclude.
+recipe: test_mini
+duration: 90
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 2, voice: "skip"}
+  - {at: 4, voice: "skip"}
+  - {at: 6, voice: "skip"}
+  - {at: 8, voice: "skip"}
+  - {at: 10, voice: "skip"}
+  - {at: 11, mix: {duration: 70, converge_tau: null}}
+  - {at: 60, voice: "done"}
+expect:
+  - step: mix
+  - note: vision_inconclusive
+  - speak: "I can't tell from the camera whether it's mixed"
+  - note: mixing_user_confirmed
+  - step: rest
+  - no_speak: "well mixed"

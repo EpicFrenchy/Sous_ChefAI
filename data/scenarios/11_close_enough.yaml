@@ -1,0 +1,15 @@
+name: close_enough_override
+description: The cook stops at 100 g of 120 g and says close enough. The engine accepts and logs it.
+recipe: test_mini
+duration: 20
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 2, show_tag: 1}
+  - {at: 3.5, pour: {grams: 100, rate: 30}}
+  - {at: 9, voice: "that's close enough"}
+expect:
+  - speak: "Almost there."
+  - note: close_enough
+  - speak: "Okay, close enough."
+  - step: sugar
+  - no_speak: "Stop."

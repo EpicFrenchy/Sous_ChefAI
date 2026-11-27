@@ -1,0 +1,19 @@
+name: paused_session
+description: Pause mid-pour. The target is reached while paused (stop is still said), timers keep running, time left is answered, resume advances.
+recipe: test_mini
+duration: 40
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 2, show_tag: 1}
+  - {at: 3.5, pour: {grams: 120, rate: 20}}
+  - {at: 5, voice: "pause"}
+  - {at: 20, voice: "how much time is left?"}
+  - {at: 25, voice: "resume"}
+expect:
+  - speak: "Paused. Timers keep running."
+  - speak: "I'll wait until you say continue"
+  - speak: "Oven: 4 minutes 41 seconds left."
+  - speak: "Okay, let's go on."
+  - step: sugar
+    by: 25.5
+  - no_speak: "Almost there"

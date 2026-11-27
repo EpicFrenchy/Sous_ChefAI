@@ -10,11 +10,13 @@
 
 - M5 Dialogue state machine: pure `step(state, event)` (time from `event.ts_mono`), step plans with VoiceConfirm fallback (unknown density / <5 g / no scale), container cooldown and override, pour cues/stop/overshoot/close-enough, mixing min/max via internal timers, parallel timers with SAFETY interrupt and reminder, pause/wait/continue, back with can't-un-pour handling, voice debounce, finishing-while-timers-run. 55 behavior tests plus 5 hypothesis properties (validity, no advance without completion/skip, TimerFired never lost, repeat identity, determinism). Rules in docs/engine_rules.md.
 
+- M6 Simulators and scenario DSL: Scale/Camera/Voice/Speech interfaces; SimulatedScale (pours, noise, drift, bumps, lift/replace, disconnect, saturation spikes), WeightTracker (median filter, stability, overshoot hold, lift/disconnect detection), ArUco detector with debounce + registry, HeuristicMixingDetector (motion + texture plateau), deterministic intent parser with optional fallback hook, SpeechScheduler implementing the preemption rules, SessionRuntime (edge executor), Simulation harness, YAML DSL + runner (`make scenarios`). 14 scenarios, all passing, also run under pytest. Intent-parser bug found by a scenario ("that's close enough" parsed as a container override) and fixed.
+
 ## In progress
-- M6 Simulators and scenario DSL
+- M7 Session log and replay
 
 ## Next
-- M7 Log + replay, M8 Recipes, M9 Console
+- M8 Recipes, M9 Console
 
 ## Open questions
 - The density source (King Arthur Baking ingredient weight chart) cannot be reached from this cloud session (network allowlist). A personal `Sous_ChefAI` cloud environment allowing that host was created, but the fetch tool still could not resolve it and a direct download was blocked by the session's permission policy. So 39 of 40 values are from memory and flagged `needs_verification`; see docs/density_todo.md. Only water is derived (not recalled).

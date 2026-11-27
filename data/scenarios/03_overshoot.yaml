@@ -1,0 +1,17 @@
+name: overshoot_then_remove_some
+description: The cook pours 20 g too much, says they will take some out, spoons out 18 g.
+recipe: test_mini
+duration: 30
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 2, show_tag: 1}
+  - {at: 3.5, pour: {grams: 140, rate: 30}}
+  - {at: 10, voice: "too much, I'll take some out"}
+  - {at: 11, remove: {grams: 18, rate: 6}}
+expect:
+  - speak: "grams over"
+    priority: correction
+  - speak: "Take a little out"
+  - speak: "That's right now."
+  - step: sugar
+  - count: {speak: "grams over", n: 1}

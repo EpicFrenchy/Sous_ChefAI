@@ -1,0 +1,18 @@
+name: wrong_container_then_correct
+description: Sugar is held up while flour is expected, twice within the cooldown, then salt, then flour.
+recipe: test_mini
+duration: 30
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 2, show_tag: 2}          # sugar: corrected
+  - {at: 5, show_tag: 2}          # sugar again within 10 s: cooldown, silent
+  - {at: 7, show_tag: 3}          # salt: different tag, corrected immediately
+  - {at: 9, show_tag: 1}          # flour: accepted
+  - {at: 10.5, pour: {grams: 120, rate: 30}}
+expect:
+  - speak: "That's granulated sugar. Please get the all-purpose flour."
+    priority: correction
+  - speak: "That's table salt. Please get the all-purpose flour."
+  - speak: "Got the all-purpose flour. Pour it into the bowl."
+  - step: sugar
+  - count: {speak: "That's granulated sugar", n: 1}

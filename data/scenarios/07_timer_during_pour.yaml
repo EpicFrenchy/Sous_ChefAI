@@ -1,0 +1,17 @@
+name: timer_fires_during_pour
+description: A user timer fires mid-pour. The alert interrupts with SAFETY priority, then a reminder; the pour completes normally.
+recipe: test_mini
+duration: 60
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 1, voice: "set a timer for 10 seconds for the eggs"}
+  - {at: 2, show_tag: 1}
+  - {at: 3, pour: {grams: 120, rate: 4}}
+expect:
+  - speak: "Timer set for 10 seconds."
+  - speak: "Got the all-purpose flour"
+  - speak: "Eggs timer is done!"
+    priority: safety
+  - speak: "Back to step 1."
+  - speak: "Stop."
+  - step: sugar

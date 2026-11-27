@@ -1,0 +1,15 @@
+name: container_override
+description: The camera reads a tag the registry does not know (a relabeled jar). The cook says "no, this is the flour" and the override is logged.
+recipe: test_mini
+duration: 20
+containers: {9: "cocoa powder"}
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 2, show_tag: 9}
+  - {at: 4, voice: "no, this is the flour"}
+  - {at: 5, pour: {grams: 120, rate: 30}}
+expect:
+  - speak: "That's cocoa powder. Please get the all-purpose flour."
+  - note: container_override
+  - speak: "Okay, I'll treat that as the all-purpose flour."
+  - step: sugar

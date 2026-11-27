@@ -1,0 +1,21 @@
+name: rapid_duplicate_events
+description: A flickering container, a double "done", and duplicate raw TargetReached events must each act only once.
+recipe: test_mini
+duration: 30
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 2, show_tag: 1, show_for: 0.4}
+  - {at: 2.5, show_tag: 1, show_for: 0.4}
+  - {at: 4, pour: {grams: 120, rate: 30}}
+  - {at: 12, event: {type: target_reached, grams: 120, target_grams: 120}}
+  - {at: 12, event: {type: target_reached, grams: 120, target_grams: 120}}
+  - {at: 14, voice: "skip"}
+  - {at: 16, voice: "done"}
+  - {at: 16.3, voice: "done"}
+expect:
+  - step: sugar
+  - step: salt
+  - step: matcha
+  - count: {speak: "Got the all-purpose flour", n: 1}
+  - count: {speak: "Stop. That's", n: 1}
+  - no_speak: "Now 118 grams of water"

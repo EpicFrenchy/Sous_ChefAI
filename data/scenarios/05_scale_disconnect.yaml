@@ -1,0 +1,21 @@
+name: scale_disconnects_mid_step
+description: The scale drops out mid-pour. The cook confirms by voice; the next weight step falls back to voice too; the scale returns.
+recipe: test_mini
+duration: 30
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 2, show_tag: 1}
+  - {at: 3.5, pour: {grams: 50, rate: 30}}
+  - {at: 6, disconnect: 10}
+  - {at: 9, voice: "done, it's all in"}
+  - {at: 18, voice: "finished"}
+expect:
+  - note: scale_disconnected
+  - speak: "I've lost the scale"
+    priority: correction
+  - note: user_confirmed_weight
+  - step: sugar
+  - speak: "because the scale isn't connected"
+  - note: scale_reconnected
+  - speak: "The scale is back."
+  - step: salt
