@@ -1,0 +1,53 @@
+{"config":{"cue_thresholds":[0.8,0.95],"scale_min_reliable_g":5.0,"voice_debounce_s":1.0,"wrong_container_cooldown_s":10.0},"kind":"header","meta":{"scenario":"overshoot_then_remove_some"},"recipe":{"active_time_minutes":5.0,"canonical_key":"test_batter","categories":["baking"],"description":"Exercises every step kind: tagged and untagged weight steps, a tiny quantity, an unknown-density ingredient, mixing, a step timer and a parallel oven timer.","equipment":["mixing bowl","kitchen scale","whisk"],"id":"test_mini","ingredients":[{"container_tag_id":1,"density_key":null,"grams":120.0,"id":"flour","name":"all-purpose flour","notes":null,"quantity":1.0,"unit":"cup"},{"container_tag_id":2,"density_key":null,"grams":99.0,"id":"sugar","name":"granulated sugar","notes":null,"quantity":0.5,"unit":"cup"},{"container_tag_id":3,"density_key":null,"grams":1.5,"id":"salt","name":"table salt","notes":null,"quantity":0.25,"unit":"tsp"},{"container_tag_id":4,"density_key":null,"grams":null,"id":"matcha","name":"matcha powder","notes":null,"quantity":1.0,"unit":"tbsp"},{"container_tag_id":null,"density_key":null,"grams":118.3,"id":"water","name":"water","notes":null,"quantity":0.5,"unit":"cup"}],"servings":1,"source":{"attribution":"Synthetic test fixture","file_name":"test_mini.json","url":null},"steps":[{"action_type":"add","completion":{"kind":"weight_reached","target_grams":null,"tolerance_abs_g":2.0,"tolerance_pct":0.03},"id":"flour","ingredient_refs":["flour"],"instruction_text":"Add 1 cup (120 g) all-purpose flour.","order":1,"spoken_text":"First, the {ingredient}. Grab the container: we need {grams} grams.","starts_timers":[{"id":"oven","label":"Oven","seconds":300.0}]},{"action_type":"add","completion":{"kind":"weight_reached","target_grams":null,"tolerance_abs_g":2.0,"tolerance_pct":0.03},"id":"sugar","ingredient_refs":["sugar"],"instruction_text":"Add 1/2 cup (99 g) sugar.","order":2,"spoken_text":"Next, {grams} grams of {ingredient}.","starts_timers":[]},{"action_type":"add","completion":{"kind":"weight_reached","target_grams":null,"tolerance_abs_g":2.0,"tolerance_pct":0.03},"id":"salt","ingredient_refs":["salt"],"instruction_text":"Add 1/4 teaspoon table salt.","order":3,"spoken_text":"Add {quantity} teaspoon of {ingredient}.","starts_timers":[]},{"action_type":"add","completion":{"kind":"weight_reached","target_grams":null,"tolerance_abs_g":2.0,"tolerance_pct":0.03},"id":"matcha","ingredient_refs":["matcha"],"instruction_text":"Add 1 tablespoon matcha powder.","order":4,"spoken_text":"Add a tablespoon of {ingredient}.","starts_timers":[]},{"action_type":"add","completion":{"kind":"weight_reached","target_grams":null,"tolerance_abs_g":2.0,"tolerance_pct":0.03},"id":"water","ingredient_refs":["water"],"instruction_text":"Add 1/2 cup (118 g) water.","order":5,"spoken_text":"Now {grams} grams of {ingredient}.","starts_timers":[]},{"action_type":"mix","completion":{"kind":"mixing_done","max_seconds":45.0,"min_seconds":10.0},"id":"mix","ingredient_refs":[],"instruction_text":"Whisk until smooth.","order":6,"spoken_text":"Whisk everything until smooth.","starts_timers":[]},{"action_type":"wait","completion":{"kind":"timer_elapsed","label":"Resting","seconds":20.0},"id":"rest","ingredient_refs":[],"instruction_text":"Let the batter rest 20 seconds.","order":7,"spoken_text":"Let the batter rest for 20 seconds.","starts_timers":[]},{"action_type":"other","completion":{"kind":"voice_confirm","prompt":null},"id":"serve","ingredient_refs":[],"instruction_text":"Pour into the pan.","order":8,"spoken_text":"Pour the batter into the pan and say done.","starts_timers":[]}],"title":"Test Batter","total_time_minutes":10.0},"schema_version":1}
+{"event":{"intent":"start","slot":null,"source":"voice","text":"start","ts_mono":0.5,"ts_wall":1700000000.5,"type":"voice_command","value":null},"kind":"event","seq":1}
+{"actions":[{"instruction_text":"Add 1 cup (120 g) all-purpose flour.","order":1,"step_id":"flour","total_steps":8,"type":"show_step"},{"key":"step","priority":30,"text":"First, the all-purpose flour. Grab the container: we need 120 grams.","type":"speak"},{"kind":"recipe","label":"Oven","seconds":300.0,"timer_id":"oven","type":"start_timer"},{"ingredient_id":"flour","ingredient_name":"all-purpose flour","tag_id":1,"type":"expect_container"}],"kind":"actions","seq":1}
+{"event":{"grams":349.8,"source":"scale","ts_mono":0.6,"ts_wall":1700000000.6,"type":"weight_stable"},"kind":"event","seq":2}
+{"actions":[],"kind":"actions","seq":2}
+{"event":{"label":"all-purpose flour","source":"vision","tag_id":1,"ts_mono":2.2,"ts_wall":1700000002.2,"type":"container_presented"},"kind":"event","seq":3}
+{"actions":[{"key":"pour","priority":30,"text":"Got the all-purpose flour. Pour it into the bowl.","type":"speak"},{"type":"tare"},{"target_grams":120.0,"tolerance_g":3.5999999999999996,"type":"start_weight_tracking"}],"kind":"actions","seq":3}
+{"event":{"grams":0.4,"source":"scale","target_grams":120.0,"ts_mono":2.3,"ts_wall":1700000002.3,"type":"pour_progress"},"kind":"event","seq":4}
+{"actions":[],"kind":"actions","seq":4}
+{"event":{"grams":-0.2,"source":"scale","target_grams":120.0,"ts_mono":3.1,"ts_wall":1700000003.1,"type":"pour_progress"},"kind":"event","seq":5}
+{"actions":[],"kind":"actions","seq":5}
+{"event":{"grams":0.7,"source":"scale","target_grams":120.0,"ts_mono":3.7,"ts_wall":1700000003.7,"type":"pour_progress"},"kind":"event","seq":6}
+{"actions":[],"kind":"actions","seq":6}
+{"event":{"grams":8.9,"source":"scale","target_grams":120.0,"ts_mono":4.0,"ts_wall":1700000004.0,"type":"pour_progress"},"kind":"event","seq":7}
+{"actions":[],"kind":"actions","seq":7}
+{"event":{"grams":18.5,"source":"scale","target_grams":120.0,"ts_mono":4.3,"ts_wall":1700000004.3,"type":"pour_progress"},"kind":"event","seq":8}
+{"actions":[],"kind":"actions","seq":8}
+{"event":{"grams":27.0,"source":"scale","target_grams":120.0,"ts_mono":4.6,"ts_wall":1700000004.6,"type":"pour_progress"},"kind":"event","seq":9}
+{"actions":[],"kind":"actions","seq":9}
+{"event":{"grams":36.3,"source":"scale","target_grams":120.0,"ts_mono":4.9,"ts_wall":1700000004.9,"type":"pour_progress"},"kind":"event","seq":10}
+{"actions":[],"kind":"actions","seq":10}
+{"event":{"grams":46.0,"source":"scale","target_grams":120.0,"ts_mono":5.2,"ts_wall":1700000005.2,"type":"pour_progress"},"kind":"event","seq":11}
+{"actions":[],"kind":"actions","seq":11}
+{"event":{"grams":54.4,"source":"scale","target_grams":120.0,"ts_mono":5.5,"ts_wall":1700000005.5,"type":"pour_progress"},"kind":"event","seq":12}
+{"actions":[],"kind":"actions","seq":12}
+{"event":{"grams":63.1,"source":"scale","target_grams":120.0,"ts_mono":5.8,"ts_wall":1700000005.8,"type":"pour_progress"},"kind":"event","seq":13}
+{"actions":[],"kind":"actions","seq":13}
+{"event":{"grams":72.1,"source":"scale","target_grams":120.0,"ts_mono":6.1,"ts_wall":1700000006.1,"type":"pour_progress"},"kind":"event","seq":14}
+{"actions":[],"kind":"actions","seq":14}
+{"event":{"grams":80.8,"source":"scale","target_grams":120.0,"ts_mono":6.4,"ts_wall":1700000006.4,"type":"pour_progress"},"kind":"event","seq":15}
+{"actions":[],"kind":"actions","seq":15}
+{"event":{"grams":89.9,"source":"scale","target_grams":120.0,"ts_mono":6.7,"ts_wall":1700000006.7,"type":"pour_progress"},"kind":"event","seq":16}
+{"actions":[],"kind":"actions","seq":16}
+{"event":{"grams":99.0,"source":"scale","target_grams":120.0,"ts_mono":7.0,"ts_wall":1700000007.0,"type":"pour_progress"},"kind":"event","seq":17}
+{"actions":[{"key":"cue","priority":20,"text":"Almost there.","type":"speak"}],"kind":"actions","seq":17}
+{"event":{"grams":108.3,"source":"scale","target_grams":120.0,"ts_mono":7.3,"ts_wall":1700000007.3,"type":"pour_progress"},"kind":"event","seq":18}
+{"actions":[],"kind":"actions","seq":18}
+{"event":{"grams":116.9,"source":"scale","target_grams":120.0,"ts_mono":7.6,"ts_wall":1700000007.6,"type":"pour_progress"},"kind":"event","seq":19}
+{"actions":[{"key":"cue","priority":20,"text":"Slowly now, just a little more.","type":"speak"}],"kind":"actions","seq":19}
+{"event":{"grams":126.2,"source":"scale","target_grams":120.0,"ts_mono":7.9,"ts_wall":1700000007.9,"type":"pour_progress"},"kind":"event","seq":20}
+{"actions":[],"kind":"actions","seq":20}
+{"event":{"grams":134.9,"source":"scale","target_grams":120.0,"ts_mono":8.2,"ts_wall":1700000008.2,"type":"pour_progress"},"kind":"event","seq":21}
+{"actions":[],"kind":"actions","seq":21}
+{"event":{"grams":138.7,"source":"scale","target_grams":120.0,"ts_mono":8.3,"ts_wall":1700000008.3,"type":"overshoot"},"kind":"event","seq":22}
+{"actions":[{"key":"overshoot","priority":40,"text":"That's about 19 grams over: 139 instead of 120. Say close enough to carry on, or spoon a little out and I'll tell you when it's right.","type":"speak"}],"kind":"actions","seq":22}
+{"event":{"grams":140.1,"source":"scale","ts_mono":8.8,"ts_wall":1700000008.8,"type":"weight_stable"},"kind":"event","seq":23}
+{"actions":[],"kind":"actions","seq":23}
+{"event":{"intent":"remove_some","slot":null,"source":"voice","text":"too much, I'll take some out","ts_mono":10.0,"ts_wall":1700000010.0,"type":"voice_command","value":null},"kind":"event","seq":24}
+{"actions":[{"key":"remove_some","priority":20,"text":"Okay. Take a little out and I'll tell you when it's right.","type":"speak"}],"kind":"actions","seq":24}
+{"event":{"grams":122.4,"source":"scale","ts_mono":14.7,"ts_wall":1700000014.7,"type":"weight_stable"},"kind":"event","seq":25}
+{"actions":[],"kind":"actions","seq":25}
+{"event":{"grams":122.4,"source":"scale","target_grams":120.0,"ts_mono":14.7,"ts_wall":1700000014.7,"type":"target_reached"},"kind":"event","seq":26}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":20,"text":"That's right now.","type":"speak"},{"instruction_text":"Add 1/2 cup (99 g) sugar.","order":2,"step_id":"sugar","total_steps":8,"type":"show_step"},{"key":"step","priority":30,"text":"Next, 99 grams of granulated sugar.","type":"speak"},{"ingredient_id":"sugar","ingredient_name":"granulated sugar","tag_id":2,"type":"expect_container"}],"kind":"actions","seq":26}

@@ -12,11 +12,13 @@
 
 - M6 Simulators and scenario DSL: Scale/Camera/Voice/Speech interfaces; SimulatedScale (pours, noise, drift, bumps, lift/replace, disconnect, saturation spikes), WeightTracker (median filter, stability, overshoot hold, lift/disconnect detection), ArUco detector with debounce + registry, HeuristicMixingDetector (motion + texture plateau), deterministic intent parser with optional fallback hook, SpeechScheduler implementing the preemption rules, SessionRuntime (edge executor), Simulation harness, YAML DSL + runner (`make scenarios`). 14 scenarios, all passing, also run under pytest. Intent-parser bug found by a scenario ("that's close enough" parsed as a container override) and fixed.
 
+- M7 Session log and replay: JSONL `SessionLogWriter` (self-contained header with recipe + config, schema_version 1, sorted keys, byte-deterministic), strict `parse_log`, `replay()` through a fresh pure engine on a FakeClock with first-divergence reporting, `python -m app.storage.replay`. Golden logs in data/golden/ (`make golden`) with two tests each: replays identically, and the scenario still produces the same log.
+
 ## In progress
-- M7 Session log and replay
+- M8 Hand-authored recipes
 
 ## Next
-- M8 Recipes, M9 Console
+- M9 Console
 
 ## Open questions
 - The density source (King Arthur Baking ingredient weight chart) cannot be reached from this cloud session (network allowlist). A personal `Sous_ChefAI` cloud environment allowing that host was created, but the fetch tool still could not resolve it and a direct download was blocked by the session's permission policy. So 39 of 40 values are from memory and flagged `needs_verification`; see docs/density_todo.md. Only water is derived (not recalled).
