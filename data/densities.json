@@ -1,0 +1,602 @@
+{
+  "schema_version": 1,
+  "description": "Grams per US volume unit (and per item for counted ingredients). Every entry cites a source. needs_verification=true means the number has not been checked against its source.",
+  "ambiguous_aliases": {
+    "salt": {
+      "resolves_to": "table_salt",
+      "reason": "'salt' could be table, kosher or sea salt; per-teaspoon weight differs by up to ~2x. Assuming table salt."
+    },
+    "kosher salt": {
+      "resolves_to": "kosher_salt_diamond_crystal",
+      "reason": "Kosher salt brands differ ~1.7x per teaspoon (Diamond Crystal vs Morton). Assuming Diamond Crystal."
+    }
+  },
+  "entries": [
+    {
+      "key": "all_purpose_flour",
+      "aliases": [
+        "all-purpose flour",
+        "all purpose flour",
+        "flour",
+        "ap flour",
+        "plain flour",
+        "unbleached all-purpose flour"
+      ],
+      "g_per_cup": 120,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "bread_flour",
+      "aliases": [
+        "bread flour"
+      ],
+      "g_per_cup": 120,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "whole_wheat_flour",
+      "aliases": [
+        "whole wheat flour",
+        "wholemeal flour"
+      ],
+      "g_per_cup": 113,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "cake_flour",
+      "aliases": [
+        "cake flour"
+      ],
+      "g_per_cup": 120,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). Less sure of this one than other flours."
+    },
+    {
+      "key": "granulated_sugar",
+      "aliases": [
+        "sugar",
+        "white sugar",
+        "granulated sugar",
+        "caster sugar"
+      ],
+      "g_per_cup": 198,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "brown_sugar_packed",
+      "aliases": [
+        "brown sugar",
+        "light brown sugar",
+        "dark brown sugar",
+        "packed brown sugar"
+      ],
+      "g_per_cup": 213,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). Assumes firmly packed."
+    },
+    {
+      "key": "confectioners_sugar",
+      "aliases": [
+        "confectioners' sugar",
+        "confectioners sugar",
+        "powdered sugar",
+        "icing sugar"
+      ],
+      "g_per_cup": 113,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). Unsifted."
+    },
+    {
+      "key": "butter",
+      "aliases": [
+        "butter",
+        "unsalted butter",
+        "salted butter"
+      ],
+      "g_per_cup": 227,
+      "g_per_tbsp": 14,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). 1 US stick = 1/2 cup = 113 g."
+    },
+    {
+      "key": "vegetable_oil",
+      "aliases": [
+        "vegetable oil",
+        "oil",
+        "canola oil",
+        "neutral oil"
+      ],
+      "g_per_cup": 198,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "olive_oil",
+      "aliases": [
+        "olive oil",
+        "extra virgin olive oil"
+      ],
+      "g_per_cup": 200,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). Less sure; may be listed under vegetable oil only."
+    },
+    {
+      "key": "milk_whole",
+      "aliases": [
+        "milk",
+        "whole milk"
+      ],
+      "g_per_cup": 227,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "water",
+      "aliases": [
+        "water",
+        "warm water",
+        "cold water"
+      ],
+      "g_per_cup": 236.6,
+      "g_per_tbsp": 14.8,
+      "g_per_tsp": 4.9,
+      "source": {
+        "name": "Physical constant: water ≈ 1.00 g/mL near room temperature × US cup = 236.588 mL (NIST Handbook 44 unit definitions)",
+        "url": "https://www.nist.gov/pml/owm/nist-handbook-44-current-edition"
+      },
+      "needs_verification": false,
+      "notes": "Derived, not looked up. Note King Arthur's chart lists 1 cup water as 227 g (rounded to 8 oz)."
+    },
+    {
+      "key": "honey",
+      "aliases": [
+        "honey"
+      ],
+      "g_per_cup": 336,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "maple_syrup",
+      "aliases": [
+        "maple syrup",
+        "pure maple syrup"
+      ],
+      "g_per_cup": 312,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "cocoa_powder",
+      "aliases": [
+        "cocoa",
+        "cocoa powder",
+        "unsweetened cocoa powder",
+        "dutch-process cocoa",
+        "natural cocoa powder"
+      ],
+      "g_per_cup": 84,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "baking_soda",
+      "aliases": [
+        "baking soda",
+        "bicarbonate of soda",
+        "sodium bicarbonate"
+      ],
+      "g_per_tsp": 6,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "baking_powder",
+      "aliases": [
+        "baking powder"
+      ],
+      "g_per_tsp": 4,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "table_salt",
+      "aliases": [
+        "table salt",
+        "fine salt",
+        "iodized salt"
+      ],
+      "g_per_tsp": 6,
+      "source": {
+        "name": "Morton Iodized Table Salt (1/4 tsp = 1.5 g) — product Nutrition Facts serving size",
+        "url": null
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). Fine crystals; densest common salt."
+    },
+    {
+      "key": "kosher_salt_diamond_crystal",
+      "aliases": [
+        "diamond crystal kosher salt",
+        "diamond crystal"
+      ],
+      "g_per_tsp": 2.8,
+      "source": {
+        "name": "Diamond Crystal Kosher Salt (1/4 tsp = 0.7 g) — product Nutrition Facts serving size",
+        "url": null
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). Hollow flakes: roughly half the weight per spoon of Morton kosher."
+    },
+    {
+      "key": "kosher_salt_morton",
+      "aliases": [
+        "morton kosher salt",
+        "morton coarse kosher salt"
+      ],
+      "g_per_tsp": 4.8,
+      "source": {
+        "name": "Morton Coarse Kosher Salt (1/4 tsp = 1.2 g) — product Nutrition Facts serving size",
+        "url": null
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "sea_salt_fine",
+      "aliases": [
+        "fine sea salt",
+        "sea salt"
+      ],
+      "g_per_tsp": 6,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). Fine sea salt varies by brand; least certain salt entry."
+    },
+    {
+      "key": "rolled_oats",
+      "aliases": [
+        "rolled oats",
+        "old-fashioned oats",
+        "old fashioned oats",
+        "oats"
+      ],
+      "g_per_cup": 89,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "quick_oats",
+      "aliases": [
+        "quick oats",
+        "quick-cooking oats"
+      ],
+      "g_per_cup": 89,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). Less sure; may differ from rolled oats."
+    },
+    {
+      "key": "walnuts_chopped",
+      "aliases": [
+        "walnuts",
+        "chopped walnuts"
+      ],
+      "g_per_cup": 113,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "pecans_chopped",
+      "aliases": [
+        "pecans",
+        "chopped pecans"
+      ],
+      "g_per_cup": 113,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "almonds_sliced",
+      "aliases": [
+        "sliced almonds",
+        "almonds"
+      ],
+      "g_per_cup": 86,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). Less sure."
+    },
+    {
+      "key": "chocolate_chips",
+      "aliases": [
+        "chocolate chips",
+        "semisweet chocolate chips",
+        "chocolate chip",
+        "semi-sweet chocolate chips",
+        "milk chocolate chips"
+      ],
+      "g_per_cup": 170,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "cornstarch",
+      "aliases": [
+        "cornstarch",
+        "corn starch",
+        "cornflour"
+      ],
+      "g_per_cup": 112,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "vanilla_extract",
+      "aliases": [
+        "vanilla",
+        "vanilla extract",
+        "pure vanilla extract"
+      ],
+      "g_per_tsp": 4,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "buttermilk",
+      "aliases": [
+        "buttermilk"
+      ],
+      "g_per_cup": 227,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "heavy_cream",
+      "aliases": [
+        "heavy cream",
+        "heavy whipping cream",
+        "double cream"
+      ],
+      "g_per_cup": 227,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "sour_cream",
+      "aliases": [
+        "sour cream"
+      ],
+      "g_per_cup": 227,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "yogurt",
+      "aliases": [
+        "yogurt",
+        "plain yogurt",
+        "greek yogurt"
+      ],
+      "g_per_cup": 227,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). Greek yogurt is likely heavier."
+    },
+    {
+      "key": "egg_large",
+      "aliases": [
+        "egg",
+        "eggs",
+        "large egg",
+        "large eggs"
+      ],
+      "g_per_each": 50,
+      "source": {
+        "name": "USDA FoodData Central — Egg, whole, raw, fresh (1 large = 50 g)",
+        "url": "https://fdc.nal.usda.gov/"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). Without shell."
+    },
+    {
+      "key": "molasses",
+      "aliases": [
+        "molasses"
+      ],
+      "g_per_cup": 340,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "peanut_butter",
+      "aliases": [
+        "peanut butter",
+        "creamy peanut butter"
+      ],
+      "g_per_cup": 270,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). Less sure."
+    },
+    {
+      "key": "shredded_coconut",
+      "aliases": [
+        "shredded coconut",
+        "sweetened shredded coconut",
+        "coconut"
+      ],
+      "g_per_cup": 85,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). Less sure; sweetened vs unsweetened differ."
+    },
+    {
+      "key": "raisins",
+      "aliases": [
+        "raisins"
+      ],
+      "g_per_cup": 149,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "cornmeal",
+      "aliases": [
+        "cornmeal",
+        "yellow cornmeal"
+      ],
+      "g_per_cup": 138,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked)."
+    },
+    {
+      "key": "instant_yeast",
+      "aliases": [
+        "instant yeast",
+        "yeast"
+      ],
+      "g_per_tsp": 3.1,
+      "source": {
+        "name": "King Arthur Baking — Ingredient Weight Chart",
+        "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart"
+      },
+      "needs_verification": true,
+      "notes": "Value recalled from the cited source; could not be checked against it in this session (host blocked). Derived from 2 1/4 tsp = 7 g."
+    }
+  ]
+}

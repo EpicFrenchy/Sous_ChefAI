@@ -19,16 +19,21 @@ class _Frozen(BaseModel):
 
 
 class WeightReached(_Frozen):
-    """Complete when the bowl gains ``target_grams`` within tolerance."""
+    """Complete when the bowl gains ``target_grams`` within tolerance.
+
+    ``target_grams=None`` means "use the referenced ingredient's computed grams". If those are
+    also unknown (no density), the engine falls back to ``VoiceConfirm``.
+    """
 
     kind: Literal["weight_reached"] = "weight_reached"
-    target_grams: float = Field(gt=0)
+    target_grams: float | None = Field(default=None, gt=0)
     tolerance_pct: float = Field(default=0.03, ge=0, le=0.5)
     tolerance_abs_g: float = Field(default=2.0, ge=0)
 
-    def tolerance_g(self) -> float:
+    def tolerance_g(self, target_grams: float | None = None) -> float:
         """Allowed deviation in grams: the larger of the relative and absolute tolerances."""
-        return max(self.target_grams * self.tolerance_pct, self.tolerance_abs_g)
+        target = target_grams if target_grams is not None else (self.target_grams or 0.0)
+        return max(target * self.tolerance_pct, self.tolerance_abs_g)
 
 
 class VoiceConfirm(_Frozen):

@@ -419,7 +419,7 @@
     },
     "WeightReached": {
       "additionalProperties": false,
-      "description": "Complete when the bowl gains ``target_grams`` within tolerance.",
+      "description": "Complete when the bowl gains ``target_grams`` within tolerance.\n\n``target_grams=None`` means \"use the referenced ingredient's computed grams\". If those are\nalso unknown (no density), the engine falls back to ``VoiceConfirm``.",
       "properties": {
         "kind": {
           "const": "weight_reached",
@@ -428,9 +428,17 @@
           "type": "string"
         },
         "target_grams": {
-          "exclusiveMinimum": 0,
-          "title": "Target Grams",
-          "type": "number"
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Grams"
         },
         "tolerance_abs_g": {
           "default": 2.0,
@@ -446,9 +454,6 @@
           "type": "number"
         }
       },
-      "required": [
-        "target_grams"
-      ],
       "title": "WeightReached",
       "type": "object"
     }
