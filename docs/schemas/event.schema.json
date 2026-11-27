@@ -1,0 +1,1030 @@
+{
+  "$defs": {
+    "BowlLifted": {
+      "additionalProperties": false,
+      "description": "The bowl was removed from the scale.",
+      "properties": {
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "bowl_lifted",
+          "default": "bowl_lifted",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "BowlLifted",
+      "type": "object"
+    },
+    "BowlReplaced": {
+      "additionalProperties": false,
+      "description": "The bowl was put back; ``grams`` is the net poured amount after replacement.",
+      "properties": {
+        "grams": {
+          "title": "Grams",
+          "type": "number"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "bowl_replaced",
+          "default": "bowl_replaced",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "grams"
+      ],
+      "title": "BowlReplaced",
+      "type": "object"
+    },
+    "ContainerPresented": {
+      "additionalProperties": false,
+      "description": "An ArUco-tagged container was seen by the camera.",
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "tag_id": {
+          "title": "Tag Id",
+          "type": "integer"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "container_presented",
+          "default": "container_presented",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tag_id",
+        "label"
+      ],
+      "title": "ContainerPresented",
+      "type": "object"
+    },
+    "Intent": {
+      "description": "Voice command intents, produced by the deterministic intent parser.",
+      "enum": [
+        "start",
+        "repeat",
+        "skip",
+        "back",
+        "pause",
+        "resume",
+        "wait",
+        "continue",
+        "time_left",
+        "done",
+        "close_enough",
+        "remove_some",
+        "override_container",
+        "set_timer",
+        "cancel_timer",
+        "stop_session",
+        "unknown"
+      ],
+      "title": "Intent",
+      "type": "string"
+    },
+    "MixingDoneEvent": {
+      "additionalProperties": false,
+      "description": "Vision heuristic concluded the batter looks mixed. HEURISTIC, not ground truth.",
+      "properties": {
+        "confidence": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "mixing_done",
+          "default": "mixing_done",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "MixingDoneEvent",
+      "type": "object"
+    },
+    "MixingPlateau": {
+      "additionalProperties": false,
+      "description": "Vision heuristic: the texture-change signal has flattened (``score`` 0..1).",
+      "properties": {
+        "score": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "mixing_plateau",
+          "default": "mixing_plateau",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "score"
+      ],
+      "title": "MixingPlateau",
+      "type": "object"
+    },
+    "MixingStarted": {
+      "additionalProperties": false,
+      "description": "Vision heuristic: mixing motion began.",
+      "properties": {
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "mixing_started",
+          "default": "mixing_started",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "MixingStarted",
+      "type": "object"
+    },
+    "Overshoot": {
+      "additionalProperties": false,
+      "description": "Poured amount exceeds target + tolerance.",
+      "properties": {
+        "grams": {
+          "title": "Grams",
+          "type": "number"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "target_grams": {
+          "title": "Target Grams",
+          "type": "number"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "overshoot",
+          "default": "overshoot",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "grams",
+        "target_grams"
+      ],
+      "title": "Overshoot",
+      "type": "object"
+    },
+    "PourProgress": {
+      "additionalProperties": false,
+      "description": "Periodic progress during a tracked pour (high rate, may be dropped).",
+      "properties": {
+        "grams": {
+          "title": "Grams",
+          "type": "number"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "target_grams": {
+          "title": "Target Grams",
+          "type": "number"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "pour_progress",
+          "default": "pour_progress",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "grams",
+        "target_grams"
+      ],
+      "title": "PourProgress",
+      "type": "object"
+    },
+    "ScaleDisconnected": {
+      "additionalProperties": false,
+      "description": "The scale stopped reporting.",
+      "properties": {
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "scale_disconnected",
+          "default": "scale_disconnected",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "ScaleDisconnected",
+      "type": "object"
+    },
+    "ScaleReconnected": {
+      "additionalProperties": false,
+      "description": "The scale is reporting again.",
+      "properties": {
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "scale_reconnected",
+          "default": "scale_reconnected",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "ScaleReconnected",
+      "type": "object"
+    },
+    "SessionEnded": {
+      "additionalProperties": false,
+      "description": "Session ends.",
+      "properties": {
+        "reason": {
+          "default": "user",
+          "title": "Reason",
+          "type": "string"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "session_ended",
+          "default": "session_ended",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "SessionEnded",
+      "type": "object"
+    },
+    "SessionStarted": {
+      "additionalProperties": false,
+      "description": "Session begins.",
+      "properties": {
+        "recipe_id": {
+          "title": "Recipe Id",
+          "type": "string"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "session_started",
+          "default": "session_started",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "recipe_id"
+      ],
+      "title": "SessionStarted",
+      "type": "object"
+    },
+    "TargetReached": {
+      "additionalProperties": false,
+      "description": "Poured amount is within tolerance of the target and stable.",
+      "properties": {
+        "grams": {
+          "title": "Grams",
+          "type": "number"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "target_grams": {
+          "title": "Target Grams",
+          "type": "number"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "target_reached",
+          "default": "target_reached",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "grams",
+        "target_grams"
+      ],
+      "title": "TargetReached",
+      "type": "object"
+    },
+    "TimerFired": {
+      "additionalProperties": false,
+      "description": "A timer elapsed. Safety event: never dropped.",
+      "properties": {
+        "label": {
+          "default": "",
+          "title": "Label",
+          "type": "string"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "timer_id": {
+          "title": "Timer Id",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "timer_fired",
+          "default": "timer_fired",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "timer_id"
+      ],
+      "title": "TimerFired",
+      "type": "object"
+    },
+    "TimerStarted": {
+      "additionalProperties": false,
+      "description": "A timer was started by the runtime.",
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "seconds": {
+          "title": "Seconds",
+          "type": "number"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "timer_id": {
+          "title": "Timer Id",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "timer_started",
+          "default": "timer_started",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "timer_id",
+        "label",
+        "seconds"
+      ],
+      "title": "TimerStarted",
+      "type": "object"
+    },
+    "UserDone": {
+      "additionalProperties": false,
+      "description": "Explicit non-voice confirmation (button / touch).",
+      "properties": {
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "user_done",
+          "default": "user_done",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "UserDone",
+      "type": "object"
+    },
+    "VoiceCommand": {
+      "additionalProperties": false,
+      "description": "A recognized spoken command. ``slot`` holds e.g. the container name for overrides.",
+      "properties": {
+        "intent": {
+          "$ref": "#/$defs/Intent"
+        },
+        "slot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slot"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "title": "Text",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "voice_command",
+          "default": "voice_command",
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "intent"
+      ],
+      "title": "VoiceCommand",
+      "type": "object"
+    },
+    "WeightStable": {
+      "additionalProperties": false,
+      "description": "Net bowl weight has been stable for the tracker's window.",
+      "properties": {
+        "grams": {
+          "title": "Grams",
+          "type": "number"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "weight_stable",
+          "default": "weight_stable",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "grams"
+      ],
+      "title": "WeightStable",
+      "type": "object"
+    },
+    "WrongContainer": {
+      "additionalProperties": false,
+      "description": "Perception layer reports a container that is not the expected one.",
+      "properties": {
+        "expected_tag_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Tag Id"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "tag_id": {
+          "title": "Tag Id",
+          "type": "integer"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "wrong_container",
+          "default": "wrong_container",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tag_id",
+        "label"
+      ],
+      "title": "WrongContainer",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "bowl_lifted": "#/$defs/BowlLifted",
+      "bowl_replaced": "#/$defs/BowlReplaced",
+      "container_presented": "#/$defs/ContainerPresented",
+      "mixing_done": "#/$defs/MixingDoneEvent",
+      "mixing_plateau": "#/$defs/MixingPlateau",
+      "mixing_started": "#/$defs/MixingStarted",
+      "overshoot": "#/$defs/Overshoot",
+      "pour_progress": "#/$defs/PourProgress",
+      "scale_disconnected": "#/$defs/ScaleDisconnected",
+      "scale_reconnected": "#/$defs/ScaleReconnected",
+      "session_ended": "#/$defs/SessionEnded",
+      "session_started": "#/$defs/SessionStarted",
+      "target_reached": "#/$defs/TargetReached",
+      "timer_fired": "#/$defs/TimerFired",
+      "timer_started": "#/$defs/TimerStarted",
+      "user_done": "#/$defs/UserDone",
+      "voice_command": "#/$defs/VoiceCommand",
+      "weight_stable": "#/$defs/WeightStable",
+      "wrong_container": "#/$defs/WrongContainer"
+    },
+    "propertyName": "type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/VoiceCommand"
+    },
+    {
+      "$ref": "#/$defs/ContainerPresented"
+    },
+    {
+      "$ref": "#/$defs/WrongContainer"
+    },
+    {
+      "$ref": "#/$defs/WeightStable"
+    },
+    {
+      "$ref": "#/$defs/PourProgress"
+    },
+    {
+      "$ref": "#/$defs/TargetReached"
+    },
+    {
+      "$ref": "#/$defs/Overshoot"
+    },
+    {
+      "$ref": "#/$defs/BowlLifted"
+    },
+    {
+      "$ref": "#/$defs/BowlReplaced"
+    },
+    {
+      "$ref": "#/$defs/ScaleDisconnected"
+    },
+    {
+      "$ref": "#/$defs/ScaleReconnected"
+    },
+    {
+      "$ref": "#/$defs/MixingStarted"
+    },
+    {
+      "$ref": "#/$defs/MixingPlateau"
+    },
+    {
+      "$ref": "#/$defs/MixingDoneEvent"
+    },
+    {
+      "$ref": "#/$defs/TimerStarted"
+    },
+    {
+      "$ref": "#/$defs/TimerFired"
+    },
+    {
+      "$ref": "#/$defs/UserDone"
+    },
+    {
+      "$ref": "#/$defs/SessionStarted"
+    },
+    {
+      "$ref": "#/$defs/SessionEnded"
+    }
+  ]
+}

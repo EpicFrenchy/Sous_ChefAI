@@ -1,0 +1,217 @@
+"""Input events, as a discriminated union on ``type``.
+
+Every event carries a monotonic timestamp (``ts_mono``, seconds, used by the engine), a wall
+timestamp (``ts_wall``, epoch seconds, for humans and logs) and a ``source``.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+from typing import Annotated, ClassVar, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+
+EventSource = Literal["voice", "scale", "vision", "timer", "user", "system", "sim", "replay"]
+
+
+class Intent(StrEnum):
+    """Voice command intents, produced by the deterministic intent parser."""
+
+    START = "start"
+    REPEAT = "repeat"
+    SKIP = "skip"
+    BACK = "back"
+    PAUSE = "pause"
+    RESUME = "resume"
+    WAIT = "wait"
+    CONTINUE = "continue"
+    TIME_LEFT = "time_left"
+    DONE = "done"
+    CLOSE_ENOUGH = "close_enough"
+    REMOVE_SOME = "remove_some"
+    OVERRIDE_CONTAINER = "override_container"
+    SET_TIMER = "set_timer"
+    CANCEL_TIMER = "cancel_timer"
+    STOP_SESSION = "stop_session"
+    UNKNOWN = "unknown"
+
+
+class EventBase(BaseModel):
+    """Fields shared by all events."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    #: Safety events must never be dropped by the bus and always produce speech.
+    safety: ClassVar[bool] = False
+
+    ts_mono: float = 0.0
+    ts_wall: float = 0.0
+    source: EventSource = "system"
+
+
+class VoiceCommand(EventBase):
+    """A recognized spoken command. ``slot`` holds e.g. the container name for overrides."""
+
+    type: Literal["voice_command"] = "voice_command"
+    intent: Intent
+    text: str = ""
+    slot: str | None = None
+    value: float | None = None
+
+
+class ContainerPresented(EventBase):
+    """An ArUco-tagged container was seen by the camera."""
+
+    type: Literal["container_presented"] = "container_presented"
+    tag_id: int
+    label: str
+
+
+class WrongContainer(EventBase):
+    """Perception layer reports a container that is not the expected one."""
+
+    type: Literal["wrong_container"] = "wrong_container"
+    tag_id: int
+    label: str
+    expected_tag_id: int | None = None
+
+
+class WeightStable(EventBase):
+    """Net bowl weight has been stable for the tracker's window."""
+
+    type: Literal["weight_stable"] = "weight_stable"
+    grams: float
+
+
+class PourProgress(EventBase):
+    """Periodic progress during a tracked pour (high rate, may be dropped)."""
+
+    type: Literal["pour_progress"] = "pour_progress"
+    grams: float
+    target_grams: float
+
+
+class TargetReached(EventBase):
+    """Poured amount is within tolerance of the target and stable."""
+
+    type: Literal["target_reached"] = "target_reached"
+    grams: float
+    target_grams: float
+
+
+class Overshoot(EventBase):
+    """Poured amount exceeds target + tolerance."""
+
+    type: Literal["overshoot"] = "overshoot"
+    grams: float
+    target_grams: float
+
+
+class BowlLifted(EventBase):
+    """The bowl was removed from the scale."""
+
+    type: Literal["bowl_lifted"] = "bowl_lifted"
+
+
+class BowlReplaced(EventBase):
+    """The bowl was put back; ``grams`` is the net poured amount after replacement."""
+
+    type: Literal["bowl_replaced"] = "bowl_replaced"
+    grams: float
+
+
+class ScaleDisconnected(EventBase):
+    """The scale stopped reporting."""
+
+    safety: ClassVar[bool] = True
+    type: Literal["scale_disconnected"] = "scale_disconnected"
+
+
+class ScaleReconnected(EventBase):
+    """The scale is reporting again."""
+
+    type: Literal["scale_reconnected"] = "scale_reconnected"
+
+
+class MixingStarted(EventBase):
+    """Vision heuristic: mixing motion began."""
+
+    type: Literal["mixing_started"] = "mixing_started"
+
+
+class MixingPlateau(EventBase):
+    """Vision heuristic: the texture-change signal has flattened (``score`` 0..1)."""
+
+    type: Literal["mixing_plateau"] = "mixing_plateau"
+    score: float = Field(ge=0, le=1)
+
+
+class MixingDoneEvent(EventBase):
+    """Vision heuristic concluded the batter looks mixed. HEURISTIC, not ground truth."""
+
+    type: Literal["mixing_done"] = "mixing_done"
+    confidence: float = Field(default=0.5, ge=0, le=1)
+
+
+class TimerStarted(EventBase):
+    """A timer was started by the runtime."""
+
+    type: Literal["timer_started"] = "timer_started"
+    timer_id: str
+    label: str
+    seconds: float
+
+
+class TimerFired(EventBase):
+    """A timer elapsed. Safety event: never dropped."""
+
+    safety: ClassVar[bool] = True
+    type: Literal["timer_fired"] = "timer_fired"
+    timer_id: str
+    label: str = ""
+
+
+class UserDone(EventBase):
+    """Explicit non-voice confirmation (button / touch)."""
+
+    type: Literal["user_done"] = "user_done"
+
+
+class SessionStarted(EventBase):
+    """Session begins."""
+
+    type: Literal["session_started"] = "session_started"
+    recipe_id: str
+
+
+class SessionEnded(EventBase):
+    """Session ends."""
+
+    type: Literal["session_ended"] = "session_ended"
+    reason: str = "user"
+
+
+Event = Annotated[
+    VoiceCommand
+    | ContainerPresented
+    | WrongContainer
+    | WeightStable
+    | PourProgress
+    | TargetReached
+    | Overshoot
+    | BowlLifted
+    | BowlReplaced
+    | ScaleDisconnected
+    | ScaleReconnected
+    | MixingStarted
+    | MixingPlateau
+    | MixingDoneEvent
+    | TimerStarted
+    | TimerFired
+    | UserDone
+    | SessionStarted
+    | SessionEnded,
+    Field(discriminator="type"),
+]
+
+EVENT_ADAPTER: TypeAdapter[Event] = TypeAdapter(Event)

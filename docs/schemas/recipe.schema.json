@@ -1,0 +1,538 @@
+{
+  "$defs": {
+    "ActionType": {
+      "description": "What kind of physical action a step asks for.",
+      "enum": [
+        "add",
+        "mix",
+        "wait",
+        "heat",
+        "prep",
+        "other"
+      ],
+      "title": "ActionType",
+      "type": "string"
+    },
+    "Category": {
+      "description": "Recipe category tags.",
+      "enum": [
+        "dessert",
+        "savory",
+        "breakfast",
+        "baking",
+        "snack",
+        "main",
+        "side",
+        "drink"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "Composite": {
+      "additionalProperties": false,
+      "description": "Complete when all (``mode='all'``) or any (``mode='any'``) sub-conditions complete.",
+      "properties": {
+        "conditions": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "composite": "#/$defs/Composite",
+                "mixing_done": "#/$defs/MixingDone",
+                "timer_elapsed": "#/$defs/TimerElapsed",
+                "voice_confirm": "#/$defs/VoiceConfirm",
+                "weight_reached": "#/$defs/WeightReached"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/WeightReached"
+              },
+              {
+                "$ref": "#/$defs/VoiceConfirm"
+              },
+              {
+                "$ref": "#/$defs/TimerElapsed"
+              },
+              {
+                "$ref": "#/$defs/MixingDone"
+              },
+              {
+                "$ref": "#/$defs/Composite"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Conditions",
+          "type": "array"
+        },
+        "kind": {
+          "const": "composite",
+          "default": "composite",
+          "title": "Kind",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "all",
+            "any"
+          ],
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "conditions"
+      ],
+      "title": "Composite",
+      "type": "object"
+    },
+    "Ingredient": {
+      "additionalProperties": false,
+      "description": "One ingredient line. ``grams`` is computed from quantity/unit via the density table.",
+      "properties": {
+        "container_tag_id": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Container Tag Id"
+        },
+        "density_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Density Key"
+        },
+        "grams": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grams"
+        },
+        "id": {
+          "pattern": "^[a-z0-9_]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quantity"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "Ingredient",
+      "type": "object"
+    },
+    "MixingDone": {
+      "additionalProperties": false,
+      "description": "Complete when the (heuristic) mixing detector concludes and ``min_seconds`` have passed.\n\nIf ``max_seconds`` pass without a detection, the engine falls back to asking the user.",
+      "properties": {
+        "kind": {
+          "const": "mixing_done",
+          "default": "mixing_done",
+          "title": "Kind",
+          "type": "string"
+        },
+        "max_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Max Seconds",
+          "type": "number"
+        },
+        "min_seconds": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Min Seconds",
+          "type": "number"
+        }
+      },
+      "required": [
+        "max_seconds"
+      ],
+      "title": "MixingDone",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "description": "Where a recipe came from.",
+      "properties": {
+        "attribution": {
+          "title": "Attribution",
+          "type": "string"
+        },
+        "file_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Name"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "attribution"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "description": "One recipe step.\n\n``spoken_text`` is a deterministic template; placeholders ``{ingredient}``, ``{grams}``,\n``{quantity}`` and ``{unit}`` are filled from the first referenced ingredient.",
+      "properties": {
+        "action_type": {
+          "$ref": "#/$defs/ActionType"
+        },
+        "completion": {
+          "discriminator": {
+            "mapping": {
+              "composite": "#/$defs/Composite",
+              "mixing_done": "#/$defs/MixingDone",
+              "timer_elapsed": "#/$defs/TimerElapsed",
+              "voice_confirm": "#/$defs/VoiceConfirm",
+              "weight_reached": "#/$defs/WeightReached"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/WeightReached"
+            },
+            {
+              "$ref": "#/$defs/VoiceConfirm"
+            },
+            {
+              "$ref": "#/$defs/TimerElapsed"
+            },
+            {
+              "$ref": "#/$defs/MixingDone"
+            },
+            {
+              "$ref": "#/$defs/Composite"
+            }
+          ],
+          "title": "Completion"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "ingredient_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Ingredient Refs",
+          "type": "array"
+        },
+        "instruction_text": {
+          "title": "Instruction Text",
+          "type": "string"
+        },
+        "order": {
+          "minimum": 1,
+          "title": "Order",
+          "type": "integer"
+        },
+        "spoken_text": {
+          "title": "Spoken Text",
+          "type": "string"
+        },
+        "starts_timers": {
+          "items": {
+            "$ref": "#/$defs/TimerSpec"
+          },
+          "title": "Starts Timers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "order",
+        "instruction_text",
+        "spoken_text",
+        "action_type",
+        "completion"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "TimerElapsed": {
+      "additionalProperties": false,
+      "description": "Complete when a step timer of ``seconds`` fires.",
+      "properties": {
+        "kind": {
+          "const": "timer_elapsed",
+          "default": "timer_elapsed",
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Seconds",
+          "type": "number"
+        }
+      },
+      "required": [
+        "seconds"
+      ],
+      "title": "TimerElapsed",
+      "type": "object"
+    },
+    "TimerSpec": {
+      "additionalProperties": false,
+      "description": "A parallel timer a step starts (oven, stovetop). It does not block step flow.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Seconds",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "seconds"
+      ],
+      "title": "TimerSpec",
+      "type": "object"
+    },
+    "VoiceConfirm": {
+      "additionalProperties": false,
+      "description": "Complete when the user says \"done\" (or presses the done button).",
+      "properties": {
+        "kind": {
+          "const": "voice_confirm",
+          "default": "voice_confirm",
+          "title": "Kind",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        }
+      },
+      "title": "VoiceConfirm",
+      "type": "object"
+    },
+    "WeightReached": {
+      "additionalProperties": false,
+      "description": "Complete when the bowl gains ``target_grams`` within tolerance.",
+      "properties": {
+        "kind": {
+          "const": "weight_reached",
+          "default": "weight_reached",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target_grams": {
+          "exclusiveMinimum": 0,
+          "title": "Target Grams",
+          "type": "number"
+        },
+        "tolerance_abs_g": {
+          "default": 2.0,
+          "minimum": 0,
+          "title": "Tolerance Abs G",
+          "type": "number"
+        },
+        "tolerance_pct": {
+          "default": 0.03,
+          "maximum": 0.5,
+          "minimum": 0,
+          "title": "Tolerance Pct",
+          "type": "number"
+        }
+      },
+      "required": [
+        "target_grams"
+      ],
+      "title": "WeightReached",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A complete recipe.",
+  "properties": {
+    "active_time_minutes": {
+      "minimum": 0,
+      "title": "Active Time Minutes",
+      "type": "number"
+    },
+    "canonical_key": {
+      "pattern": "^[a-z0-9_]+$",
+      "title": "Canonical Key",
+      "type": "string"
+    },
+    "categories": {
+      "items": {
+        "$ref": "#/$defs/Category"
+      },
+      "title": "Categories",
+      "type": "array"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "equipment": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Equipment",
+      "type": "array"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "ingredients": {
+      "items": {
+        "$ref": "#/$defs/Ingredient"
+      },
+      "title": "Ingredients",
+      "type": "array"
+    },
+    "servings": {
+      "minimum": 1,
+      "title": "Servings",
+      "type": "integer"
+    },
+    "source": {
+      "$ref": "#/$defs/Source"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "minItems": 1,
+      "title": "Steps",
+      "type": "array"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "total_time_minutes": {
+      "minimum": 0,
+      "title": "Total Time Minutes",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "canonical_key",
+    "servings",
+    "source",
+    "ingredients",
+    "steps",
+    "total_time_minutes",
+    "active_time_minutes"
+  ],
+  "title": "Recipe",
+  "type": "object"
+}

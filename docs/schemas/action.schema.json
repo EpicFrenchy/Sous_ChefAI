@@ -1,0 +1,406 @@
+{
+  "$defs": {
+    "CancelTimer": {
+      "additionalProperties": false,
+      "description": "Cancel a timer if running.",
+      "properties": {
+        "timer_id": {
+          "title": "Timer Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "cancel_timer",
+          "default": "cancel_timer",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "timer_id"
+      ],
+      "title": "CancelTimer",
+      "type": "object"
+    },
+    "EndSession": {
+      "additionalProperties": false,
+      "description": "The session is over.",
+      "properties": {
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "type": {
+          "const": "end_session",
+          "default": "end_session",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "EndSession",
+      "type": "object"
+    },
+    "ExpectContainer": {
+      "additionalProperties": false,
+      "description": "Tell vision which tagged container we expect next.",
+      "properties": {
+        "ingredient_id": {
+          "title": "Ingredient Id",
+          "type": "string"
+        },
+        "ingredient_name": {
+          "title": "Ingredient Name",
+          "type": "string"
+        },
+        "tag_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tag Id"
+        },
+        "type": {
+          "const": "expect_container",
+          "default": "expect_container",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ingredient_id",
+        "ingredient_name",
+        "tag_id"
+      ],
+      "title": "ExpectContainer",
+      "type": "object"
+    },
+    "LogNote": {
+      "additionalProperties": false,
+      "description": "A structured note for the session log (overrides, fallbacks, anomalies).",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "data": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Data",
+          "type": "object"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "type": {
+          "const": "log_note",
+          "default": "log_note",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "LogNote",
+      "type": "object"
+    },
+    "ShowStep": {
+      "additionalProperties": false,
+      "description": "Display a step on screen.",
+      "properties": {
+        "instruction_text": {
+          "title": "Instruction Text",
+          "type": "string"
+        },
+        "order": {
+          "title": "Order",
+          "type": "integer"
+        },
+        "step_id": {
+          "title": "Step Id",
+          "type": "string"
+        },
+        "total_steps": {
+          "title": "Total Steps",
+          "type": "integer"
+        },
+        "type": {
+          "const": "show_step",
+          "default": "show_step",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step_id",
+        "order",
+        "total_steps",
+        "instruction_text"
+      ],
+      "title": "ShowStep",
+      "type": "object"
+    },
+    "Speak": {
+      "additionalProperties": false,
+      "description": "Say ``text``. ``key`` identifies the utterance kind (for tests and dedupe).",
+      "properties": {
+        "key": {
+          "default": "",
+          "title": "Key",
+          "type": "string"
+        },
+        "priority": {
+          "$ref": "#/$defs/SpeechPriority"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "const": "speak",
+          "default": "speak",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "priority"
+      ],
+      "title": "Speak",
+      "type": "object"
+    },
+    "SpeechPriority": {
+      "description": "Higher value preempts lower. See docs/engine_rules.md for preemption rules.",
+      "enum": [
+        10,
+        20,
+        30,
+        40,
+        50
+      ],
+      "title": "SpeechPriority",
+      "type": "integer"
+    },
+    "StartMixingDetection": {
+      "additionalProperties": false,
+      "description": "Start the (heuristic) mixing detector.",
+      "properties": {
+        "max_seconds": {
+          "title": "Max Seconds",
+          "type": "number"
+        },
+        "min_seconds": {
+          "title": "Min Seconds",
+          "type": "number"
+        },
+        "type": {
+          "const": "start_mixing_detection",
+          "default": "start_mixing_detection",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "min_seconds",
+        "max_seconds"
+      ],
+      "title": "StartMixingDetection",
+      "type": "object"
+    },
+    "StartTimer": {
+      "additionalProperties": false,
+      "description": "Start a timer; the runtime emits TimerFired(timer_id) when it elapses.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/TimerKind"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "seconds": {
+          "title": "Seconds",
+          "type": "number"
+        },
+        "timer_id": {
+          "title": "Timer Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "start_timer",
+          "default": "start_timer",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "timer_id",
+        "label",
+        "seconds",
+        "kind"
+      ],
+      "title": "StartTimer",
+      "type": "object"
+    },
+    "StartWeightTracking": {
+      "additionalProperties": false,
+      "description": "Start tracking a pour toward ``target_grams`` (net of the tare).",
+      "properties": {
+        "target_grams": {
+          "title": "Target Grams",
+          "type": "number"
+        },
+        "tolerance_g": {
+          "title": "Tolerance G",
+          "type": "number"
+        },
+        "type": {
+          "const": "start_weight_tracking",
+          "default": "start_weight_tracking",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_grams",
+        "tolerance_g"
+      ],
+      "title": "StartWeightTracking",
+      "type": "object"
+    },
+    "StopMixingDetection": {
+      "additionalProperties": false,
+      "description": "Stop the mixing detector.",
+      "properties": {
+        "type": {
+          "const": "stop_mixing_detection",
+          "default": "stop_mixing_detection",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "StopMixingDetection",
+      "type": "object"
+    },
+    "StopWeightTracking": {
+      "additionalProperties": false,
+      "description": "Stop tracking the current pour.",
+      "properties": {
+        "type": {
+          "const": "stop_weight_tracking",
+          "default": "stop_weight_tracking",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "StopWeightTracking",
+      "type": "object"
+    },
+    "Tare": {
+      "additionalProperties": false,
+      "description": "Zero the scale with the bowl on it.",
+      "properties": {
+        "type": {
+          "const": "tare",
+          "default": "tare",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "Tare",
+      "type": "object"
+    },
+    "TimerKind": {
+      "description": "Why a timer exists.\n\n- ``recipe``: a parallel oven/stovetop timer; firing interrupts with a SAFETY alert.\n- ``step``: backs a ``TimerElapsed`` completion condition.\n- ``user``: set by voice (\"set a timer for 5 minutes\").\n- ``internal``: engine bookkeeping (mixing min/max windows); never spoken.",
+      "enum": [
+        "recipe",
+        "step",
+        "user",
+        "internal"
+      ],
+      "title": "TimerKind",
+      "type": "string"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "cancel_timer": "#/$defs/CancelTimer",
+      "end_session": "#/$defs/EndSession",
+      "expect_container": "#/$defs/ExpectContainer",
+      "log_note": "#/$defs/LogNote",
+      "show_step": "#/$defs/ShowStep",
+      "speak": "#/$defs/Speak",
+      "start_mixing_detection": "#/$defs/StartMixingDetection",
+      "start_timer": "#/$defs/StartTimer",
+      "start_weight_tracking": "#/$defs/StartWeightTracking",
+      "stop_mixing_detection": "#/$defs/StopMixingDetection",
+      "stop_weight_tracking": "#/$defs/StopWeightTracking",
+      "tare": "#/$defs/Tare"
+    },
+    "propertyName": "type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Speak"
+    },
+    {
+      "$ref": "#/$defs/ShowStep"
+    },
+    {
+      "$ref": "#/$defs/ExpectContainer"
+    },
+    {
+      "$ref": "#/$defs/StartTimer"
+    },
+    {
+      "$ref": "#/$defs/CancelTimer"
+    },
+    {
+      "$ref": "#/$defs/StartWeightTracking"
+    },
+    {
+      "$ref": "#/$defs/StopWeightTracking"
+    },
+    {
+      "$ref": "#/$defs/StartMixingDetection"
+    },
+    {
+      "$ref": "#/$defs/StopMixingDetection"
+    },
+    {
+      "$ref": "#/$defs/Tare"
+    },
+    {
+      "$ref": "#/$defs/EndSession"
+    },
+    {
+      "$ref": "#/$defs/LogNote"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+"""Step completion conditions, as a discriminated union on ``kind``.
+
+Reliability notes (design decision 7):
+- ``WeightReached`` is reliable: it is checked against a load cell.
+- ``VoiceConfirm`` and ``TimerElapsed`` are reliable by construction.
+- ``MixingDone`` is a HEURISTIC: it depends on a tunable video signal and always has a
+  time-based fallback (``max_seconds``).
+"""
+
+from __future__ import annotations
+
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+class _Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class WeightReached(_Frozen):
+    """Complete when the bowl gains ``target_grams`` within tolerance."""
+
+    kind: Literal["weight_reached"] = "weight_reached"
+    target_grams: float = Field(gt=0)
+    tolerance_pct: float = Field(default=0.03, ge=0, le=0.5)
+    tolerance_abs_g: float = Field(default=2.0, ge=0)
+
+    def tolerance_g(self) -> float:
+        """Allowed deviation in grams: the larger of the relative and absolute tolerances."""
+        return max(self.target_grams * self.tolerance_pct, self.tolerance_abs_g)
+
+
+class VoiceConfirm(_Frozen):
+    """Complete when the user says "done" (or presses the done button)."""
+
+    kind: Literal["voice_confirm"] = "voice_confirm"
+    prompt: str | None = None
+
+
+class TimerElapsed(_Frozen):
+    """Complete when a step timer of ``seconds`` fires."""
+
+    kind: Literal["timer_elapsed"] = "timer_elapsed"
+    seconds: float = Field(gt=0)
+    label: str | None = None
+
+
+class MixingDone(_Frozen):
+    """Complete when the (heuristic) mixing detector concludes and ``min_seconds`` have passed.
+
+    If ``max_seconds`` pass without a detection, the engine falls back to asking the user.
+    """
+
+    kind: Literal["mixing_done"] = "mixing_done"
+    min_seconds: float = Field(default=0, ge=0)
+    max_seconds: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _check_range(self) -> MixingDone:
+        if self.max_seconds < self.min_seconds:
+            raise ValueError("max_seconds must be >= min_seconds")
+        return self
+
+
+class Composite(_Frozen):
+    """Complete when all (``mode='all'``) or any (``mode='any'``) sub-conditions complete."""
+
+    kind: Literal["composite"] = "composite"
+    mode: Literal["all", "any"]
+    conditions: list[CompletionCondition] = Field(min_length=1)
+
+
+CompletionCondition = Annotated[
+    WeightReached | VoiceConfirm | TimerElapsed | MixingDone | Composite,
+    Field(discriminator="kind"),
+]
+
+LeafCondition = WeightReached | VoiceConfirm | TimerElapsed | MixingDone
+
+Composite.model_rebuild()
+
+
+def iter_leaves(cond: CompletionCondition) -> list[LeafCondition]:
+    """Return the leaf conditions of ``cond`` in depth-first order."""
+    if isinstance(cond, Composite):
+        out: list[LeafCondition] = []
+        for c in cond.conditions:
+            out.extend(iter_leaves(c))
+        return out
+    return [cond]
+
+
+def is_satisfied(cond: CompletionCondition, satisfied_kinds: frozenset[str]) -> bool:
+    """Evaluate ``cond`` given the set of leaf kinds that have completed for this step."""
+    if isinstance(cond, Composite):
+        results = [is_satisfied(c, satisfied_kinds) for c in cond.conditions]
+        return all(results) if cond.mode == "all" else any(results)
+    return cond.kind in satisfied_kinds
