@@ -8,11 +8,13 @@
 
 - M4 Event bus: `Clock` protocol with `RealClock` and deterministic `FakeClock` (ordered `call_later`, `advance_to`, fake `sleep`); `EventBus` with per-subscriber bounded queues, error isolation, NEVER_DROP backpressure for safety/state events and DROP_OLDEST for telemetry.
 
+- M5 Dialogue state machine: pure `step(state, event)` (time from `event.ts_mono`), step plans with VoiceConfirm fallback (unknown density / <5 g / no scale), container cooldown and override, pour cues/stop/overshoot/close-enough, mixing min/max via internal timers, parallel timers with SAFETY interrupt and reminder, pause/wait/continue, back with can't-un-pour handling, voice debounce, finishing-while-timers-run. 55 behavior tests plus 5 hypothesis properties (validity, no advance without completion/skip, TimerFired never lost, repeat identity, determinism). Rules in docs/engine_rules.md.
+
 ## In progress
-- M5 Dialogue state machine
+- M6 Simulators and scenario DSL
 
 ## Next
-- M6 Simulators + scenarios, M7 Log + replay, M8 Recipes, M9 Console
+- M7 Log + replay, M8 Recipes, M9 Console
 
 ## Open questions
 - The density source (King Arthur Baking ingredient weight chart) cannot be reached from this cloud session (network allowlist). A personal `Sous_ChefAI` cloud environment allowing that host was created, but the fetch tool still could not resolve it and a direct download was blocked by the session's permission policy. So 39 of 40 values are from memory and flagged `needs_verification`; see docs/density_todo.md. Only water is derived (not recalled).

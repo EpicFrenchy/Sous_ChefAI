@@ -1,0 +1,216 @@
+"""Step lifecycle: enter, complete, advance, go back, finish."""
+
+from __future__ import annotations
+
+from app.domain.actions import (
+    CancelTimer,
+    EndSession,
+    ExpectContainer,
+    ShowStep,
+    SpeechPriority,
+    StartMixingDetection,
+    StartTimer,
+    StartWeightTracking,
+    StopMixingDetection,
+    StopWeightTracking,
+    Tare,
+    TimerKind,
+)
+from app.domain.conditions import MixingDone, TimerElapsed, is_satisfied
+from app.engine import templates as T
+from app.engine.plan import StepPlan, plan_step
+from app.engine.state import EngineState, MixPhase, Status, TimerInfo, WeightPhase
+from app.engine.txn import Txn
+
+P = SpeechPriority
+
+
+def current_plan(state: EngineState) -> StepPlan:
+    """Effective plan of the current step."""
+    return plan_step(state.recipe, state.step, state.config, state.step_scale_ok)
+
+
+def step_timer_id(step_id: str) -> str:
+    """Id of the timer backing a step's TimerElapsed condition."""
+    return f"step:{step_id}"
+
+
+def mix_min_id(step_id: str) -> str:
+    """Internal timer: the mixing minimum window."""
+    return f"mixmin:{step_id}"
+
+
+def mix_max_id(step_id: str) -> str:
+    """Internal timer: the mixing maximum window."""
+    return f"mixmax:{step_id}"
+
+
+def start_timer(
+    tx: Txn, timer_id: str, label: str, seconds: float, kind: TimerKind, step_id: str | None
+) -> None:
+    """Record a timer in state and ask the runtime to run it (replacing one with the same id)."""
+    others = tuple(t for t in tx.state.timers if t.id != timer_id)
+    info = TimerInfo(id=timer_id, label=label, kind=kind, ends_at=tx.now + seconds, step_id=step_id)
+    if len(others) != len(tx.state.timers):
+        tx.emit(CancelTimer(timer_id=timer_id))
+    tx.set(timers=(*others, info))
+    tx.emit(StartTimer(timer_id=timer_id, label=label, seconds=seconds, kind=kind))
+
+
+def cancel_timer(tx: Txn, timer_id: str) -> None:
+    """Cancel a timer if the engine thinks it is running."""
+    if tx.state.timer(timer_id) is None:
+        return
+    tx.set(timers=tuple(t for t in tx.state.timers if t.id != timer_id))
+    tx.emit(CancelTimer(timer_id=timer_id))
+
+
+def begin_pour(tx: Txn, plan: StepPlan) -> None:
+    """Tare and start weight tracking for the current step."""
+    assert plan.weight_target is not None
+    tx.set(weight_phase=WeightPhase.POURING, poured_g=0.0, cues_given=())
+    tx.emit(
+        Tare(),
+        StartWeightTracking(target_grams=plan.weight_target, tolerance_g=plan.weight_tolerance),
+    )
+
+
+def cleanup_step(tx: Txn) -> None:
+    """Stop sensors and step-scoped timers for the current step (recipe timers keep running)."""
+    s = tx.state
+    if s.weight_phase in (WeightPhase.POURING, WeightPhase.OVERSHOOT):
+        tx.emit(StopWeightTracking())
+    if s.mix_phase in (MixPhase.MIXING, MixPhase.DETECTED_EARLY, MixPhase.FALLBACK):
+        tx.emit(StopMixingDetection())
+    for t in s.timers:
+        if t.step_id == s.step.id and t.kind in (TimerKind.STEP, TimerKind.INTERNAL):
+            cancel_timer(tx, t.id)
+
+
+def _reset_step_fields(tx: Txn, index: int, review_only: bool) -> None:
+    tx.set(
+        step_index=index,
+        satisfied=frozenset(),
+        weight_phase=None,
+        poured_g=0.0,
+        cues_given=(),
+        mix_phase=None,
+        mix_started_at=None,
+        mix_seen_start=False,
+        review_only=review_only,
+        last_wrong=None,
+        step_scale_ok=tx.state.scale_connected,
+    )
+
+
+def enter_step(tx: Txn, index: int, review_only: bool = False) -> None:
+    """Make ``index`` the current step: show it, speak it, and arm its completion sensors."""
+    _reset_step_fields(tx, index, review_only)
+    s = tx.state
+    step = s.step
+    plan = current_plan(s)
+    tx.emit(
+        ShowStep(
+            step_id=step.id,
+            order=step.order,
+            total_steps=len(s.recipe.steps),
+            instruction_text=step.instruction_text,
+        )
+    )
+    text = T.render_step(step, plan.ingredient, plan.weight_target)
+    if review_only:
+        name = plan.ingredient.name if plan.ingredient else "ingredient"
+        tx.say(f"{text} {T.BACK_ALREADY_ADDED.format(ingredient=name)}", P.INSTRUCTION, "review")
+        return
+    if plan.fallback_reason:
+        text = f"{text} {T.FALLBACK_VOICE.format(reason=plan.fallback_reason)}"
+    tx.say(text, P.INSTRUCTION, "step")
+
+    for spec in step.starts_timers:
+        start_timer(tx, spec.id, spec.label, spec.seconds, TimerKind.RECIPE, None)
+
+    for leaf in plan.leaves:
+        if leaf.kind == "weight_reached":
+            ing = plan.ingredient
+            assert ing is not None
+            if ing.container_tag_id is not None:
+                tx.set(weight_phase=WeightPhase.AWAIT_CONTAINER)
+                tx.emit(
+                    ExpectContainer(
+                        ingredient_id=ing.id, ingredient_name=ing.name, tag_id=ing.container_tag_id
+                    )
+                )
+            else:
+                begin_pour(tx, plan)
+        elif isinstance(leaf, TimerElapsed):
+            label = leaf.label or f"Step {step.order}"
+            start_timer(tx, step_timer_id(step.id), label, leaf.seconds, TimerKind.STEP, step.id)
+        elif isinstance(leaf, MixingDone):
+            tx.set(mix_phase=MixPhase.MIXING, mix_started_at=tx.now)
+            tx.emit(
+                StartMixingDetection(min_seconds=leaf.min_seconds, max_seconds=leaf.max_seconds)
+            )
+            start_timer(
+                tx, mix_max_id(step.id), "mixing max", leaf.max_seconds, TimerKind.INTERNAL, step.id
+            )
+
+
+def mark_satisfied(tx: Txn, kind: str) -> None:
+    """Record that a leaf of ``kind`` completed, then advance if the step is complete."""
+    tx.set(satisfied=tx.state.satisfied | {kind})
+    maybe_advance(tx)
+
+
+def step_complete(state: EngineState) -> bool:
+    """Whether the current step's effective condition is satisfied (or it is review-only)."""
+    if state.review_only:
+        return False
+    return is_satisfied(current_plan(state).condition, state.satisfied)
+
+
+def maybe_advance(tx: Txn) -> None:
+    """Advance if the step is complete and the user has not paused/held."""
+    s = tx.state
+    if s.status is not Status.RUNNING or s.hold is not None:
+        return
+    if step_complete(s):
+        advance(tx)
+
+
+def advance(tx: Txn) -> None:
+    """Leave the current step (complete or skipped) and enter the next, or finish."""
+    s = tx.state
+    # Anything poured is physically in the bowl, even if the step was skipped mid-pour.
+    poured = s.weight_phase in (WeightPhase.POURING, WeightPhase.OVERSHOOT, WeightPhase.DONE)
+    if "weight_reached" in s.satisfied or poured:
+        tx.set(completed_weight_steps=s.completed_weight_steps | {s.step.id})
+    cleanup_step(tx)
+    if tx.state.is_last_step:
+        finish(tx)
+    else:
+        enter_step(tx, tx.state.step_index + 1)
+
+
+def finish(tx: Txn) -> None:
+    """All steps done: end now, or wait for remaining parallel timers."""
+    _reset_step_fields(tx, tx.state.step_index, False)
+    tx.set(hold=None)
+    remaining = tx.state.user_visible_timers()
+    if remaining:
+        labels = " and ".join(t.label for t in remaining)
+        tx.set(status=Status.FINISHING)
+        tx.say(T.FINISHED_WAITING.format(labels=labels), P.INSTRUCTION, "finished")
+    else:
+        tx.say(T.FINISHED.format(title=tx.state.recipe.title), P.INSTRUCTION, "finished")
+        end_session(tx, "completed")
+
+
+def end_session(tx: Txn, reason: str) -> None:
+    """Cancel everything and end."""
+    if tx.state.status is Status.RUNNING:
+        cleanup_step(tx)
+    _reset_step_fields(tx, tx.state.step_index, False)
+    for t in tx.state.timers:
+        tx.emit(CancelTimer(timer_id=t.id))
+    tx.set(status=Status.ENDED, timers=(), hold=None)
+    tx.emit(EndSession(reason=reason))

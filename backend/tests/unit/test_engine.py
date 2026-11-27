@@ -1,0 +1,653 @@
+"""Behavior tests for the pure dialogue state machine (one section per specified behavior)."""
+
+from app.domain.actions import (
+    CancelTimer,
+    EndSession,
+    ExpectContainer,
+    LogNote,
+    ShowStep,
+    SpeechPriority,
+    StartMixingDetection,
+    StartTimer,
+    StartWeightTracking,
+    StopWeightTracking,
+    Tare,
+    TimerKind,
+)
+from app.domain.events import (
+    BowlLifted,
+    BowlReplaced,
+    ContainerPresented,
+    Intent,
+    MixingDoneEvent,
+    MixingStarted,
+    Overshoot,
+    PourProgress,
+    ScaleDisconnected,
+    ScaleReconnected,
+    SessionEnded,
+    SessionStarted,
+    TargetReached,
+    TimerFired,
+    UserDone,
+    WeightStable,
+    WrongContainer,
+)
+from app.engine.config import EngineConfig
+from app.engine.machine import _HANDLERS, initial_state, step
+from app.engine.state import Status, WeightPhase
+from tests.engine_helpers import Driver, has_priority, keys, make_recipe, of_type, said
+
+P = SpeechPriority
+
+
+def pour_flour(d: Driver) -> None:
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    d.send(TargetReached(grams=120, target_grams=120))
+
+
+def to_step(d: Driver, step_id: str) -> None:
+    """Skip until the given step is current."""
+    while d.state.step.id != step_id:
+        d.at(d.t + 2).voice(Intent.SKIP)
+
+
+# --- every event type is handled ----------------------------------------------------------
+
+
+def test_every_event_type_has_a_handler() -> None:
+    import typing
+
+    from app.domain.events import Event
+
+    union = typing.get_args(typing.get_args(Event)[0])
+    assert set(union) == set(_HANDLERS)
+
+
+# --- start and linear progression ---------------------------------------------------------
+
+
+def test_start_announces_first_step_and_arms_container() -> None:
+    d = Driver()
+    acts = d.start()
+    assert of_type(acts, ShowStep)[0].order == 1
+    assert said(acts)[0] == "Grab the flour. We need 120 grams."
+    assert of_type(acts, ExpectContainer)[0].tag_id == 1
+    assert [t.timer_id for t in of_type(acts, StartTimer)] == ["oven"]
+    assert d.state.weight_phase is WeightPhase.AWAIT_CONTAINER
+
+
+def test_start_is_idempotent() -> None:
+    d = Driver()
+    d.start()
+    assert d.start() == []
+    assert d.voice(Intent.START) == []
+
+
+def test_wrong_recipe_id_ignored() -> None:
+    d = Driver()
+    acts = d.send(SessionStarted(recipe_id="other"))
+    assert of_type(acts, LogNote)[0].code == "recipe_mismatch"
+    assert d.state.status is Status.IDLE
+
+
+def test_events_before_start_do_nothing() -> None:
+    d = Driver()
+    assert d.send(TargetReached(grams=120, target_grams=120)) == []
+    assert d.state.step_index == 0
+
+
+def test_correct_container_then_pour_to_target_advances() -> None:
+    d = Driver()
+    d.start()
+    acts = d.send(ContainerPresented(tag_id=1, label="flour"))
+    assert said(acts) == ["Got the flour. Pour it into the bowl."]
+    assert of_type(acts, Tare) and of_type(acts, StartWeightTracking)[0].target_grams == 120
+    acts = d.send(TargetReached(grams=119, target_grams=120))
+    assert said(acts)[0] == "Stop. That's 119 grams."
+    assert of_type(acts, StopWeightTracking)
+    assert d.state.step.id == "sugar"
+    assert "flour" in d.state.completed_weight_steps
+
+
+def test_untagged_ingredient_starts_pour_directly() -> None:
+    d = Driver()
+    d.start()
+    pour_flour(d)
+    assert d.state.weight_phase is WeightPhase.POURING
+    assert of_type(d.last, StartWeightTracking)[0].target_grams == 100
+    assert not of_type(d.last, ExpectContainer)
+
+
+def test_no_advance_without_completion() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    d.send(PourProgress(grams=60, target_grams=120))
+    d.send(WeightStable(grams=60))
+    assert d.state.step.id == "flour"
+
+
+def test_stale_target_from_previous_pour_ignored() -> None:
+    d = Driver()
+    d.start()
+    pour_flour(d)
+    # Duplicate flour TargetReached arrives after we moved to sugar (target 100).
+    assert d.send(TargetReached(grams=120, target_grams=120)) == []
+    assert d.state.step.id == "sugar"
+
+
+# --- repeat -------------------------------------------------------------------------------
+
+
+def test_repeat_reemits_last_instruction_verbatim_and_is_idempotent() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    before = d.state
+    a1 = d.at(1).voice(Intent.REPEAT)
+    a2 = d.at(1.1).voice(Intent.REPEAT)
+    assert said(a1) == said(a2) == ["Got the flour. Pour it into the bowl."]
+    assert d.state is before
+
+
+def test_repeat_before_start_is_silent() -> None:
+    d = Driver()
+    assert d.voice(Intent.REPEAT) == []
+
+
+# --- skip and back ------------------------------------------------------------------------
+
+
+def test_skip_advances_and_logs() -> None:
+    d = Driver()
+    d.start()
+    acts = d.voice(Intent.SKIP)
+    assert d.state.step.id == "sugar"
+    assert of_type(acts, LogNote)[0].code == "step_skipped"
+    assert "oven" in [t.id for t in d.state.timers]  # recipe timer survives the skip
+
+
+def test_back_to_unweighed_step_reannounces() -> None:
+    d = Driver()
+    d.start()
+    d.voice(Intent.SKIP)  # flour skipped before any pour
+    acts = d.at(2).voice(Intent.BACK)
+    assert d.state.step.id == "flour"
+    assert said(acts)[0] == "Grab the flour. We need 120 grams."
+    assert d.state.weight_phase is WeightPhase.AWAIT_CONTAINER
+
+
+def test_back_to_completed_weight_step_says_cannot_undo() -> None:
+    d = Driver()
+    d.start()
+    pour_flour(d)
+    acts = d.at(1).voice(Intent.BACK)
+    assert d.state.step.id == "flour" and d.state.review_only
+    assert "can't take it back out" in said(acts)[0]
+    assert not of_type(acts, StartWeightTracking)
+    assert not of_type(acts, ExpectContainer)
+    # Repeating the oven timer is not re-started on review.
+    assert not of_type(acts, StartTimer)
+    d.at(2).voice(Intent.CONTINUE)
+    assert d.state.step.id == "sugar"
+
+
+def test_back_mid_pour_stops_tracking() -> None:
+    d = Driver()
+    d.start()
+    pour_flour(d)
+    d.send(PourProgress(grams=40, target_grams=100))
+    acts = d.at(1).voice(Intent.BACK)
+    assert of_type(acts, StopWeightTracking)
+
+
+def test_back_on_first_step() -> None:
+    d = Driver()
+    d.start()
+    acts = d.voice(Intent.BACK)
+    assert "first step" in said(acts)[0]
+    assert d.state.step_index == 0
+
+
+# --- pause / resume / wait / continue -----------------------------------------------------
+
+
+def test_pause_freezes_advancement_but_timers_keep_running() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    d.at(1).voice(Intent.PAUSE)
+    acts = d.send(TargetReached(grams=120, target_grams=120))
+    assert d.state.step.id == "flour"
+    assert "wait until you say continue" in said(acts)[0]
+    fired = d.at(600).send(TimerFired(timer_id="oven"))
+    assert has_priority(fired, P.SAFETY)
+    d.at(601).voice(Intent.RESUME)
+    assert d.state.step.id == "sugar"
+
+
+def test_wait_beats_simultaneous_target_reached() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    d.at(5).voice(Intent.WAIT)
+    d.send(TargetReached(grams=120, target_grams=120))  # same instant
+    assert d.state.step.id == "flour" and d.state.hold == "held"
+    d.at(6).voice(Intent.CONTINUE)
+    assert d.state.step.id == "sugar" and d.state.hold is None
+
+
+def test_resume_without_completion_reminds() -> None:
+    d = Driver()
+    d.start()
+    d.voice(Intent.PAUSE)
+    acts = d.at(2).voice(Intent.RESUME)
+    assert d.state.step.id == "flour"
+    assert "Grab the flour" in said(acts)[0]
+
+
+def test_no_cues_while_paused() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    d.voice(Intent.PAUSE)
+    assert said(d.send(PourProgress(grams=110, target_grams=120))) == []
+
+
+# --- time left ----------------------------------------------------------------------------
+
+
+def test_time_left_lists_timers() -> None:
+    d = Driver()
+    d.start()
+    acts = d.at(90).voice(Intent.TIME_LEFT)
+    assert said(acts) == ["Oven preheat: 8 minutes 30 seconds left."]
+
+
+def test_time_left_no_timers() -> None:
+    d = Driver(config=EngineConfig())
+    d.start()
+    d.at(600).send(TimerFired(timer_id="oven"))
+    assert said(d.at(601).voice(Intent.TIME_LEFT)) == ["There are no timers running."]
+
+
+def test_user_timer_set_and_cancel() -> None:
+    d = Driver()
+    d.start()
+    acts = d.voice(Intent.SET_TIMER, value=300, slot="Sauce")
+    assert said(acts) == ["Timer set for 5 minutes."]
+    st = of_type(acts, StartTimer)[0]
+    assert st.kind is TimerKind.USER and st.seconds == 300
+    acts = d.at(2).voice(Intent.CANCEL_TIMER, slot="sauce")
+    assert of_type(acts, CancelTimer)[0].timer_id == st.timer_id
+    assert d.state.timer(st.timer_id) is None
+
+
+# --- wrong container ----------------------------------------------------------------------
+
+
+def test_wrong_container_correction_with_cooldown() -> None:
+    d = Driver()
+    d.start()
+    a1 = d.at(1).send(ContainerPresented(tag_id=2, label="sugar"))
+    assert said(a1) == ["That's sugar. Please get the flour."]
+    assert has_priority(a1, P.CORRECTION)
+    assert d.at(5).send(ContainerPresented(tag_id=2, label="sugar")) == []  # within 10 s
+    a3 = d.at(5.5).send(ContainerPresented(tag_id=4, label="salt"))  # different tag: speak
+    assert said(a3) == ["That's salt. Please get the flour."]
+    a4 = d.at(11.5).send(WrongContainer(tag_id=2, label="sugar", expected_tag_id=1))
+    assert said(a4) == ["That's sugar. Please get the flour."]
+    d.at(12).send(ContainerPresented(tag_id=1, label="flour"))
+    assert d.state.weight_phase is WeightPhase.POURING
+
+
+def test_override_container_accepted_and_logged() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=2, label="sugar"))
+    acts = d.at(1).voice(Intent.OVERRIDE_CONTAINER, slot="flour", text="no, this is flour")
+    note = of_type(acts, LogNote)[0]
+    assert note.code == "container_override"
+    assert note.data["detected_label"] == "sugar" and note.data["accepted"] is True
+    assert d.state.weight_phase is WeightPhase.POURING
+    assert of_type(acts, StartWeightTracking)
+
+
+def test_override_container_mismatch() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=2, label="sugar"))
+    acts = d.at(1).voice(Intent.OVERRIDE_CONTAINER, slot="cocoa")
+    assert said(acts) == ["Okay, that's cocoa. This step needs the flour."]
+    assert of_type(acts, LogNote)[0].data["accepted"] is False
+    assert d.state.weight_phase is WeightPhase.AWAIT_CONTAINER
+
+
+# --- weight cues, overshoot, close enough -------------------------------------------------
+
+
+def test_progress_cues_at_thresholds_once_each() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    assert said(d.send(PourProgress(grams=50, target_grams=120))) == []
+    assert said(d.send(PourProgress(grams=97, target_grams=120))) == ["Almost there."]
+    assert said(d.send(PourProgress(grams=98, target_grams=120))) == []
+    assert said(d.send(PourProgress(grams=115, target_grams=120))) == [
+        "Slowly now, just a little more."
+    ]
+    assert has_priority(d.log, P.CUE)
+
+
+def test_progress_jump_past_both_thresholds_gives_one_cue() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    assert said(d.send(PourProgress(grams=118, target_grams=120))) == [
+        "Slowly now, just a little more."
+    ]
+    assert said(d.send(PourProgress(grams=119, target_grams=120))) == []
+
+
+def test_custom_thresholds() -> None:
+    d = Driver(config=EngineConfig(cue_thresholds=(0.5,)))
+    d.start()
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    assert said(d.send(PourProgress(grams=61, target_grams=120))) == ["Almost there."]
+
+
+def test_overshoot_message_and_close_enough() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    acts = d.send(Overshoot(grams=135, target_grams=120))
+    text = said(acts)[0]
+    assert "15 grams over" in text and "close enough" in text
+    assert has_priority(acts, P.CORRECTION)
+    assert d.send(Overshoot(grams=140, target_grams=120)) == []  # said once
+    acts = d.at(1).voice(Intent.CLOSE_ENOUGH)
+    assert of_type(acts, LogNote)[0].code == "close_enough"
+    assert of_type(acts, StopWeightTracking)
+    assert d.state.step.id == "sugar"
+
+
+def test_overshoot_remove_some_back_in_range() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    d.send(Overshoot(grams=135, target_grams=120))
+    assert "Take a little out" in said(d.at(1).voice(Intent.REMOVE_SOME))[0]
+    acts = d.send(TargetReached(grams=121, target_grams=120))
+    assert said(acts)[0] == "That's right now."
+    assert d.state.step.id == "sugar"
+
+
+def test_overshoot_continue_anyway() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    d.send(Overshoot(grams=135, target_grams=120))
+    d.at(1).voice(Intent.CONTINUE)
+    assert d.state.step.id == "sugar"
+
+
+def test_close_enough_mid_pour_never_blocks() -> None:
+    d = Driver()
+    d.start()
+    pour_flour(d)
+    d.send(PourProgress(grams=60, target_grams=100))
+    d.at(1).voice(Intent.CLOSE_ENOUGH)
+    assert d.state.step.id == "salt"
+
+
+def test_done_on_weight_step_before_container_is_logged() -> None:
+    d = Driver()
+    d.start()
+    acts = d.voice(Intent.DONE)
+    assert of_type(acts, LogNote)[0].code == "user_confirmed_weight"
+    assert d.state.step.id == "sugar"
+
+
+# --- bowl lifted, scale disconnect --------------------------------------------------------
+
+
+def test_bowl_lifted_and_replaced() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    acts = d.send(BowlLifted())
+    assert "off the scale" in said(acts)[0] and has_priority(acts, P.CORRECTION)
+    acts = d.send(BowlReplaced(grams=60))
+    assert said(acts) == ["Got it, 60 grams so far. Keep going."]
+    d.send(TargetReached(grams=120, target_grams=120))
+    assert d.state.step.id == "sugar"
+
+
+def test_scale_disconnect_mid_pour_falls_back_to_voice() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    acts = d.send(ScaleDisconnected(source="scale"))
+    assert "lost the scale" in said(acts)[0]
+    assert of_type(acts, LogNote)[0].code == "scale_disconnected"
+    d.at(3).voice(Intent.DONE)
+    assert d.state.step.id == "sugar"
+    # Next weight step uses voice confirm with a spoken reason.
+    assert "isn't connected" in said(d.last)[-1]
+    assert d.state.weight_phase is None
+    d.send(ScaleReconnected(source="scale"))
+    d.at(5).voice(Intent.DONE)
+    assert d.state.step.id == "salt"
+
+
+# --- unknown density / tiny quantities ----------------------------------------------------
+
+
+def test_tiny_quantity_uses_voice_confirm_and_says_why() -> None:
+    d = Driver()
+    d.start()
+    to_step(d, "salt")
+    text = said(d.last)[-1]
+    assert "below what the scale can measure" in text
+    assert not of_type(d.last, ExpectContainer)
+    d.at(d.t + 2).voice(Intent.DONE)
+    assert d.state.step.id == "mystery"
+
+
+def test_unknown_density_uses_voice_confirm() -> None:
+    d = Driver()
+    d.start()
+    to_step(d, "mystery")
+    assert "don't have a reliable weight for mystery powder" in said(d.last)[-1]
+    d.at(d.t + 2).send(UserDone(source="user"))
+    assert d.state.step.id == "mix"
+
+
+def test_scale_min_configurable() -> None:
+    d = Driver(config=EngineConfig(scale_min_reliable_g=1.0))
+    d.start()
+    to_step(d, "salt")
+    assert of_type(d.last, ExpectContainer)
+
+
+# --- mixing -------------------------------------------------------------------------------
+
+
+def test_mixing_detection_after_min_time() -> None:
+    d = Driver()
+    d.start()
+    to_step(d, "mix")
+    t0 = d.t
+    assert of_type(d.last, StartMixingDetection)
+    d.at(t0 + 2).send(MixingStarted(source="vision"))
+    acts = d.at(t0 + 20).send(MixingDoneEvent(confidence=0.8))
+    assert "well mixed" in said(acts)[0]
+    assert d.state.step.id == "rest"
+
+
+def test_mixing_detected_early_waits_for_min() -> None:
+    d = Driver()
+    d.start()
+    to_step(d, "mix")
+    t0 = d.t
+    d.at(t0 + 1).send(MixingStarted())
+    acts = d.at(t0 + 4).send(MixingDoneEvent())
+    assert said(acts) == [] and d.state.step.id == "mix"
+    st = next(a for a in of_type(acts, StartTimer) if a.timer_id.startswith("mixmin"))
+    assert st.seconds == 7 and st.kind is TimerKind.INTERNAL
+    acts = d.at(t0 + 11).send(TimerFired(timer_id=st.timer_id))
+    assert "well mixed" in said(acts)[0]
+    assert d.state.step.id == "rest"
+
+
+def test_mixing_done_by_voice_respects_min() -> None:
+    d = Driver()
+    d.start()
+    to_step(d, "mix")
+    t0 = d.t
+    assert "Keep mixing for about 7 seconds" in said(d.at(t0 + 3).voice(Intent.DONE))[0]
+    d.at(t0 + 12).voice(Intent.DONE)
+    assert d.state.step.id == "rest"
+
+
+def test_mixing_max_exceeded_falls_back_and_logs() -> None:
+    d = Driver()
+    d.start()
+    to_step(d, "mix")
+    t0 = d.t
+    acts = d.at(t0 + 60).send(TimerFired(timer_id="mixmax:mix"))
+    assert of_type(acts, LogNote)[0].code == "vision_inconclusive"
+    assert "can't tell from the camera" in said(acts)[0]
+    assert d.state.step.id == "mix"
+    d.at(t0 + 70).voice(Intent.DONE)
+    assert d.state.step.id == "rest"
+
+
+def test_mixing_started_restarts_max_window() -> None:
+    d = Driver()
+    d.start()
+    to_step(d, "mix")
+    t0 = d.t
+    acts = d.at(t0 + 5).send(MixingStarted())
+    assert of_type(acts, CancelTimer)[0].timer_id == "mixmax:mix"
+    timer = d.state.timer("mixmax:mix")
+    assert timer is not None and timer.ends_at == t0 + 65
+
+
+# --- timers -------------------------------------------------------------------------------
+
+
+def test_timer_interrupts_during_pour_with_safety_then_reminds() -> None:
+    d = Driver()
+    d.start()
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    acts = d.at(600).send(TimerFired(timer_id="oven", label="Oven preheat"))
+    sp = [(s.priority, s.text) for s in of_type(acts, type(acts[0]))]
+    assert sp[0] == (P.SAFETY, "Oven preheat timer is done!")
+    assert keys(acts) == ["timer_fired", "reminder"]
+    assert "Back to step 1. Got the flour. Pour it into the bowl." in said(acts)[1]
+    assert d.state.weight_phase is WeightPhase.POURING  # pour continues
+    d.send(TargetReached(grams=120, target_grams=120))
+    assert d.state.step.id == "sugar"
+
+
+def test_step_timer_completes_step() -> None:
+    d = Driver()
+    d.start()
+    to_step(d, "rest")
+    assert d.state.timer("step:rest") is not None
+    assert "still 30 seconds" in said(d.voice(Intent.DONE))[0]
+    acts = d.at(d.t + 30).send(TimerFired(timer_id="step:rest"))
+    assert has_priority(acts, P.SAFETY)
+    assert d.state.step.id == "serve"
+
+
+def test_stale_and_unknown_timers_never_lost() -> None:
+    d = Driver()
+    d.start()
+    acts = d.send(TimerFired(timer_id="ghost", label="Kettle"))
+    assert said(acts) == ["Kettle timer is done!"]
+    acts = d.send(TimerFired(timer_id="ghost2"))
+    assert of_type(acts, LogNote)[0].code == "timer_unknown"
+
+
+def test_skip_cancels_step_timers_only() -> None:
+    d = Driver()
+    d.start()
+    to_step(d, "rest")
+    acts = d.at(d.t + 1).voice(Intent.SKIP)
+    assert "step:rest" in [a.timer_id for a in of_type(acts, CancelTimer)]
+
+
+# --- finishing ----------------------------------------------------------------------------
+
+
+def test_finish_waits_for_running_recipe_timer() -> None:
+    d = Driver()
+    d.start()
+    to_step(d, "serve")
+    d.at(d.t + 2).voice(Intent.DONE)
+    assert d.state.status is Status.FINISHING
+    assert "Oven preheat" in said(d.last)[-1]
+    acts = d.at(600).send(TimerFired(timer_id="oven"))
+    assert of_type(acts, EndSession)[0].reason == "completed"
+    assert d.state.status.value == "ended"  # .value: mypy keeps the earlier narrowing
+
+
+def test_finish_ends_immediately_without_timers() -> None:
+    d = Driver()
+    d.start()
+    d.at(600).send(TimerFired(timer_id="oven"))
+    to_step(d, "serve")
+    d.at(d.t + 2).voice(Intent.DONE)
+    assert of_type(d.last, EndSession)
+    assert "Enjoy your Test Cake!" in said(d.last)[0]
+
+
+def test_stop_session() -> None:
+    d = Driver()
+    d.start()
+    acts = d.at(1).voice(Intent.STOP_SESSION)
+    assert of_type(acts, EndSession)[0].reason == "user"
+    assert "oven" in [a.timer_id for a in of_type(acts, CancelTimer)]
+    assert d.send(SessionEnded()) == []
+
+
+# --- duplicates, unknown, determinism -----------------------------------------------------
+
+
+def test_rapid_duplicate_done_is_debounced() -> None:
+    d = Driver()
+    d.start()
+    to_step(d, "salt")
+    t = d.t + 2
+    d.at(t).voice(Intent.DONE)
+    assert d.state.step.id == "mystery"
+    assert d.at(t + 0.3).voice(Intent.DONE) == []
+    assert d.state.step.id == "mystery"
+
+
+def test_unknown_intent() -> None:
+    d = Driver()
+    d.start()
+    acts = d.voice(Intent.UNKNOWN)
+    assert has_priority(acts, P.CHATTER)
+
+
+def test_determinism_same_inputs_same_outputs() -> None:
+    def run_once() -> list[object]:
+        d = Driver()
+        d.start()
+        pour_flour(d)
+        d.at(3).voice(Intent.WAIT)
+        d.at(600).send(TimerFired(timer_id="oven"))
+        return [a.model_dump() for a in d.log]
+
+    assert run_once() == run_once()
+
+
+def test_step_is_pure_input_state_unchanged() -> None:
+    s0 = initial_state(make_recipe())
+    s1, _ = step(s0, SessionStarted(recipe_id="test_recipe"))
+    assert s0.status is Status.IDLE and s1.status is Status.RUNNING

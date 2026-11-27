@@ -1,0 +1,115 @@
+"""Deterministic speech templates. The ONLY place spoken text is produced (design decision 5)."""
+
+from __future__ import annotations
+
+import math
+from fractions import Fraction
+
+from app.domain.recipe import Ingredient, Step
+
+WRONG_CONTAINER = "That's {detected}. Please get the {expected}."
+POUR = "Got the {ingredient}. Pour it into the bowl."
+POUR_NO_CONTAINER = "Pour the {ingredient} into the bowl."
+CUES = ("Almost there.", "Slowly now, just a little more.")
+STOP = "Stop. That's {grams} grams."
+STOP_WHILE_HELD = "Stop, that's enough. I'll wait until you say continue."
+OVERSHOOT = (
+    "That's about {over} grams over: {grams} instead of {target}. "
+    "Say close enough to carry on, or spoon a little out and I'll tell you when it's right."
+)
+REMOVE_SOME = "Okay. Take a little out and I'll tell you when it's right."
+BACK_IN_RANGE = "That's right now."
+CLOSE_ENOUGH = "Okay, close enough."
+WEIGHT_CONFIRMED_BY_USER = "Okay, I'll take your word for it."
+FALLBACK_VOICE = "I can't weigh this one because {reason}, so just say done when it's in."
+REASON_NO_DENSITY = "I don't have a reliable weight for {ingredient}"
+REASON_TINY = "{grams} grams is below what the scale can measure reliably"
+REASON_NO_SCALE = "the scale isn't connected"
+BOWL_LIFTED = "The bowl is off the scale. Put it back and I'll pick up where we left off."
+BOWL_REPLACED = "Got it, {grams} grams so far. Keep going."
+SCALE_LOST = "I've lost the scale. Check its connection, or say done once the {ingredient} is in."
+SCALE_LOST_NOTE = "I've lost the scale connection. I'll ask you to confirm amounts until it's back."
+SCALE_BACK = "The scale is back."
+MIX_STOP = "That looks well mixed. You can stop."
+MIX_KEEP_GOING = "Keep mixing for about {seconds} more."
+MIX_FALLBACK = (
+    "I can't tell from the camera whether it's mixed. It's been {seconds}. "
+    "If it looks smooth, say done."
+)
+TIMER_STEP_NOT_DONE = "There's still {left} on this step's timer. Say skip to move on anyway."
+TIMER_FIRED = "{label} timer is done!"
+TIMER_REMINDER = "Back to step {order}. {instruction}"
+TIME_LEFT_ONE = "{label}: {left} left."
+NO_TIMERS = "There are no timers running."
+TIMER_SET = "Timer set for {left}."
+TIMER_CANCELLED = "{label} timer cancelled."
+NO_TIMER_TO_CANCEL = "There's no timer to cancel."
+PAUSED = "Paused. Timers keep running. Say resume when you're ready."
+HELD = "Okay, I'll wait. Say continue when you're ready."
+RESUMED = "Okay, let's go on."
+SKIPPING = "Skipping this step."
+FIRST_STEP = "We're already on the first step."
+BACK_ALREADY_ADDED = (
+    "You've already added the {ingredient}, and I can't take it back out of the bowl. "
+    "Say continue to move on."
+)
+STATUS = "We're on step {order}. {instruction}"
+UNKNOWN = "Sorry, I didn't catch that. You can say repeat, skip, back, pause, or time left."
+OVERRIDE_ACCEPTED = "Okay, I'll treat that as the {expected}. Pour it into the bowl."
+OVERRIDE_MISMATCH = "Okay, that's {claimed}. This step needs the {expected}."
+FINISHED = "That's the last step. Enjoy your {title}!"
+FINISHED_WAITING = "That's the last step. I'll let you know when the {labels} timer is done."
+SESSION_ENDED = "Session ended. Happy cooking!"
+
+
+def fmt_grams(g: float) -> str:
+    """Speakable grams: whole numbers above 10, one decimal below."""
+    if g >= 10:
+        return str(round(g))
+    r = round(g, 1)
+    return str(int(r)) if r == int(r) else str(r)
+
+
+def fmt_duration(seconds: float) -> str:
+    """Speakable duration, e.g. "4 minutes 30 seconds"."""
+    s = max(0, math.ceil(seconds - 1e-9))
+    h, rem = divmod(s, 3600)
+    m, sec = divmod(rem, 60)
+    parts = []
+    if h:
+        parts.append(f"{h} hour{'s' if h != 1 else ''}")
+    if m:
+        parts.append(f"{m} minute{'s' if m != 1 else ''}")
+    if sec or not parts:
+        parts.append(f"{sec} second{'s' if sec != 1 else ''}")
+    return " ".join(parts)
+
+
+def fmt_quantity(q: float | None) -> str:
+    """Speakable quantity: 1.5 -> "1 1/2"."""
+    if q is None:
+        return ""
+    f = Fraction(q).limit_denominator(8)
+    whole, rem = divmod(f.numerator, f.denominator)
+    if rem == 0:
+        return str(whole)
+    frac = f"{rem}/{f.denominator}"
+    return f"{whole} {frac}" if whole else frac
+
+
+class _SafeMap(dict[str, str]):
+    def __missing__(self, key: str) -> str:
+        return "{" + key + "}"
+
+
+def render_step(step: Step, ingredient: Ingredient | None, target_grams: float | None) -> str:
+    """Fill the step's spoken template from its first ingredient."""
+    values = _SafeMap()
+    if ingredient is not None:
+        values["ingredient"] = ingredient.name
+        values["quantity"] = fmt_quantity(ingredient.quantity)
+        values["unit"] = ingredient.unit or ""
+        grams = target_grams if target_grams is not None else ingredient.grams
+        if grams is not None:
+            values["grams"] = fmt_grams(grams)
+    return step.spoken_text.format_map(values)

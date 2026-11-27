@@ -1,0 +1,86 @@
+# Engine rules
+
+The dialogue engine (`backend/app/engine`) is a pure function `step(state, event) -> (state, actions)`.
+Time comes only from `event.ts_mono`, stamped at the edges from an injected `Clock`. This document is
+the contract the code and tests implement. Each rule names the test that covers it
+(`tests/unit/test_engine.py` unless noted).
+
+## 1. Step progression
+- A step advances **only** when its effective completion condition is satisfied, or on an explicit
+  `skip`. Property test: `test_never_advances_without_completion_or_skip`.
+- Completion events: `TargetReached`, `TimerFired` (step timer), `MixingDone` (plus the min window),
+  `done` / `UserDone`, `close enough`. `continue` / `resume` only *release* a completion that
+  already happened while held.
+- `Composite(all|any)` steps arm every leaf at once and advance when the boolean combination holds.
+
+## 2. Effective condition (when the scale is not trusted)
+On step entry, a `WeightReached` leaf becomes `VoiceConfirm`, with the reason spoken, when:
+1. the target is unknown (no density for the ingredient): *"I don't have a reliable weight for X"*;
+2. the target is below `scale_min_reliable_g` (default 5 g): *"2 grams is below what the scale can measure reliably"*;
+3. the scale is disconnected: *"the scale isn't connected"*.
+
+The plan is fixed at step entry. A disconnect *mid*-step does not change the condition. The user is
+told, and `done` accepts the amount (logged as `user_confirmed_weight`).
+
+## 3. Weight steps
+1. Tagged ingredient: `ExpectContainer`, then wait for the matching ArUco tag. An untagged ingredient goes straight to step 2.
+2. Correct container: *"Got the X. Pour it into the bowl."*, then `Tare` and `StartWeightTracking(target, tolerance)`.
+3. `PourProgress` crossing each `cue_thresholds` fraction (default 0.8, 0.95) gives one short CUE, once per threshold. A jump past several thresholds gives one cue.
+4. `TargetReached` (within tolerance, stable): *"Stop. That's N grams."*, then complete.
+5. `Overshoot`: one calm CORRECTION naming the excess and the options (*close enough* / spoon some out). `remove some` keeps tracking until a later `TargetReached` (*"That's right now."*). `close enough`, `continue` or `done` accept the amount and log it.
+6. **Never block forever.** `close enough` and `done` always work on a weight step, in any phase.
+7. Stale tracker events (wrong `target_grams` for the current step) are ignored.
+8. `BowlLifted` mid-pour: CORRECTION to put it back. `BowlReplaced`: CUE with the running total. The tracker at the edge keeps the tare.
+
+## 4. Wrong container
+- Speak *"That's {detected}. Please get the {expected}."* (CORRECTION).
+- **Cooldown:** not again for the *same tag* within `wrong_container_cooldown_s` (default 10 s). A different wrong tag is spoken immediately.
+- **Override:** *"no, this is {X}"*. If X names the expected ingredient, accept and start the pour. Otherwise say what this step needs. Both outcomes write a `container_override` LogNote with the detected tag, the claim and the result.
+
+## 5. Mixing steps (HEURISTIC)
+- The mixing window starts on step entry and restarts once when vision reports `MixingStarted`.
+- `MixingDone` before `min_seconds`: wait for an internal min-window timer, then say stop. Never earlier.
+- `done` before `min_seconds`: *"Keep mixing for about N more."*
+- No detection by `max_seconds`: stop detection, log `vision_inconclusive`, ask the user. `done` then completes the step.
+- Vision is never ground truth. Every vision detection is logged (`mixing_detected`).
+
+## 6. Timers
+- Kinds: **recipe** (oven or stovetop, started by a step's `starts_timers`), **step** (backs `TimerElapsed`), **user** (by voice), **internal** (mixing windows; never spoken).
+- Recipe and user timers are independent of step flow. They survive skip, back and pause.
+- Any non-internal `TimerFired` gives a SAFETY Speak, **even mid-pour**. For recipe and user timers it is followed by an INSTRUCTION reminder: *"Back to step N. {last instruction}"*. The pour continues.
+- **TimerFired is never lost:** every firing yields a Speak or a LogNote. An unknown timer with a label is still announced. Property test: `test_timer_fired_is_never_lost`.
+- Leaving a step cancels its step and internal timers, but not recipe or user timers.
+- After the last step, if recipe or user timers are still running, the session is `finishing`. It ends when the last one fires.
+
+## 7. Pause, wait, repeat, back, time left
+- `pause` / `wait`: hold step advancement. Completion events are still recorded; the step advances on `resume` / `continue`. Timers keep running and still interrupt. Pour cues are suppressed while held, but *stop* is still said.
+- `repeat`: re-speaks the last INSTRUCTION verbatim. Returns the identical state object. Property test: `test_repeat_does_not_change_state`.
+- `back`: returns to the previous step and re-announces it. If that step's ingredient is already in the bowl (pouring had started), the engine says it can't be taken out and offers `continue`. Nothing is re-weighed.
+- `time left`: lists non-internal timers, soonest first.
+
+## 8. Race rules
+| Situation | Winner | Behavior |
+|---|---|---|
+| User says **wait** in the same instant the scale reports **target reached** | User | Say stop, hold the step, advance on **continue** |
+| **TimerFired** during a pour | Timer (safety) | SAFETY alert, then a reminder; the pour keeps tracking |
+| **skip** while a target-reached event is in flight | Skip | Step advances once; the late `TargetReached` has a stale target and is ignored |
+| **done** said twice within `voice_debounce_s` (1 s) | First | Duplicate ignored, so a double "done" cannot skip two steps |
+| **Overshoot** then **TargetReached** after spooning out | Weight | Accept ("That's right now.") |
+| Vision **MixingDone** before `min_seconds` | Min time | Wait for the min window |
+| Scale **disconnects** mid-pour | User | Fall back to "say done"; logged |
+| Events after the session ended | None | Ignored, except a late `TimerFired`, which is logged |
+
+## 9. Speech priorities and preemption
+`SAFETY (50) > CORRECTION (40) > INSTRUCTION (30) > CUE (20) > CHATTER (10)`
+
+The engine only labels speech. The speech output at the edge enforces these rules:
+1. A higher-priority utterance **preempts** a lower one that is playing, which is cut off.
+2. Equal priority **queues** in order (instruction after instruction).
+3. A queued **CUE** is dropped if a newer CUE or anything higher arrives before it plays (stale "almost there").
+4. **CHATTER** is dropped rather than queued behind anything else.
+5. SAFETY is never dropped. Two SAFETY alerts queue.
+6. After a preempted INSTRUCTION, the engine's reminder (or the user's *repeat*) restores context. The edge does not replay cut-off speech.
+
+## 10. Determinism
+Same initial state plus the same event sequence gives byte-identical actions (`test_deterministic`).
+The engine imports no I/O, time or randomness modules. This is enforced by import-linter and `tests/unit/test_engine_purity.py`.
