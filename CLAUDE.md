@@ -1,0 +1,60 @@
+# CLAUDE.md — Sous Chef AI
+
+## Product summary
+The app walks a person through a recipe at their own pace. It speaks one step at a time, waits until it senses the step is complete (by weight from a kitchen scale under the mixing bowl, by a camera, by a spoken "done", or by a timer), then speaks the next step. It identifies loose ingredients by recognizing tagged containers (ArUco markers) held up to the camera, not by recognizing powders by sight. It verifies quantity by weight using per-ingredient densities. It detects when mixing is finished with a tunable video heuristic. Voice commands include repeat, skip, go back, pause, time left, and correcting a wrongly identified container. Oven and stovetop timers run in parallel and can interrupt with spoken alerts.
+
+## Non-negotiable design decisions
+1. Loose ingredients are identified by ArUco-tagged containers, never by trying to classify powders visually.
+2. Quantity is verified by weight from a load cell. Volume measures are converted to grams using a cited density table.
+3. All hardware and perception inputs must be abstracted behind interfaces with software simulators, so the full system runs and is tested without hardware.
+4. The dialogue state machine is a pure function: (state, event) -> (new state, actions). It does no I/O, uses an injected clock, and is fully deterministic. All I/O lives at the edges.
+5. Instruction speech is generated from deterministic templates. LLMs are never in the critical path of speaking an instruction. LLMs are used only for recipe parsing, ambiguous intent fallback, and post-session notes.
+6. Every session is recorded as a JSONL event log that can be replayed deterministically for debugging and testing.
+7. Be honest in code and docs about what is heuristic (mixing detection) versus reliable (weight, markers).
+
+## Repo map
+| Path | What lives there |
+|---|---|
+| `backend/app/domain` | Pydantic v2 models: Recipe, Ingredient, Step, CompletionCondition, Event, Action |
+| `backend/app/units` | Quantity parsing, unit conversion, density lookup (`grams_for`) |
+| `backend/app/engine` | **Pure** dialogue state machine `step(state, event, now)`. No I/O. |
+| `backend/app/events` | Async typed event bus, Clock abstraction (real + fake) |
+| `backend/app/sensors` | Scale interface, SimulatedScale, WeightTracker (raw readings → weight events) |
+| `backend/app/vision` | Container / mixing detector interfaces and simulators |
+| `backend/app/voice` | Voice input / speech output interfaces, simulators, deterministic intent parser |
+| `backend/app/runtime.py` | Edge runtime: wires bus + engine, executes actions (timers, tracking) |
+| `backend/app/scenarios` | YAML scenario DSL and runner |
+| `backend/app/storage` | JSONL session log and replayer |
+| `backend/app/recipes` | Recipe loading and validator CLI |
+| `backend/app/console` | Terminal dev console (text as the voice channel) |
+| `backend/app/api` | FastAPI app (only `/health` for now) |
+| `backend/tests` | unit / property / scenarios / golden tests |
+| `data/` | `densities.json`, `recipes/`, `scenarios/`, `golden/` |
+| `docs/` | `architecture.md`, `engine_rules.md`, JSON schemas, density and recipe TODOs |
+| `frontend/`, `firmware/` | Placeholders |
+
+## Commands (run from repo root)
+- `make setup`: install deps (uv) and pre-commit hook
+- `make test` / `make lint` / `make typecheck` / `make ci` (all three)
+- `make dev`: run the API with reload
+- `make console`: terminal session with the pancake recipe
+- `make scenarios`: run every YAML scenario
+- `make schemas`: regenerate `docs/schemas/*.json`
+- `make validate-recipes`, `make golden` (regenerate replay golden files)
+
+## Coding conventions
+- Type hints everywhere; `mypy --strict` for `app.engine`, `app.domain`, `app.units`.
+- Small modules, one responsibility each. Docstrings on every public function and class.
+- No I/O in `app.engine`: no file, network, time, randomness or logging. Time arrives as the `now` argument. Enforced by import-linter (`make lint`) and `tests/unit/test_engine_purity.py`.
+- Never call `time.time()` / `time.monotonic()` directly outside `app/events/clock.py`; inject a `Clock`.
+- Pydantic models are frozen; the engine returns new state with `model_copy(update=...)`.
+- Spoken text comes only from `app/engine/templates.py`.
+- Mark heuristics as heuristics in docstrings (mixing detection, pour-progress smoothing).
+- Densities and recipe numbers must be cited; unsure values carry `needs_verification` and go into `docs/density_todo.md` / `docs/recipe_todo.md`.
+
+## Milestone workflow
+1. Plan the milestone (what files, what tests).
+2. Implement with tests alongside.
+3. `make ci` must pass locally.
+4. Update `PROGRESS.md` (done / in progress / next / open questions).
+5. Commit one commit per milestone and push to `origin main`; check that GitHub Actions is green.
