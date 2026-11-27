@@ -1,0 +1,62 @@
+name: cookies_end_to_end
+description: The full chocolate chip cookie recipe. Vanilla is below the scale's resolution, eggs are confirmed by voice, and the oven-preheat alert interrupts the bake step.
+recipe: chocolate_chip_cookies
+duration: 1100
+tick: 0.2
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 2, voice: "done"}                       # oven on
+  - {at: 3, pour: {grams: 227, rate: 40}}        # butter, untagged
+  - {at: 11, show_tag: 11}
+  - {at: 12.5, pour: {grams: 148.5, rate: 30}}
+  - {at: 20, show_tag: 12}
+  - {at: 21.5, pour: {grams: 159.8, rate: 30}}
+  - {at: 29, mix: {duration: 150, converge_tau: 20}}
+  - {at: 130, voice: "done"}                     # vanilla (voice confirm: 4 g)
+  - {at: 133, voice: "done"}                     # eggs
+  - {at: 135, mix: {duration: 60, converge_tau: 5}}
+  - {at: 175, show_tag: 1}
+  - {at: 176.5, pour: {grams: 270, rate: 40}}
+  - {at: 186, show_tag: 13}
+  - {at: 187.5, pour: {grams: 6, rate: 2}}
+  - {at: 194, show_tag: 14}
+  - {at: 195.5, pour: {grams: 6, rate: 2}}
+  - {at: 202, mix: {duration: 60, converge_tau: 5}}
+  - {at: 232, show_tag: 15}
+  - {at: 233.5, pour: {grams: 340, rate: 50}}
+  - {at: 243, mix: {duration: 40, converge_tau: 3}}
+  - {at: 265, voice: "done"}                     # tray scooped
+  - {at: 1010, voice: "done"}                    # moved to rack
+expect:
+  - step: preheat
+  - step: butter
+  - speak: "Add 227 grams of softened butter"
+  - step: granulated_sugar
+  - step: brown_sugar
+  - speak: "160 grams of brown sugar"
+  - step: cream
+  - speak: "well mixed"
+  - step: vanilla
+  - speak: "below what the scale can measure reliably"
+  - step: eggs
+  - step: beat_eggs
+  - step: flour
+  - speak: "270 grams"
+  - step: baking_soda
+  - speak: "Add 6 grams of baking soda"
+  - step: salt
+  - step: combine
+  - step: chips
+  - speak: "340 grams"
+  - step: fold
+  - step: scoop
+  - step: bake
+  - speak: "Oven preheat timer is done!"
+    priority: safety
+  - speak: "Back to step 16."
+  - speak: "Cookies timer is done!"
+  - step: cool
+  - step: rack
+  - ended: completed
+  - no_speak: "Please get the"
+  - no_speak: "grams over"

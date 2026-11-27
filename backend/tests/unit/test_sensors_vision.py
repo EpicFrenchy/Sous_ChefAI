@@ -302,3 +302,16 @@ async def test_runtime_runs_timers_on_fake_clock() -> None:
     assert "Oven timer is done!" in texts
     assert rt.running_timer_ids() == []
     await bus.stop()
+
+
+def test_tracker_slow_trickle_into_small_target_is_not_stable_early() -> None:
+    s = SimulatedScale(seed=7)
+    tr = _tracking(s, 6, tol=1.0)
+    s.pour(1.5, 6, 2)  # 2 g/s trickle
+    evs = run_scale(s, tr, 8)
+    reached = [(t, e) for t, e in evs if isinstance(e, TargetReached)]
+    assert len(reached) == 1
+    t, e = reached[0]
+    assert t >= 1.5 + 2.8  # not while the trickle is still well under way
+    # Within the declared tolerance; median lag + tare noise make tiny pours read slightly low.
+    assert isinstance(e, TargetReached) and e.grams == pytest.approx(6, abs=1.0)

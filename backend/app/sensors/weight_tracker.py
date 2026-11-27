@@ -4,12 +4,19 @@ Weight itself is reliable (design decision 2), but turning a noisy stream into d
 needs filtering choices, documented here:
 
 - Saturated samples are discarded; a 5-sample median filter rejects remaining spikes.
-- *Stable* means the filtered value moved less than ``stable_band_g`` over ``stable_window_s``.
+- *Stable* means the filtered value moved less than a band over ``stable_window_s``. The band is
+  ``stable_band_g`` but shrinks to the pour's tolerance (floor ``min_band_g``) for small targets,
+  so a slow trickle into a 6 g target is not mistaken for "stable".
 - ``TargetReached`` needs the net weight within tolerance AND stable (so a fast pour passing
   through the window does not count).
 - ``Overshoot`` needs net > target + tolerance for ``overshoot_hold_s`` (rejects bumps).
 - Bowl lifted: filtered gross falls below ``empty_g``. Replaced: gross back above it and stable.
 - Disconnected: no samples for ``disconnect_after_s``.
+
+Known limit: for very small targets (a few grams) the median filter's lag (~2 samples) plus tare
+noise means TargetReached can fire up to about 1 g early. It stays inside the step's tolerance,
+which is why tiny targets use a loose absolute tolerance, and below ``scale_min_reliable_g`` the
+engine does not weigh at all.
 
 Note on drift: slow drift accumulates between tares. The engine tares before every pour, so
 drift only matters within a single pour.
@@ -42,6 +49,7 @@ class TrackerParams:
     median_n: int = 5
     stable_window_s: float = 0.6
     stable_band_g: float = 1.5
+    min_band_g: float = 0.6
     progress_interval_s: float = 0.25
     progress_min_delta_g: float = 0.5
     overshoot_hold_s: float = 0.3
@@ -60,6 +68,7 @@ class WeightTracker:
         self.tare_g = 0.0
         self.target: float | None = None
         self.tolerance = 0.0
+        self._band = self.p.stable_band_g
         self._reached = False
         self._over_since: float | None = None
         self._over_sent = False
@@ -79,6 +88,7 @@ class WeightTracker:
     def start(self, target: float, tolerance: float) -> None:
         """Track a pour toward ``target`` net grams."""
         self.target, self.tolerance = target, tolerance
+        self._band = min(self.p.stable_band_g, max(self.p.min_band_g, tolerance))
         self._reached = self._over_sent = False
         self._over_since = None
         self._last_progress = None
@@ -86,6 +96,7 @@ class WeightTracker:
     def stop(self) -> None:
         """Stop tracking."""
         self.target = None
+        self._band = self.p.stable_band_g
 
     @property
     def net(self) -> float | None:
@@ -99,7 +110,7 @@ class WeightTracker:
         if not self._hist or self._hist[0][0] > t - self.p.stable_window_s * 0.8:
             return False  # not enough history yet
         vals = [v for _, v in self._hist]
-        return max(vals) - min(vals) <= self.p.stable_band_g
+        return max(vals) - min(vals) <= self._band
 
     def update(self, r: ScaleReading) -> list[EventBase]:
         """Consume one reading; return events (unstamped; the runtime stamps them)."""

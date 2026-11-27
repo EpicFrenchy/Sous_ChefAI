@@ -1,0 +1,56 @@
+name: pancakes_end_to_end
+description: The full pancake recipe from melting butter to serving. The griddle timer fires during the batter rest.
+recipe: pancakes
+duration: 700
+tick: 0.2
+timeline:
+  - {at: 0.5, voice: "let's cook"}
+  - {at: 2, voice: "done"}                       # butter melted
+  - {at: 3, show_tag: 1}
+  - {at: 4.5, pour: {grams: 180, rate: 40}}
+  - {at: 13, show_tag: 16}
+  - {at: 14.5, pour: {grams: 14, rate: 4}}
+  - {at: 21, show_tag: 14}
+  - {at: 22.5, pour: {grams: 6, rate: 2}}
+  - {at: 28, show_tag: 11}
+  - {at: 29.5, pour: {grams: 12.4, rate: 4}}
+  - {at: 36, mix: {duration: 30, converge_tau: 3}}
+  - {at: 60, voice: "done"}                      # griddle on
+  - {at: 62, pour: {grams: 283.8, rate: 40}}     # milk, untagged carton
+  - {at: 72, voice: "done"}                      # egg
+  - {at: 74, pour: {grams: 42, rate: 10}}        # melted butter
+  - {at: 81, mix: {duration: 40, converge_tau: 4}}
+  - {at: 200, voice: "how much time is left?"}
+  - {at: 640, voice: "done"}                     # batter used up
+  - {at: 645, voice: "done"}                     # served
+expect:
+  - step: melt_butter
+  - step: flour
+  - speak: "We need 180 grams of all-purpose flour"
+  - speak: "Stop."
+  - step: baking_powder
+  - speak: "Add 14 grams of baking powder"
+  - step: salt
+  - step: sugar
+  - step: whisk_dry
+  - speak: "well mixed"
+  - step: heat_pan
+  - step: milk
+  - speak: "Pour in 284 grams of whole milk"
+  - step: egg
+  - step: butter
+  - speak: "42 grams"
+  - step: whisk_batter
+  - step: rest
+  - speak: "Batter rest:"
+  - speak: "Griddle timer is done!"
+    priority: safety
+  - speak: "Back to step 12."
+  - step: side_one
+  - speak: "Pancake side one timer is done!"
+  - step: side_two
+  - step: repeat
+  - step: serve
+  - ended: completed
+  - no_speak: "Please get the"
+  - no_speak: "grams over"

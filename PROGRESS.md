@@ -14,11 +14,14 @@
 
 - M7 Session log and replay: JSONL `SessionLogWriter` (self-contained header with recipe + config, schema_version 1, sorted keys, byte-deterministic), strict `parse_log`, `replay()` through a fresh pure engine on a FakeClock with first-divergence reporting, `python -m app.storage.replay`. Golden logs in data/golden/ (`make golden`) with two tests each: replays identically, and the scenario still produces the same log.
 
+- M8 Recipes: data/recipes/chocolate_chip_cookies.json (18 steps) and pancakes.json (16 steps), grams computed from the density table at load time, `_notes` on uncertain values, validator CLI (`make validate-recipes`), end-to-end scenarios 15 and 16 plus golden logs. A scenario showed the tracker calling a 6 g target at 5.1 g mid-trickle; the stability band now shrinks with tight tolerances (now 5.8 to 5.9 g).
+
 ## In progress
-- M8 Hand-authored recipes
+- M9 Terminal dev console
 
 ## Next
-- M9 Console
+- Final docs pass (architecture.md), acceptance check
 
 ## Open questions
 - The density source (King Arthur Baking ingredient weight chart) cannot be reached from this cloud session (network allowlist). A personal `Sous_ChefAI` cloud environment allowing that host was created, but the fetch tool still could not resolve it and a direct download was blocked by the session's permission policy. So 39 of 40 values are from memory and flagged `needs_verification`; see docs/density_todo.md. Only water is derived (not recalled).
+- Recipe quantities are from memory of the classic Toll House recipe and a common pancake ratio; see docs/recipe_todo.md.
