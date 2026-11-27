@@ -6,11 +6,13 @@
 
 - M3 Units and densities: quantity parser (fractions, mixed, unicode, ranges), unit normalization/conversion, cited density table (40 entries, salt split by type/brand, ambiguous aliases), `grams_for` with confidence; `WeightReached.target_grams` is now optional (None = use ingredient grams).
 
+- M4 Event bus: `Clock` protocol with `RealClock` and deterministic `FakeClock` (ordered `call_later`, `advance_to`, fake `sleep`); `EventBus` with per-subscriber bounded queues, error isolation, NEVER_DROP backpressure for safety/state events and DROP_OLDEST for telemetry.
+
 ## In progress
-- M4 Event bus
+- M5 Dialogue state machine
 
 ## Next
-- M5 State machine, M6 Simulators + scenarios, M7 Log + replay, M8 Recipes, M9 Console
+- M6 Simulators + scenarios, M7 Log + replay, M8 Recipes, M9 Console
 
 ## Open questions
 - The density source (King Arthur Baking ingredient weight chart) cannot be reached from this cloud session (network allowlist). A personal `Sous_ChefAI` cloud environment allowing that host was created, but the fetch tool still could not resolve it and a direct download was blocked by the session's permission policy. So 39 of 40 values are from memory and flagged `needs_verification`; see docs/density_todo.md. Only water is derived (not recalled).
