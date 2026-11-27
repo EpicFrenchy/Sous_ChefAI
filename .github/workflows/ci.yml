@@ -21,3 +21,24 @@ jobs:
         run: make typecheck
       - name: Test
         run: make test
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        run: cd frontend && npm ci
+      - name: Typecheck, lint, test, build
+        run: make fe-ci
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      - name: Install backend and Chromium
+        run: cd backend && uv sync --locked && uv run playwright install --with-deps chromium
+      - name: Browser tests (fake microphone)
+        run: cd backend && uv run pytest tests/browser -m browser

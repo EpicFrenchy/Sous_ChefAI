@@ -1,11 +1,38 @@
-"""Minimal FastAPI app. The real session API arrives with the frontend."""
+"""FastAPI app: health check, voice WebSocket, and the built frontend (if present)."""
+
+from __future__ import annotations
+
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
-app = FastAPI(title="Sous Chef AI")
+from app.api.ws import router as ws_router
+from app.events.clock import RealClock
+from app.voice.transport import LevelOnlyConsumer, VoiceSessionRegistry
+
+FRONTEND_DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
 
 
-@app.get("/health")
-def health() -> dict[str, str]:
-    """Liveness probe."""
-    return {"status": "ok"}
+def create_app(
+    registry: VoiceSessionRegistry | None = None, serve_frontend: bool = True
+) -> FastAPI:
+    """Build the app. Tests pass their own registry (fake clock, fake pipeline)."""
+    app = FastAPI(title="Sous Chef AI")
+    clock = RealClock()
+    app.state.voice_registry = registry or VoiceSessionRegistry(
+        clock, lambda outbox, _sid: LevelOnlyConsumer(outbox, clock)
+    )
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        """Liveness probe."""
+        return {"status": "ok"}
+
+    app.include_router(ws_router)
+    if serve_frontend and FRONTEND_DIST.exists():
+        app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")
+    return app
+
+
+app = create_app()

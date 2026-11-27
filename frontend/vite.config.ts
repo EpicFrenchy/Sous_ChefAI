@@ -1,0 +1,14 @@
+import { defineConfig } from "vite";
+
+// The dev server proxies the voice WebSocket to the FastAPI backend (make dev on :8000).
+export default defineConfig({
+  server: {
+    proxy: { "/ws": { target: "ws://localhost:8000", ws: true } },
+  },
+  build: {
+    rollupOptions: {
+      input: { index: "index.html", debug: "debug.html" },
+    },
+  },
+  test: { environment: "node", include: ["src/**/*.test.ts"] },
+});

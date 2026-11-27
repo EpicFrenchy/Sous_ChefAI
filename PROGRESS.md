@@ -17,8 +17,20 @@ Bugs found by the tests and fixed:
 - A slow trickle into a 6 g target was called "stop" at 5.1 g. The stability band now shrinks with tight tolerances; it now stops at 5.8–5.9 g (found by the cookie scenario).
 - A tare at session start, before any scale reading, was silently ignored, so the empty bowl read as an overshoot. Early tares are now deferred (found by the cookie console run).
 
+## Voice interface (V1–V8)
+Plan: browser capture with AEC/NS/AGC, 16 kHz PCM over WebSocket, VAD, STT, intent (rules plus an optional LLM), TTS, speech queue, turn-taking. LLM fallback and Deepgram adapters are tested with fakes only: there are no API keys, and they're enabled only if the keys are set in `.env`.
+
+- **V1 WebSocket audio pipeline (done)**:
+  - Protocol spec in `docs/voice_protocol.md`, with backend and TS codecs sharing a test vector.
+  - `VoiceConnectionHandler` and `VoiceSessionRegistry` handle hello/resume (60 s TTL), keepalive, mic-frame dedupe and gap fill, and queueing kept messages while detached.
+  - FastAPI `/ws/voice` endpoint.
+  - Browser module: capture with AudioWorklet, streaming resampler, framer, connection with backoff and resume, player, error classification.
+  - Debug page.
+  - Tests: 29 vitest, 20 pytest, and 3 real-Chromium tests with a fake mic.
+  - Bugs the browser test caught: the worklet's batch was detached after transfer (length 0), so only one message ever went out; and a successful connect wiped the mic-permission error from the page.
+
 ## In progress
-- Nothing.
+- V2 VAD and endpointing
 
 ## Next (later prompts)
 - Real adapters behind the existing interfaces: HX711 serial scale, OpenCV ArUco and mixing features, STT/TTS.

@@ -1,10 +1,12 @@
-.PHONY: setup test lint format typecheck dev console demo scenarios schemas validate-recipes golden ci
+.PHONY: setup test lint format typecheck dev console demo scenarios schemas validate-recipes golden ci \
+	fe-setup fe-test fe-lint fe-typecheck fe-build fe-ci test-browser voice-dev
 
 BACKEND := backend
 UV := cd $(BACKEND) && uv run
 
 setup:
 	cd $(BACKEND) && uv sync
+	cd frontend && npm ci
 	-cd $(BACKEND) && uv run pre-commit install --config ../.pre-commit-config.yaml
 
 test:
@@ -45,3 +47,31 @@ golden:
 	$(UV) python ../scripts/make_golden.py
 
 ci: lint typecheck test
+
+# --- frontend (browser voice I/O) ---
+FE := cd frontend &&
+
+fe-setup:
+	$(FE) npm ci
+
+fe-test:
+	$(FE) npm test
+
+fe-lint:
+	$(FE) npm run lint
+
+fe-typecheck:
+	$(FE) npm run typecheck
+
+fe-build:
+	$(FE) npm run build
+
+fe-ci: fe-typecheck fe-lint fe-test fe-build
+
+# Real Chromium with a fake microphone against a live server (needs fe-build).
+test-browser: fe-build
+	$(UV) pytest tests/browser -m browser
+
+# Build the debug page and serve it with the API on http://localhost:8000/debug.html
+voice-dev: fe-build
+	$(UV) uvicorn app.api.main:app --host 127.0.0.1 --port 8000

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Voice Debug</title>
+    <style>
+      :root { --bg: #fafaf7; --fg: #1d1d1b; --muted: #6b6b66; --card: #ffffff; --line: #e3e2dc; --ok: #2e7d4f; --warn: #b26a00; --bad: #b3261e; --accent: #3557c4; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #161615; --fg: #ecebe6; --muted: #9b9a94; --card: #1f1f1d; --line: #33332f; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 16px; font: 15px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+      h1 { font-size: 20px; margin: 0 0 12px; }
+      .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+      .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+      button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--accent); color: #fff; cursor: pointer; }
+      button.secondary { background: transparent; color: var(--fg); }
+      button:disabled { opacity: .5; cursor: default; }
+      .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+      .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 13px; border: 1px solid var(--line); }
+      .badge.ok { color: var(--ok); border-color: var(--ok); } .badge.warn { color: var(--warn); border-color: var(--warn); } .badge.bad { color: var(--bad); border-color: var(--bad); }
+      .meter { height: 12px; background: var(--line); border-radius: 6px; overflow: hidden; flex: 1; min-width: 80px; }
+      .meter > div { height: 100%; width: 0; background: var(--ok); transition: width 80ms linear; }
+      #error { display: none; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--bad); color: var(--bad); margin-bottom: 12px; }
+      ul.log { list-style: none; padding: 0; margin: 0; max-height: 240px; overflow: auto; font-size: 14px; }
+      ul.log li { padding: 4px 0; border-bottom: 1px solid var(--line); word-break: break-word; }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; } td { padding: 3px 0; } td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+      input[type=text] { flex: 1; min-width: 0; font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--fg); }
+      .muted { color: var(--muted); font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <h1>Sous Chef AI · voice debug</h1>
+    <div id="error" role="alert"></div>
+    <div class="grid">
+      <section class="card">
+        <h2>Connection</h2>
+        <div class="row"><button id="start">Start microphone</button><button id="stop" class="secondary" disabled>Stop</button></div>
+        <div class="row">WebSocket <span id="conn" class="badge">idle</span> Turn <span id="turn" class="badge">—</span></div>
+        <div class="row muted" id="session">no session</div>
+        <div class="row muted" id="device"></div>
+      </section>
+      <section class="card">
+        <h2>Microphone level</h2>
+        <div class="row">Browser <div class="meter"><div id="meter-local"></div></div><span id="db-local" class="muted">— dB</span></div>
+        <div class="row">Server <div class="meter"><div id="meter-server"></div></div><span id="db-server" class="muted">— dB</span></div>
+        <div class="row">VAD <span id="vad" class="badge">silent</span></div>
+      </section>
+      <section class="card">
+        <h2>Settings</h2>
+        <div class="row"><label><input type="radio" name="duplex" value="full" checked /> Full duplex (browser AEC)</label></div>
+        <div class="row"><label><input type="radio" name="duplex" value="half" /> Half duplex (ignore mic while speaking)</label></div>
+        <div class="row"><label><input type="checkbox" id="ptt-mode" /> Push to talk</label><button id="ptt" class="secondary" disabled>Hold to talk</button></div>
+        <div class="row"><button id="selftest" class="secondary" disabled>Run echo self-test</button><span id="selftest-result" class="muted"></span></div>
+      </section>
+      <section class="card">
+        <h2>Transcript and intent</h2>
+        <ul class="log" id="transcripts"></ul>
+        <div class="row"><input id="text" type="text" placeholder="Type instead of speaking…" /><button id="send" class="secondary">Send</button></div>
+      </section>
+      <section class="card">
+        <h2>Assistant</h2>
+        <div class="muted" id="step">No step yet</div>
+        <ul class="log" id="speech"></ul>
+      </section>
+      <section class="card">
+        <h2>Latency</h2>
+        <table id="latency"><tbody></tbody></table>
+        <div class="muted">RTT <span id="rtt">—</span> ms · frames sent <span id="frames">0</span></div>
+      </section>
+    </div>
+    <script type="module" src="/src/debug.ts"></script>
+  </body>
+</html>

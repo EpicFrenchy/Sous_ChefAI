@@ -21,18 +21,19 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/events` | Async typed event bus, Clock abstraction (real + fake) |
 | `backend/app/sensors` | Scale interface, SimulatedScale, WeightTracker (raw readings → weight events) |
 | `backend/app/vision` | Container / mixing detector interfaces and simulators |
-| `backend/app/voice` | Voice input / speech output interfaces, simulators, deterministic intent parser |
+| `backend/app/voice` | Voice pipeline: WS protocol + transport (`protocol.py`, `transport.py`), PCM helpers, intent parser, speech simulators. Later: VAD, STT, TTS, speech queue, turn-taking |
 | `backend/app/runtime.py` | Edge runtime: wires bus + engine, executes actions (timers, tracking) |
 | `backend/app/scenarios` | `Simulation` harness (FakeClock + all simulators), YAML scenario DSL and runner |
 | `backend/app/storage` | JSONL session log and replayer |
 | `backend/app/recipes` | Recipe loading and validator CLI |
 | `backend/app/console` | Terminal dev console (text as the voice channel) |
-| `backend/app/api` | FastAPI app (only `/health` for now) |
-| `backend/tests` | `unit/`, `property/` (hypothesis), `scenarios/` (YAML + console e2e), `golden/` (replay) |
+| `backend/app/api` | FastAPI app: `/health`, voice WebSocket `/ws/voice` (`ws.py`), serves `frontend/dist` |
+| `backend/tests` | `unit/`, `property/` (hypothesis), `scenarios/` (YAML + console e2e), `golden/` (replay), `browser/` (real Chromium, fake mic; marker `browser`) |
 | `scripts/` | `export_schemas.py`, `make_golden.py` |
 | `data/` | `densities.json`, `recipes/`, `scenarios/` (YAML), `golden/` (replay logs), `console/` (console demo scripts) |
 | `docs/` | `architecture.md`, `engine_rules.md`, JSON schemas, density and recipe TODOs |
-| `frontend/`, `firmware/` | Placeholders |
+| `frontend/` | Vite + TypeScript. `src/voice/` is the framework-agnostic browser voice module (capture, resampler, framer, protocol, connection, player); `debug.html` is the voice debug page |
+| `firmware/` | Placeholder |
 
 ## Commands (run from repo root)
 - `make setup`: install deps (uv) and pre-commit hook
@@ -43,6 +44,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 - `make schemas`: regenerate `docs/schemas/*.json`
 - `make validate-recipes`, `make golden` (regenerate replay golden files after an intended behavior change)
 - `cd backend && uv run python -m app.storage.replay LOG.jsonl`: replay a session log
+- Frontend: `make fe-ci` (typecheck, lint, vitest, build), `make test-browser` (Chromium with fake mic), `make voice-dev` (serve the debug page at http://localhost:8000/debug.html)
 
 ## Coding conventions
 - Type hints everywhere; `mypy --strict` for `app.engine`, `app.domain`, `app.units`.
@@ -51,7 +53,9 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 - Never call `time.time()` / `time.monotonic()` directly outside `app/events/clock.py`; inject a `Clock`.
 - Pydantic models are frozen; the engine returns new state with `model_copy(update=...)`.
 - Spoken text comes only from `app/engine/templates.py`.
-- Mark heuristics as heuristics in docstrings (mixing detection, pour-progress smoothing).
+- Mark heuristics as heuristics in docstrings (mixing detection, pour-progress smoothing, VAD).
+- Voice protocol changes go in `docs/voice_protocol.md` and both codecs (`app/voice/protocol.py`, `frontend/src/voice/protocol.ts`), which share a test vector.
+- Raw user audio is never written to disk unless session recording is enabled.
 - Densities and recipe numbers must be cited; unsure values carry `needs_verification` and go into `docs/density_todo.md` / `docs/recipe_todo.md`.
 
 ## Milestone workflow
