@@ -7,6 +7,7 @@ from app.domain.events import (
     BowlLifted,
     BowlReplaced,
     ContainerPresented,
+    ContainerRemoved,
     EventBase,
     MixingDoneEvent,
     MixingPlateau,
@@ -176,17 +177,25 @@ def test_tracker_weight_stable_when_idle() -> None:
 # --- ArUco --------------------------------------------------------------------------------
 
 
+def _run_tags(
+    det: ArucoContainerDetector, seq: list[tuple[float, tuple[int, ...]]]
+) -> list[EventBase]:
+    return [e for t, tags in seq for e in det.process(Frame(t=t, tags=tags))]
+
+
 def test_aruco_debounce_and_reannounce() -> None:
     det = ArucoContainerDetector(ContainerRegistry({1: "flour"}))
-    seq = [(0.1, (1,)), (0.2, (1,)), (0.3, (1,)), (0.4, (1,)), (0.5, ()), (0.6, (1,)), (0.7, (1,)),
-           (0.8, (1,))]  # fmt: skip
-    out = [e for t, tags in seq for e in det.process(Frame(t=t, tags=tags))]
+    # Held up for 1.2 s at 10 fps with one dropped frame: one announcement after ~0.8 s.
+    seq: list[tuple[float, tuple[int, ...]]] = [
+        (round(i * 0.1, 1), () if i == 4 else (1,)) for i in range(1, 13)
+    ]
+    out = _run_tags(det, seq)
     assert len(out) == 1 and isinstance(out[0], ContainerPresented)
-    assert out[0].label == "flour"
-    # Absent > 1 s, then shown again: announced again.
-    later = [det.process(Frame(t=t / 10, tags=())) for t in range(9, 22)]
-    assert not any(later)
-    again = [e for t in (2.3, 2.4, 2.5) for e in det.process(Frame(t=t, tags=(1,)))]
+    assert out[0].label == "flour" and out[0].confidence >= 0.8
+    # Absent > 1 s: removed, then announced again when shown again.
+    later = _run_tags(det, [(round(1.2 + i * 0.1, 1), ()) for i in range(1, 13)])
+    assert [type(e) for e in later] == [ContainerRemoved]
+    again = _run_tags(det, [(round(2.5 + i * 0.1, 1), (1,)) for i in range(1, 11)])
     assert len(again) == 1
 
 
@@ -194,6 +203,8 @@ def test_aruco_single_frame_glimpse_ignored() -> None:
     det = ArucoContainerDetector(ContainerRegistry({1: "flour"}))
     assert det.process(Frame(t=0.1, tags=(1,))) == []
     assert det.process(Frame(t=0.2, tags=())) == []
+    # A 0.5 s glimpse is not enough either.
+    assert _run_tags(det, [(round(1 + i * 0.1, 1), (1,)) for i in range(5)]) == []
 
 
 def test_registry_unknown_tag() -> None:

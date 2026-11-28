@@ -79,6 +79,15 @@ class ContainerPresented(EventBase):
     type: Literal["container_presented"] = "container_presented"
     tag_id: int
     label: str
+    #: Fraction of recent frames in which this marker was the primary one (1.0 when scripted).
+    confidence: float = Field(default=1.0, ge=0, le=1)
+
+
+class ContainerRemoved(EventBase):
+    """The presented container left the camera's view (the engine records it; no speech)."""
+
+    type: Literal["container_removed"] = "container_removed"
+    tag_id: int
 
 
 class WrongContainer(EventBase):
@@ -220,6 +229,7 @@ class SessionEnded(EventBase):
 Event = Annotated[
     VoiceCommand
     | ContainerPresented
+    | ContainerRemoved
     | WrongContainer
     | WeightStable
     | PourProgress

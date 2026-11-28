@@ -89,6 +89,13 @@
       "additionalProperties": false,
       "description": "An ArUco-tagged container was seen by the camera.",
       "properties": {
+        "confidence": {
+          "default": 1.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
         "label": {
           "title": "Label",
           "type": "string"
@@ -134,6 +141,52 @@
         "label"
       ],
       "title": "ContainerPresented",
+      "type": "object"
+    },
+    "ContainerRemoved": {
+      "additionalProperties": false,
+      "description": "The presented container left the camera's view (the engine records it; no speech).",
+      "properties": {
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "tag_id": {
+          "title": "Tag Id",
+          "type": "integer"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "container_removed",
+          "default": "container_removed",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tag_id"
+      ],
+      "title": "ContainerRemoved",
       "type": "object"
     },
     "Intent": {
@@ -1041,6 +1094,7 @@
       "bowl_lifted": "#/$defs/BowlLifted",
       "bowl_replaced": "#/$defs/BowlReplaced",
       "container_presented": "#/$defs/ContainerPresented",
+      "container_removed": "#/$defs/ContainerRemoved",
       "mixing_done": "#/$defs/MixingDoneEvent",
       "mixing_plateau": "#/$defs/MixingPlateau",
       "mixing_started": "#/$defs/MixingStarted",
@@ -1067,6 +1121,9 @@
     },
     {
       "$ref": "#/$defs/ContainerPresented"
+    },
+    {
+      "$ref": "#/$defs/ContainerRemoved"
     },
     {
       "$ref": "#/$defs/WrongContainer"

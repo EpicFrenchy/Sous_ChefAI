@@ -180,7 +180,7 @@ async def test_webcam_reopens_after_failure() -> None:
     kinds = ["F" if g is not None else "-" for g in got]
     assert kinds == ["-", "F", "-", "F", "F"]  # failed open, frame, read failure, reopened
     assert cam.opens == 2 and cam.failures == 1 and made[1].released
-    assert made[2].props[cv2.CAP_PROP_FRAME_WIDTH] == 640
+    assert made[2].props[cv2.CAP_PROP_FRAME_WIDTH] == 1280
 
 
 async def test_video_file_source_decimates(tmp_path: Path) -> None:

@@ -14,6 +14,7 @@ from app.domain.events import (
     BowlLifted,
     BowlReplaced,
     ContainerPresented,
+    ContainerRemoved,
     EventBase,
     Intent,
     MixingDoneEvent,
@@ -74,6 +75,9 @@ _HANDLERS: dict[type[EventBase], Callable[[Txn, Any], None]] = {
     UserDone: _user_done,
     ContainerPresented: weight.on_container,
     WrongContainer: weight.on_container,
+    # Recorded in the log only. ``last_wrong`` is kept so a later "no, this is X" override
+    # still logs which container was detected.
+    ContainerRemoved: _ignore,
     PourProgress: weight.on_progress,
     TargetReached: weight.on_target,
     Overshoot: weight.on_overshoot,

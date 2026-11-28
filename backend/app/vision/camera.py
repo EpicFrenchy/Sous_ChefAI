@@ -4,7 +4,9 @@
 when a frame was due but none arrived (camera unplugged, browser tab hidden), so downstream code
 can declare the camera lost. All blocking OpenCV calls run in an executor, off the event loop.
 
-- ``WebcamSource``: a laptop or USB webcam via ``cv2.VideoCapture`` (the default setup).
+- ``WebcamSource``: a laptop or USB webcam via ``cv2.VideoCapture`` (the default setup). It
+  asks for 1280x720: markers need about 48 px to be read while handheld (docs/marker_sweep.md),
+  which at 640x480 limits a 50 mm marker to about 0.4 m.
 - ``VideoFileSource``: a recorded video, in real time or as fast as possible (tests, tuning).
 - ``BrowserStreamSource``: JPEG frames pushed from a browser over ``/ws/camera``
   (``docs/camera_protocol.md``).
@@ -108,8 +110,8 @@ class WebcamSource:
         clock: Clock,
         index: int | str = 0,
         *,
-        width: int = 640,
-        height: int = 480,
+        width: int = 1280,
+        height: int = 720,
         fps: float = 10.0,
         opener: Callable[[int | str], Capture] = open_webcam,
         executor: Executor | None = None,

@@ -1,0 +1,16 @@
+{
+  "dictionary": "DICT_4X4_50",
+  "notes": "Marker id -> what the container holds. Recipes refer to these ids (container_tag_id). capacity_g and tare_g (the empty container) are optional and only used for display and sanity checks. Print markers with scripts/make_markers.py; see docs/markers.md.",
+  "containers": [
+    {"marker_id": 1, "ingredient": "all-purpose flour", "label": "FLOUR", "capacity_g": 2300, "tare_g": 410},
+    {"marker_id": 2, "ingredient": "granulated sugar", "label": "SUGAR (small jar)", "capacity_g": 900},
+    {"marker_id": 3, "ingredient": "table salt", "label": "SALT (shaker)"},
+    {"marker_id": 4, "ingredient": "matcha powder", "label": "MATCHA"},
+    {"marker_id": 11, "ingredient": "granulated sugar", "label": "SUGAR", "capacity_g": 2000, "tare_g": 380},
+    {"marker_id": 12, "ingredient": "brown sugar", "label": "BROWN SUGAR", "capacity_g": 1000},
+    {"marker_id": 13, "ingredient": "baking soda", "label": "BAKING SODA"},
+    {"marker_id": 14, "ingredient": "table salt", "label": "SALT"},
+    {"marker_id": 15, "ingredient": "semisweet chocolate chips", "label": "CHOC CHIPS"},
+    {"marker_id": 16, "ingredient": "baking powder", "label": "BAKING POWDER"}
+  ]
+}

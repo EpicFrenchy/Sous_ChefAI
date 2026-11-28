@@ -17,7 +17,7 @@ flowchart LR
 
     subgraph Perception["Edge perception (heuristics live here)"]
         WT["WeightTracker<br/>median+EMA, stability, drift,<br/>bumps, lift, pour rate/ETA"]
-        AR["ArucoContainerDetector<br/>tag debounce + registry"]
+        AR["ContainerRecognizer<br/>OpenCV ArUco, 1 s window,<br/>primary marker, registry"]
         MX["HeuristicMixingDetector<br/>motion + texture plateau<br/>(HEURISTIC)"]
         IP["Intent parser<br/>deterministic rules<br/>(+ optional LLM fallback)"]
     end
@@ -71,7 +71,7 @@ flowchart LR
 
 | # | Decision | Enforced by |
 |---|---|---|
-| 1 | ArUco containers, not visual powder classification | `app/vision/aruco.py` is the only container identification path. No image classifier exists. |
+| 1 | ArUco containers, not visual powder classification | `app/vision/markers.py` is the only container identification path (the simulator's `aruco.py` runs the same recognizer). No image classifier identifies loose ingredients. |
 | 2 | Weight from load cell; volume to grams via a cited table | `data/densities.json` (every entry has `source`); `tests/unit/test_units.py::test_every_entry_is_cited_and_has_a_value` |
 | 3 | Interfaces with simulators | `Scale`, `Camera`, `VoiceInput`, `SpeechOutput`, `Clock` protocols. All tests and the console use simulators. |
 | 4 | Pure engine | import-linter contract (`make lint`); `tests/unit/test_engine_purity.py`; hypothesis determinism property |
@@ -83,7 +83,7 @@ flowchart LR
 
 | Signal | Status | Why / mitigation |
 |---|---|---|
-| ArUco tag identity | **Reliable** | Fiducial markers are designed for unambiguous detection. Debounced over 3 frames. User can override by voice; overrides are logged. |
+| ArUco tag identity | **Reliable** | Fiducial markers are designed for unambiguous detection. Presented after about 0.8 s of consistent sightings (80% of frames). Fails on full glare or a broken border (`docs/markers.md`). User can override by voice; overrides are logged. |
 | Weight (load cell) | **Reliable** | It is a measurement. The edge filtering (median, stability band, overshoot hold) is tunable, and very small targets (a few grams) can read up to about 1 g low (see `weight_tracker.py`). Below 5 g the engine does not weigh at all. |
 | Volume to grams | **Approximate** | Depends on the density table. Scooped vs spooned flour differs by about 20%. Every computed value carries a confidence. |
 | Mixing done | **HEURISTIC** | Motion plus texture-change plateau is a proxy. The engine enforces min time, falls back to asking after max time, and logs `vision_inconclusive`. |

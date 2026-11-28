@@ -154,8 +154,27 @@ Plan: replace the simulated sensors with real ones, in order of reliability (sca
   - New dependencies: `opencv-python-headless` (5.1), `pyserial-asyncio`, `Pillow`.
   - Verified with 17 backend tests (fake captures, an MJPG video file, the endpoint, gating, dropping, loss) and 3 vitest tests. Not verified: a real webcam, or a phone streaming over `/ws/camera`.
 
+- **H4 ArUco container recognition** (done)
+  - `app/vision/markers.py`:
+    - `ArucoDetector` uses `DICT_4X4_50` through `cv2.aruco.ArucoDetector` (OpenCV 5.1 here). It falls back to the legacy `detectMarkers` on OpenCV older than 4.7. Corners get sub-pixel refinement.
+    - `ContainerRecognizer` presents a container once it has been seen for 0.7 s or more and is the primary marker in at least 80% of frames since it appeared (at most a 1 s look-back). A gap longer than 0.35 s restarts the count.
+    - With several markers in view, the largest and most central one wins.
+    - Switching to another container needs the same evidence again (the wrong-container debounce).
+    - `ContainerRemoved` fires 1 s after the marker leaves. Nothing in view produces no events.
+  - The simulator's `ArucoContainerDetector` now runs this same recognizer on synthetic detections, so simulated timing is the real timing (about 0.8 s instead of 3 frames).
+  - Registry: `data/containers.json` (marker → ingredient, label, optional capacity and tare). A test checks that it agrees with every recipe's `container_tag_id`.
+  - `scripts/make_markers.py`: an A4 PDF with a 2-cell quiet zone, a cut line, a label, and the printed size. A test re-detects every marker from the rendered pages.
+  - `app/vision/synthetic.py` renders markers with rotation, tilt, blur, motion blur, noise, glare and occlusion.
+  - `scripts/marker_sweep.py` writes `docs/marker_sweep.md` (**synthetic**):
+    - for 95% per-frame detection, about 14 px still, 28 px dim and soft, 48 px handheld;
+    - a 50 mm marker is therefore good to about 0.4 m at 640×480, or 0.8 m at 1280×720, so `WebcamSource` now asks for 1280×720.
+  - `python -m app.vision.markers_cli --camera 0|--video f [--snapshot]` shows live ids, pixel sizes and events, with an overlay.
+  - `docs/markers.md` covers printing, sizes, the registry, the decision rules, what fails (full glare, a 30% finger occlusion, under 14 px) and a manual camera check.
+  - Engine interface (additive): `ContainerRemoved(tag_id)`, which the engine ignores. It's logged only, and `last_wrong` is kept so a later "no, this is X" override still logs what was detected. **Deviation from the plan, which said it would clear `last_wrong`**: clearing it would lose that log context. `ContainerPresented` gains an optional `confidence` (the window fraction).
+  - Verified with 31 tests on synthetic images, video and the PDF. A recorded-video test skips with a message until `data/fixtures/vision/*.mp4` exists. Not verified: real webcam footage and printed markers.
+
 ## In progress
-- H4 ArUco recognition.
+- H5 Packaged item detection (optional).
 
 ## Next (later prompts)
 - React cooking UI on top of `frontend/src/voice/` (the debug page exists).
