@@ -135,8 +135,27 @@ Plan: replace the simulated sensors with real ones, in order of reliability (sca
   - Domain change (additive): `PourProgress` gained optional `rate_g_s` and `eta_s` (telemetry; the engine ignores them). Schemas and golden logs were regenerated. The new filter changes a few spoken amounts by 0.1–1 g (for example "118" instead of "119" for the 118.3 g water), all within tolerance.
   - Verified with 29 new tests (recorded fixtures, serial driver against the emulator in real time, CLI). Not verified: real serial hardware.
 
+- **H3 Camera pipeline** (done)
+  - `app/vision/camera.py`, the `CameraSource` interface (async frames; `None` when a due frame didn't arrive), with:
+    - `WebcamSource`: OpenCV, buffer size 1, reopen with backoff;
+    - `VideoFileSource`: real time or as fast as possible, decimated to the requested fps;
+    - `BrowserStreamSource`: keeps only the newest undecoded frame and yields `None` after 1.5 s without one;
+    - `ArraySource` for tests.
+
+    Blocking capture and decode run in a shared thread pool.
+  - `app/vision/pipeline.py`, `VisionPipeline`:
+    - the gate plus all processors run as one worker-thread job per frame;
+    - a new frame is dropped (and counted) while a job is running;
+    - per-frame latency and processing time are kept as p50/p95/max and logged;
+    - motion gate: grey frame differencing in the ROI, 160 px wide (HEURISTIC). Processors with `needs_motion` skip still frames except for a 1 s keepalive;
+    - adaptive rate: 2 fps idle, 10 fps for 3 s after motion or while a step demands vision;
+    - camera-lost and restored status after 2 s.
+  - `/ws/camera` (`app/api/camera_ws.py`). The protocol is in `docs/camera_protocol.md`: a JSON hello/welcome/rate exchange, then binary frames with a 16-byte header followed by JPEG (512 KiB max). The Python codec (`camera_protocol.py`) and the TypeScript codec (`frontend/src/camera/protocol.ts`) share `data/fixtures/camera_frame_vector.json`. `frontend/src/camera/capture.ts` streams `getUserMedia` frames at the rate the server asks for.
+  - New dependencies: `opencv-python-headless` (5.1), `pyserial-asyncio`, `Pillow`.
+  - Verified with 17 backend tests (fake captures, an MJPG video file, the endpoint, gating, dropping, loss) and 3 vitest tests. Not verified: a real webcam, or a phone streaming over `/ws/camera`.
+
 ## In progress
-- H3 Camera pipeline.
+- H4 ArUco recognition.
 
 ## Next (later prompts)
 - React cooking UI on top of `frontend/src/voice/` (the debug page exists).

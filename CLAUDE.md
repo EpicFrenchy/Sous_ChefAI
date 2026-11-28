@@ -20,14 +20,14 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/engine` | **Pure** dialogue state machine `step(state, event, now)`. No I/O. |
 | `backend/app/events` | Async typed event bus, Clock abstraction (real + fake) |
 | `backend/app/sensors` | `base.py` (Scale, ScaleReading), `sim_scale.py`, `processing.py` (median+EMA, stability, drift, bump), `pour.py` (rate/ETA, target events), `weight_tracker.py` (readings → weight events), `protocol.py` (firmware NDJSON parser), `source.py` (ScaleSource: simulated, recorded, BLE stub), `serial_scale.py` (USB serial, auto-detect, reconnect), `emulator.py` (firmware stand-in), `cli.py` |
-| `backend/app/vision` | Container / mixing detector interfaces and simulators |
+| `backend/app/vision` | `camera.py` (CameraSource: webcam, video file, browser stream), `camera_protocol.py` (`/ws/camera` codec), `pipeline.py` (off-loop processing, motion gate, adaptive fps, latency), container / mixing detectors and simulators |
 | `backend/app/voice` | Voice pipeline. `protocol.py`/`transport.py` (WebSocket), `vad.py`/`endpointer.py`, `stt/` (faster-whisper, Deepgram, fake), `intents.py` (rules) + `llm_fallback.py` (Claude, optional) + `intent_router.py` (self-hearing, barge-in), `tts/` (Piper, Deepgram, cache), `normalize.py`, `speech_queue.py`, `turns.py`, `selftest.py`, `pipeline.py`, `session.py` (wires it all to the engine), `harness.py` (noise/latency benchmark) |
 | `backend/app/runtime.py` | Edge runtime: wires bus + engine, executes actions (timers, tracking) |
 | `backend/app/scenarios` | `Simulation` harness (FakeClock + all simulators), YAML scenario DSL and runner; `voice_input.py` = simulated mic through the real VAD/STT/intent stages (`say_audio:` / `audio:` inputs) |
 | `backend/app/storage` | JSONL session log and replayer |
 | `backend/app/recipes` | Recipe loading and validator CLI |
 | `backend/app/console` | Terminal dev console (text as the voice channel) |
-| `backend/app/api` | FastAPI app: `/health`, voice WebSocket `/ws/voice` (`ws.py`), serves `frontend/dist` |
+| `backend/app/api` | FastAPI app: `/health`, voice WebSocket `/ws/voice` (`ws.py`), camera WebSocket `/ws/camera` (`camera_ws.py`), serves `frontend/dist` |
 | `backend/tests` | `unit/`, `property/` (hypothesis), `scenarios/` (YAML + console e2e), `golden/` (replay), `browser/` (real Chromium, fake mic; marker `browser`) |
 | `scripts/` | `export_schemas.py`, `make_golden.py` |
 | `data/` | `densities.json`, `recipes/`, `scenarios/` (YAML), `golden/` (replay logs), `console/` (console demo scripts), `fixtures/scale/` (recorded-format scale logs + the firmware protocol test vector) |
@@ -59,8 +59,9 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 - Spoken text comes only from `app/engine/templates.py`.
 - Mark heuristics as heuristics in docstrings (mixing detection, pour-progress smoothing, VAD).
 - Scale protocol changes go in `docs/scale_protocol.md`, `scale_core.h` (+ its tests and `make fw-vector`) and `app/sensors/protocol.py`.
+- Camera protocol changes go in `docs/camera_protocol.md`, `app/vision/camera_protocol.py` and `frontend/src/camera/protocol.ts` (shared vector `data/fixtures/camera_frame_vector.json`).
 - Voice protocol changes go in `docs/voice_protocol.md` and both codecs (`app/voice/protocol.py`, `frontend/src/voice/protocol.ts`), which share a test vector.
-- Raw user audio is never written to disk unless session recording is enabled.
+- Raw user audio and camera frames are never written to disk unless session recording is enabled.
 - Densities and recipe numbers must be cited; unsure values carry `needs_verification` and go into `docs/density_todo.md` / `docs/recipe_todo.md`.
 
 ## Milestone workflow
