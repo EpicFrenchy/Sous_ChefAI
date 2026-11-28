@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -11,8 +12,6 @@ from app.api.ws import router as ws_router
 from app.events.clock import RealClock
 from app.voice.config import VoiceSettings
 from app.voice.llm_fallback import ClaudeIntentFallback, credentials_available
-import os
-
 from app.recipes.loader import find_recipe, load_recipe
 from app.voice.session import VoiceSession
 from app.voice.stt.factory import LazySTT
