@@ -14,6 +14,18 @@ from app.recipes.loader import find_recipe, load_recipe
 from app.runtime import Recorder, TraceItem
 from app.scenarios.dsl import Expectation, Scenario, load_scenario
 from app.scenarios.simulation import Simulation
+from app.voice.audio import read_wav, resample
+
+_WHISPER: list[object] = []
+
+
+def _whisper():  # type: ignore[no-untyped-def]
+    """One shared faster-whisper model for all audio scenarios in a process."""
+    from app.voice.stt.whisper_local import FasterWhisperSTT
+
+    if not _WHISPER:
+        _WHISPER.append(FasterWhisperSTT("base.en"))
+    return _WHISPER[0]
 
 
 @dataclass
@@ -44,8 +56,19 @@ def build_simulation(sc: Scenario, recorder: Recorder | None = None) -> Simulati
         containers=sc.containers,
         recorder=recorder,
     )
+    if any(e.say_audio or e.audio for e in sc.timeline):
+        from app.voice.harness import UserVoice
+
+        offline = sim.enable_audio_voice(_whisper().transcribe_sync)
+        user = UserVoice() if any(e.say_audio for e in sc.timeline) else None
     for e in sorted(sc.timeline, key=lambda x: x.at):
-        if e.voice is not None:
+        if e.say_audio is not None:
+            assert user is not None
+            offline.mic.add(e.at, user.say(e.say_audio))
+        elif e.audio is not None:
+            x, rate = read_wav(Path(e.audio))
+            offline.mic.add(e.at, resample(x, rate, 16000))
+        elif e.voice is not None:
             sim.say(e.at, e.voice)
         elif e.show_tag is not None:
             sim.camera.show(e.show_tag, e.at, e.show_for)

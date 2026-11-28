@@ -27,6 +27,8 @@ from rapidfuzz import fuzz
 from app.domain.events import Intent, VoiceCommand
 
 ACCEPT = 80.0
+#: Strings this short (letters, no spaces) must match exactly: "now" must not become "no".
+MIN_FUZZY_CHARS = 3
 #: A bank phrase found inside a longer utterance only counts if it covers this much of it:
 #: "let's do the next bit" must not become DONE just because it contains "next".
 MIN_COVERAGE = 0.4
@@ -266,6 +268,18 @@ _QUESTION = [
 _LEADING_FILLER = re.compile(r"^(?:(?:um+|uh+|er+|erm|so|well|okay|oh|hmm+)\s+)+")
 
 
+_NOT_CONTAINER_START = {
+    "what", "how", "why", "when", "where", "who", "going", "gonna", "not", "so", "very", "too",
+    "great", "good", "fine", "okay", "right", "wrong", "true", "it", "that", "this", "all",
+}  # fmt: skip
+
+
+def _plausible_container(what: str) -> bool:
+    """An override names a container's contents: a short noun phrase, not a sentence."""
+    words = what.split()
+    return 0 < len(words) <= 4 and words[0] not in _NOT_CONTAINER_START
+
+
 def _num(tok: str) -> float | None:
     if re.fullmatch(r"\d+(?:\.\d+)?", tok):
         return float(tok)
@@ -295,7 +309,7 @@ def _structured(norm: str) -> ParsedIntent | None:
         if what not in _NOT_INGREDIENT and not timeish:
             return ParsedIntent(Intent.HOW_MUCH, slot=what, matched="how much X")
     m = _OVERRIDE.match(_LEADING_FILLER.sub("", norm))
-    if m:
+    if m and _plausible_container(m.group("what")):
         what = strip_fillers(m.group("what").strip())
         # "that is close enough", "it is done", "that is too much" are commands, not overrides.
         cmd = _bank_match(what) or _bank_match(norm)
@@ -314,6 +328,9 @@ def _bank_match(clean: str) -> ParsedIntent | None:
     """Best phrase-bank match for already-cleaned text, or None if below ACCEPT."""
     if clean in _EXACT:
         return ParsedIntent(_EXACT[clean], confidence=1.0, matched=clean)
+    if len(_despace(clean)) <= MIN_FUZZY_CHARS:
+        # Very short strings fuzzy-match everything ("now" ~ "no"); only exact matches count.
+        return None
     tokens = clean.split()
     best: tuple[float, int, int, str, Intent] | None = None
     for phrase, intent in _BANK:

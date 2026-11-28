@@ -105,6 +105,7 @@ class Sample:
     audio: F32
     speech_start_s: float
     speech_end_s: float
+    voice: str = ""
 
 
 def mix(speech: F32, noise: F32 | None, snr_db: float | None, lead_s: float = 0.6, tail_s: float = 1.2) -> tuple[F32, float, float]:
@@ -124,22 +125,40 @@ def mix(speech: F32, noise: F32 | None, snr_db: float | None, lead_s: float = 0.
 
 
 class UserVoice:
-    """Synthesizes test utterances with the test-user Piper voice (16 kHz).
+    """Synthesizes simulated-user utterances with a test-only Piper voice (16 kHz).
 
-    Deterministic (Piper noise scales zeroed) so reports are reproducible. Without this, every
-    run synthesizes slightly different speech and small-sample results swing noticeably.
+    Rendered naturally (Piper's noise scales on). Zeroing them makes output deterministic, but
+    the flattened audio made short commands unrecognizable ("pause" heard as "test"), which
+    measured the TTS, not the pipeline. Instead, each (voice, text, variant) is rendered once
+    and cached on disk under the model cache (never in the repo), so reruns are reproducible.
     """
 
-    def __init__(self, voice: str = "en_US-ryan-medium") -> None:
+    def __init__(self, voice: str = "en_US-ryan-medium", cache: bool = True) -> None:
+        from app.voice.models import model_dir
         from app.voice.tts.piper_local import PiperTTS
 
         self.tts = PiperTTS()
         self.voice = voice
+        self.cache_dir = model_dir() / "harness_audio" / voice if cache else None
 
-    def say(self, text: str) -> F32:
-        """Speech for ``text`` at 16 kHz."""
-        a = self.tts.synthesize_sync(text, self.voice, 1.0, deterministic=True)
-        return resample(a.samples, a.sample_rate, RATE)
+    def say(self, text: str, variant: int = 0) -> F32:
+        """Speech for ``text`` at 16 kHz (cached per variant)."""
+        import hashlib
+
+        from app.voice.audio import read_wav, write_wav
+
+        path = None
+        if self.cache_dir is not None:
+            key = hashlib.sha1(f"{text}|{variant}".encode()).hexdigest()[:16]
+            path = self.cache_dir / f"{key}.wav"
+            if path.exists():
+                return read_wav(path)[0]
+        a = self.tts.synthesize_sync(text, self.voice, 1.0)
+        x = resample(a.samples, a.sample_rate, RATE)
+        if path is not None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            write_wav(path, x, RATE)
+        return x
 
 
 # --- running the pipeline offline ------------------------------------------------------

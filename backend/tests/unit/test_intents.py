@@ -117,3 +117,11 @@ def test_command_confidence_is_min_of_intent_and_stt() -> None:
     c = to_command("skip", stt_confidence=0.6)
     assert c.intent is Intent.SKIP and c.confidence == 0.6 and c.text == "skip"
     assert command_from(ParsedIntent(Intent.SKIP, confidence=0.82), "skp", 0.95).confidence == 0.82
+
+
+def test_found_by_noise_harness() -> None:
+    """Real Whisper outputs from docs/voice_report.md that the parser got wrong."""
+    assert parse_intent("That's what I'm talking about.").intent is Intent.UNKNOWN  # not an override
+    assert parse_intent("Now,").intent is Intent.UNKNOWN  # "yeah" misheard; must not become "no"
+    assert parse_intent("no").intent is Intent.CONFIRM_NO  # exact still works
+    assert parse_intent("No, this is flour.").slot == "flour"

@@ -25,10 +25,13 @@ PIPER_VOICES = {
     # different speakers. Dataset license: CC BY-NC-SA 4.0. Generated at test time only;
     # never committed, never shipped.
     "en_US-ryan-medium": "en/en_US/ryan/medium/en_US-ryan-medium",
+    # Second simulated user (female) for the noise harness; test-time only, never committed.
+    "en_US-amy-medium": "en/en_US/amy/medium/en_US-amy-medium",
 }
 
 DEFAULT_VOICE = "en_US-joe-medium"
 TEST_USER_VOICE = "en_US-ryan-medium"
+TEST_USER_VOICES = ("en_US-ryan-medium", "en_US-amy-medium")
 
 
 def model_dir() -> Path:
