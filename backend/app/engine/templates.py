@@ -60,6 +60,24 @@ OVERRIDE_MISMATCH = "Okay, that's {claimed}. This step needs the {expected}."
 FINISHED = "That's the last step. Enjoy your {title}!"
 FINISHED_WAITING = "That's the last step. I'll let you know when the {labels} timer is done."
 SESSION_ENDED = "Session ended. Happy cooking!"
+NEXT_PREVIEW = "After this: {instruction}"
+NEXT_LAST = "This is the last step."
+HOW_MUCH = "You need {amount} of {ingredient}."
+HOW_MUCH_GRAMS = "You need {grams} grams of {ingredient}, that's {amount}."
+HOW_MUCH_POURING = " So far you have {poured} of {target} grams."
+HOW_MUCH_NONE = "This step doesn't need a measured ingredient."
+NO_QA = "I can't answer cooking questions yet. Let's keep going with the recipe."
+CONFIRM = {
+    "skip": "Did you want to skip this step? Say yes or no.",
+    "back": "Did you want to go back a step? Say yes or no.",
+    "stop_session": "Did you want to end the session? Say yes or no.",
+}
+CONFIRM_CANCELLED = "Okay, carrying on."
+NOTHING_TO_CONFIRM = "Okay."
+SLOWER = "Okay, I'll speak more slowly."
+FASTER = "Okay, I'll speak a bit faster."
+LOUDER = "Okay, louder."
+QUIETER = "Okay, quieter."
 
 
 def fmt_grams(g: float) -> str:

@@ -49,8 +49,16 @@ Plan: browser capture with AEC/NS/AGC, 16 kHz PCM over WebSocket, VAD, STT, inte
     - Biasing turned "Done." from "Then" into "Done.".
     - The garbage filter originally ran only inside the providers, so a fake provider bypassed it; it's now applied centrally.
 
+- **V4 Intent parsing (done)**:
+  - **Engine additions** (additive): intents for what's next, how much, say it differently, slower/faster/louder/quieter, yes/no and cooking questions; `VoiceCommand.confidence`; a `QuestionAnswered` event; an `AdjustSpeech` action; engine-side confirmation of low-confidence skip, back and stop session.
+  - **Layer 1 rules** (normalization, regex, rapidfuzz phrase bank): 100% on clean, polite and filler phrases, 92.6% on ASR-style errors (196 labeled phrases).
+  - **Layer 2 Claude fallback** (structured outputs, `claude-opus-5-5` at low effort, server-side refusal fallbacks), tested only against the real SDK on a mock transport. It's disabled here (no key).
+  - **IntentRouter**: self-hearing filter, barge-in whitelist; wired into the pipeline, including typed text from the debug page.
+  - Fixes found along the way: a single contained word ("next") was matching `done`; a leading "um" broke the override regex; "how many minutes left" was parsed as a quantity question.
+  - Golden logs regenerated (VoiceCommand now carries `confidence`).
+
 ## In progress
-- V4 Intent parsing
+- V5 TTS and speech queue
 
 ## Next (later prompts)
 - Real adapters behind the existing interfaces: HX711 serial scale, OpenCV ArUco and mixing features, STT/TTS.

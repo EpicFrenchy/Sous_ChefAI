@@ -651,3 +651,120 @@ def test_step_is_pure_input_state_unchanged() -> None:
     s0 = initial_state(make_recipe())
     s1, _ = step(s0, SessionStarted(recipe_id="test_recipe"))
     assert s0.status is Status.IDLE and s1.status is Status.RUNNING
+
+
+# --- V4: information intents, speech adjustment, confirmation ------------------------------
+
+from app.domain.actions import AdjustSpeech  # noqa: E402
+from app.domain.events import QuestionAnswered  # noqa: E402
+
+
+def test_whats_next_previews_without_moving() -> None:
+    d = Driver()
+    d.start()
+    before = d.state
+    acts = d.voice(Intent.WHATS_NEXT)
+    assert said(acts) == ["After this: Add 100 g sugar"]
+    assert d.state is before
+    to_step(d, "serve")
+    assert said(d.at(d.t + 2).voice(Intent.WHATS_NEXT)) == ["This is the last step."]
+
+
+def test_how_much_current_named_and_while_pouring() -> None:
+    d = Driver()
+    d.start()
+    assert said(d.voice(Intent.HOW_MUCH)) == ["You need 120 grams of flour, that's 1 cup."]
+    assert said(d.voice(Intent.HOW_MUCH, slot="the sugar")) == [
+        "You need 100 grams of sugar, that's 1/2 cup."
+    ]
+    d.send(ContainerPresented(tag_id=1, label="flour"))
+    d.send(PourProgress(grams=60, target_grams=120))
+    assert said(d.voice(Intent.HOW_MUCH))[0].endswith("So far you have 60 of 120 grams.")
+    to_step(d, "mix")
+    assert said(d.at(d.t + 2).voice(Intent.HOW_MUCH)) == [
+        "This step doesn't need a measured ingredient."
+    ]
+
+
+def test_speech_adjustments_emit_action_without_state_change() -> None:
+    d = Driver()
+    d.start()
+    before = d.state
+    acts = d.voice(Intent.SPEAK_SLOWER)
+    assert of_type(acts, AdjustSpeech) == [AdjustSpeech(rate_step=-1)]
+    assert of_type(d.voice(Intent.LOUDER), AdjustSpeech) == [AdjustSpeech(volume_step=1)]
+    assert d.state is before
+
+
+def test_question_answered_is_spoken_and_changes_nothing() -> None:
+    d = Driver()
+    d.start()
+    before = d.state
+    acts = d.send(
+        QuestionAnswered(question="can I use margarine?", answer="Yes, stick margarine works.")
+    )
+    assert said(acts) == ["Yes, stick margarine works."]
+    assert of_type(acts, LogNote)[0].code == "question_answered"
+    assert d.state is before
+    assert (
+        d.state.last_instruction != "Yes, stick margarine works."
+    )  # repeat still repeats the step
+
+
+def test_other_question_without_answer_service() -> None:
+    d = Driver()
+    d.start()
+    assert "can't answer cooking questions" in said(d.voice(Intent.OTHER_QUESTION))[0]
+
+
+def test_say_differently_falls_back_to_repeat() -> None:
+    d = Driver()
+    d.start()
+    assert said(d.voice(Intent.SAY_DIFFERENTLY)) == ["Grab the flour. We need 120 grams."]
+
+
+def test_low_confidence_skip_asks_then_yes_skips() -> None:
+    d = Driver()
+    d.start()
+    acts = d.at(1).voice(Intent.SKIP, confidence=0.5, text="skip")
+    assert said(acts) == ["Did you want to skip this step? Say yes or no."]
+    assert has_priority(acts, P.CORRECTION)
+    assert of_type(acts, LogNote)[0].code == "confirm_requested"
+    assert d.state.step.id == "flour"
+    d.at(3).voice(Intent.CONFIRM_YES)
+    assert d.state.step.id == "sugar"
+    assert d.state.pending_confirm is None
+
+
+def test_low_confidence_back_no_cancels() -> None:
+    d = Driver()
+    d.start()
+    pour_flour(d)
+    d.at(1).voice(Intent.BACK, confidence=0.6)
+    acts = d.at(2).voice(Intent.CONFIRM_NO)
+    assert said(acts) == ["Okay, carrying on."]
+    assert d.state.step.id == "sugar"
+
+
+def test_confirmation_expires_and_other_commands_cancel_it() -> None:
+    d = Driver()
+    d.start()
+    d.at(1).voice(Intent.STOP_SESSION, confidence=0.4)
+    assert d.state.status is Status.RUNNING
+    acts = d.at(20).voice(Intent.CONFIRM_YES)  # window is 8 s
+    assert said(acts) == ["Okay."]
+    assert d.state.status is Status.RUNNING
+    d.at(21).voice(Intent.SKIP, confidence=0.5)
+    d.at(22).voice(Intent.REPEAT)  # stateless: does not cancel
+    assert d.state.pending_confirm is not None
+    d.at(23).voice(Intent.PAUSE)  # any state-changing command cancels the question
+    assert d.state.pending_confirm is None
+    d.at(24).voice(Intent.CONFIRM_YES)
+    assert d.state.step.id == "flour"
+
+
+def test_high_confidence_destructive_acts_immediately() -> None:
+    d = Driver()
+    d.start()
+    d.voice(Intent.SKIP, confidence=0.9)
+    assert d.state.step.id == "sugar"

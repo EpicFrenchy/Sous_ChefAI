@@ -114,6 +114,14 @@ class StopMixingDetection(_Action):
     type: Literal["stop_mixing_detection"] = "stop_mixing_detection"
 
 
+class AdjustSpeech(_Action):
+    """Change speaking rate / volume by steps (+1 faster/louder, -1 slower/quieter)."""
+
+    type: Literal["adjust_speech"] = "adjust_speech"
+    rate_step: int = 0
+    volume_step: int = 0
+
+
 class Tare(_Action):
     """Zero the scale with the bowl on it."""
 
@@ -147,6 +155,7 @@ Action = Annotated[
     | StartMixingDetection
     | StopMixingDetection
     | Tare
+    | AdjustSpeech
     | EndSession
     | LogNote,
     Field(discriminator="type"),

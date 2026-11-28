@@ -1,5 +1,29 @@
 {
   "$defs": {
+    "AdjustSpeech": {
+      "additionalProperties": false,
+      "description": "Change speaking rate / volume by steps (+1 faster/louder, -1 slower/quieter).",
+      "properties": {
+        "rate_step": {
+          "default": 0,
+          "title": "Rate Step",
+          "type": "integer"
+        },
+        "type": {
+          "const": "adjust_speech",
+          "default": "adjust_speech",
+          "title": "Type",
+          "type": "string"
+        },
+        "volume_step": {
+          "default": 0,
+          "title": "Volume Step",
+          "type": "integer"
+        }
+      },
+      "title": "AdjustSpeech",
+      "type": "object"
+    },
     "CancelTimer": {
       "additionalProperties": false,
       "description": "Cancel a timer if running.",
@@ -350,6 +374,7 @@
   },
   "discriminator": {
     "mapping": {
+      "adjust_speech": "#/$defs/AdjustSpeech",
       "cancel_timer": "#/$defs/CancelTimer",
       "end_session": "#/$defs/EndSession",
       "expect_container": "#/$defs/ExpectContainer",
@@ -395,6 +420,9 @@
     },
     {
       "$ref": "#/$defs/Tare"
+    },
+    {
+      "$ref": "#/$defs/AdjustSpeech"
     },
     {
       "$ref": "#/$defs/EndSession"

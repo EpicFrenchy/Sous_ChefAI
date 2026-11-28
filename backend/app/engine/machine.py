@@ -21,6 +21,7 @@ from app.domain.events import (
     MixingStarted,
     Overshoot,
     PourProgress,
+    QuestionAnswered,
     ScaleDisconnected,
     ScaleReconnected,
     SessionEnded,
@@ -37,7 +38,7 @@ from app.domain.recipe import Recipe
 from app.engine import templates as T
 from app.engine.config import EngineConfig
 from app.engine.flow import end_session
-from app.engine.handlers import mixing, timers, voice, weight
+from app.engine.handlers import info, mixing, timers, voice, weight
 from app.engine.state import EngineState, Status
 from app.engine.txn import Txn
 
@@ -88,6 +89,7 @@ _HANDLERS: dict[type[EventBase], Callable[[Txn, Any], None]] = {
     TimerFired: timers.on_timer_fired,
     SessionStarted: _session_started,
     SessionEnded: _session_ended,
+    QuestionAnswered: info.on_question_answered,
 }
 
 

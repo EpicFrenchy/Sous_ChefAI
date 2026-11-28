@@ -1,0 +1,218 @@
+# Labeled utterances for the layer-1 intent parser (tests/unit/test_intent_accuracy.py).
+# category: clean (canonical wording), polite (politeness / wake words), filler (um, uh, like),
+#           asr (speech-recognition-style errors: split or merged words, near-homophones).
+# Optional `slot` / `value` are checked too. Gate: >= 95% on clean.
+phrases:
+  # --- repeat ------------------------------------------------------------------------
+  - {text: "repeat that", intent: repeat, category: clean}
+  - {text: "say that again", intent: repeat, category: clean}
+  - {text: "what was that?", intent: repeat, category: clean}
+  - {text: "Repeat.", intent: repeat, category: clean}
+  - {text: "come again?", intent: repeat, category: clean}
+  - {text: "I didn't catch that", intent: repeat, category: clean}
+  - {text: "one more time", intent: repeat, category: clean}
+  - {text: "could you please repeat that", intent: repeat, category: polite}
+  - {text: "sorry, can you say that again please?", intent: repeat, category: polite}
+  - {text: "hey chef, what was that", intent: repeat, category: polite}
+  - {text: "um, repeat that", intent: repeat, category: filler}
+  - {text: "uh what did you say", intent: repeat, category: filler}
+  - {text: "reap eat that", intent: repeat, category: asr}
+  - {text: "repeat dat", intent: repeat, category: asr}
+  - {text: "say that a gain", intent: repeat, category: asr}
+  - {text: "re peat", intent: repeat, category: asr}
+  # --- done / next -------------------------------------------------------------------
+  - {text: "done", intent: done, category: clean}
+  - {text: "Done.", intent: done, category: clean}
+  - {text: "okay", intent: done, category: clean}
+  - {text: "next", intent: done, category: clean}
+  - {text: "finished", intent: done, category: clean}
+  - {text: "I'm done", intent: done, category: clean}
+  - {text: "it's in", intent: done, category: clean}
+  - {text: "all done", intent: done, category: clean}
+  - {text: "ready", intent: done, category: clean}
+  - {text: "next step", intent: done, category: clean}
+  - {text: "okay, I'm done now", intent: done, category: filler}
+  - {text: "um, okay, next", intent: done, category: filler}
+  - {text: "okay chef, I've added it", intent: done, category: polite}
+  - {text: "alright, all done thanks", intent: done, category: polite}
+  - {text: "dun", intent: done, category: asr}
+  - {text: "dumb", intent: done, category: asr}
+  - {text: "Then.", intent: done, category: asr}
+  - {text: "finish", intent: done, category: asr}
+  - {text: "next stepp", intent: done, category: asr}
+  # --- skip --------------------------------------------------------------------------
+  - {text: "skip", intent: skip, category: clean}
+  - {text: "skip this step", intent: skip, category: clean}
+  - {text: "skip it", intent: skip, category: clean}
+  - {text: "skip that one", intent: skip, category: clean}
+  - {text: "let's skip this", intent: skip, category: clean}
+  - {text: "please skip this step", intent: skip, category: polite}
+  - {text: "can you skip this step for me", intent: skip, category: polite}
+  - {text: "uh, just skip it", intent: skip, category: filler}
+  - {text: "skipped", intent: skip, category: asr}
+  - {text: "skit this step", intent: skip, category: asr}
+  - {text: "skips", intent: skip, category: asr}
+  # --- back --------------------------------------------------------------------------
+  - {text: "go back", intent: back, category: clean}
+  - {text: "back", intent: back, category: clean}
+  - {text: "previous step", intent: back, category: clean}
+  - {text: "go back a step", intent: back, category: clean}
+  - {text: "the step before", intent: back, category: clean}
+  - {text: "could you go back please", intent: back, category: polite}
+  - {text: "um, go back one step", intent: back, category: filler}
+  - {text: "go bag", intent: back, category: asr}
+  - {text: "go buck", intent: back, category: asr}
+  - {text: "gobak", intent: back, category: asr}
+  # --- pause / wait ------------------------------------------------------------------
+  - {text: "pause", intent: pause, category: clean}
+  - {text: "pause the recipe", intent: pause, category: clean}
+  - {text: "let's take a break", intent: pause, category: clean}
+  - {text: "please pause", intent: pause, category: polite}
+  - {text: "paws", intent: pause, category: asr}
+  - {text: "wait", intent: wait, category: clean}
+  - {text: "hold on", intent: wait, category: clean}
+  - {text: "hang on", intent: wait, category: clean}
+  - {text: "one second", intent: wait, category: clean}
+  - {text: "stop", intent: wait, category: clean}
+  - {text: "stop talking", intent: wait, category: clean}
+  - {text: "give me a second", intent: wait, category: clean}
+  - {text: "hold on a sec please", intent: wait, category: polite}
+  - {text: "uh, wait a minute", intent: wait, category: filler}
+  - {text: "weight", intent: wait, category: asr}
+  - {text: "hold un", intent: wait, category: asr}
+  # --- resume / continue -------------------------------------------------------------
+  - {text: "resume", intent: resume, category: clean}
+  - {text: "I'm back", intent: resume, category: clean}
+  - {text: "unpause", intent: resume, category: clean}
+  - {text: "okay, I'm back", intent: resume, category: filler}
+  - {text: "resoom", intent: resume, category: asr}
+  - {text: "continue", intent: continue, category: clean}
+  - {text: "go on", intent: continue, category: clean}
+  - {text: "carry on", intent: continue, category: clean}
+  - {text: "keep going", intent: continue, category: clean}
+  - {text: "continue anyway", intent: continue, category: clean}
+  - {text: "please continue", intent: continue, category: polite}
+  - {text: "um, okay, keep going", intent: continue, category: filler}
+  - {text: "con tinue", intent: continue, category: asr}
+  - {text: "carry one", intent: continue, category: asr}
+  # --- time left ---------------------------------------------------------------------
+  - {text: "how much time is left", intent: time_left, category: clean}
+  - {text: "how much time is left?", intent: time_left, category: clean}
+  - {text: "how long left", intent: time_left, category: clean}
+  - {text: "how much longer", intent: time_left, category: clean}
+  - {text: "how long on the oven", intent: time_left, category: clean}
+  - {text: "time check", intent: time_left, category: clean}
+  - {text: "how many minutes left", intent: time_left, category: clean}
+  - {text: "how long do I have", intent: time_left, category: clean}
+  - {text: "hey chef, how much time is left on the timer", intent: time_left, category: polite}
+  - {text: "um how long is left", intent: time_left, category: filler}
+  - {text: "how much time is lift", intent: time_left, category: asr}
+  - {text: "how long left on the timer", intent: time_left, category: clean}
+  # --- what's next -------------------------------------------------------------------
+  - {text: "what's next", intent: whats_next, category: clean}
+  - {text: "what comes next?", intent: whats_next, category: clean}
+  - {text: "what's the next step", intent: whats_next, category: clean}
+  - {text: "what do I do next", intent: whats_next, category: clean}
+  - {text: "what's after this", intent: whats_next, category: clean}
+  - {text: "so, what's next?", intent: whats_next, category: filler}
+  - {text: "what's necks", intent: whats_next, category: asr}
+  # --- how much ----------------------------------------------------------------------
+  - {text: "how much", intent: how_much, category: clean}
+  - {text: "how much do I need", intent: how_much, category: clean}
+  - {text: "how many grams", intent: how_much, category: clean}
+  - {text: "how much flour", intent: how_much, slot: flour, category: clean}
+  - {text: "how much sugar do I need", intent: how_much, slot: sugar, category: clean}
+  - {text: "how much brown sugar again", intent: how_much, slot: brown sugar, category: clean}
+  - {text: "how many grams of butter", intent: how_much, slot: butter, category: clean}
+  - {text: "sorry, how much do I need?", intent: how_much, category: polite}
+  - {text: "how mutch", intent: how_much, category: asr}
+  # --- container override ------------------------------------------------------------
+  - {text: "no, this is flour", intent: override_container, slot: flour, category: clean}
+  - {text: "that's actually brown sugar", intent: override_container, slot: brown sugar, category: clean}
+  - {text: "no this is the sugar", intent: override_container, slot: sugar, category: clean}
+  - {text: "it's baking soda", intent: override_container, slot: baking soda, category: clean}
+  - {text: "wrong one, this is the salt", intent: override_container, slot: salt, category: clean}
+  - {text: "no, no, that's actually the cocoa", intent: override_container, slot: cocoa, category: clean}
+  - {text: "um no this is flour", intent: override_container, slot: flour, category: filler}
+  - {text: "no this is flower", intent: override_container, slot: flower, category: asr}
+  # --- close enough / too much -------------------------------------------------------
+  - {text: "close enough", intent: close_enough, category: clean}
+  - {text: "that's close enough", intent: close_enough, category: clean}
+  - {text: "good enough", intent: close_enough, category: clean}
+  - {text: "that's fine", intent: close_enough, category: clean}
+  - {text: "that will do", intent: close_enough, category: clean}
+  - {text: "eh, that's good enough", intent: close_enough, category: filler}
+  - {text: "close in off", intent: close_enough, category: asr}
+  - {text: "too much", intent: remove_some, category: clean}
+  - {text: "I put too much", intent: remove_some, category: clean}
+  - {text: "I'll take some out", intent: remove_some, category: clean}
+  - {text: "oops, that's too much", intent: remove_some, category: filler}
+  # --- stop session ------------------------------------------------------------------
+  - {text: "stop cooking", intent: stop_session, category: clean}
+  - {text: "end the session", intent: stop_session, category: clean}
+  - {text: "quit", intent: stop_session, category: clean}
+  - {text: "I'm done cooking", intent: stop_session, category: clean}
+  - {text: "cancel the recipe", intent: stop_session, category: clean}
+  - {text: "please end the session", intent: stop_session, category: polite}
+  - {text: "stop cookin", intent: stop_session, category: asr}
+  # --- speech adjustments ------------------------------------------------------------
+  - {text: "slower", intent: speak_slower, category: clean}
+  - {text: "speak slower", intent: speak_slower, category: clean}
+  - {text: "slow down", intent: speak_slower, category: clean}
+  - {text: "you're talking too fast", intent: speak_slower, category: clean}
+  - {text: "could you speak more slowly please", intent: speak_slower, category: polite}
+  - {text: "faster", intent: speak_faster, category: clean}
+  - {text: "speak faster", intent: speak_faster, category: clean}
+  - {text: "speed up", intent: speak_faster, category: clean}
+  - {text: "louder", intent: louder, category: clean}
+  - {text: "speak up", intent: louder, category: clean}
+  - {text: "I can't hear you", intent: louder, category: clean}
+  - {text: "turn it up please", intent: louder, category: polite}
+  - {text: "quieter", intent: quieter, category: clean}
+  - {text: "too loud", intent: quieter, category: clean}
+  - {text: "turn it down", intent: quieter, category: clean}
+  - {text: "lower the volume please", intent: quieter, category: polite}
+  # --- say it differently ------------------------------------------------------------
+  - {text: "say it differently", intent: say_differently, category: clean}
+  - {text: "say that another way", intent: say_differently, category: clean}
+  - {text: "what do you mean", intent: say_differently, category: clean}
+  - {text: "I don't understand", intent: say_differently, category: clean}
+  - {text: "can you explain that differently", intent: say_differently, category: polite}
+  # --- yes / no ----------------------------------------------------------------------
+  - {text: "yes", intent: confirm_yes, category: clean}
+  - {text: "yeah", intent: confirm_yes, category: clean}
+  - {text: "yep", intent: confirm_yes, category: clean}
+  - {text: "yes please", intent: confirm_yes, category: clean}
+  - {text: "sure", intent: confirm_yes, category: clean}
+  - {text: "yes, do it", intent: confirm_yes, category: clean}
+  - {text: "no", intent: confirm_no, category: clean}
+  - {text: "nope", intent: confirm_no, category: clean}
+  - {text: "never mind", intent: confirm_no, category: clean}
+  - {text: "no thanks", intent: confirm_no, category: clean}
+  - {text: "uh, no", intent: confirm_no, category: filler}
+  # --- start -------------------------------------------------------------------------
+  - {text: "let's start", intent: start, category: clean}
+  - {text: "let's cook", intent: start, category: clean}
+  - {text: "start", intent: start, category: clean}
+  - {text: "begin", intent: start, category: clean}
+  # --- timers ------------------------------------------------------------------------
+  - {text: "set a timer for 5 minutes", intent: set_timer, value: 300, category: clean}
+  - {text: "set a timer for ten minutes for the oven", intent: set_timer, value: 600, slot: Oven, category: clean}
+  - {text: "start a timer for 90 seconds", intent: set_timer, value: 90, category: clean}
+  - {text: "please set a timer for two minutes", intent: set_timer, value: 120, category: polite}
+  - {text: "cancel the timer", intent: cancel_timer, category: clean}
+  - {text: "cancel the oven timer", intent: cancel_timer, slot: oven, category: clean}
+  - {text: "turn off the timer", intent: cancel_timer, category: clean}
+  # --- cooking questions (layer 2 answers them when available) -----------------------
+  - {text: "can I use margarine instead of butter?", intent: other_question, category: clean}
+  - {text: "what if I don't have baking soda", intent: other_question, category: clean}
+  - {text: "can I substitute brown sugar for white sugar", intent: other_question, category: clean}
+  - {text: "why do I need to cream the butter", intent: other_question, category: clean}
+  - {text: "is it okay to use salted butter", intent: other_question, category: clean}
+  - {text: "can I skip the nuts", intent: other_question, category: clean}
+  - {text: "what can I use instead of eggs", intent: other_question, category: clean}
+  # --- not commands ------------------------------------------------------------------
+  - {text: "banana phone", intent: unknown, category: clean}
+  - {text: "the dog is barking again outside", intent: unknown, category: clean}
+  - {text: "let's do the next bit with the other bowl", intent: unknown, category: clean}
+  - {text: "I wonder what the weather is like", intent: unknown, category: clean}

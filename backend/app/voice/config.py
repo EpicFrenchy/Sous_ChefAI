@@ -37,8 +37,8 @@ class VoiceSettings(BaseModel):
     whisper_beam_size: int = 1
 
     # Intent (V4)
-    llm_fallback: bool = True  # only active when ANTHROPIC_API_KEY is set
-    llm_model: str = "claude-haiku-5-5"
+    llm_fallback: bool = True  # only active when ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN is set
+    llm_model: str = "claude-opus-5-5"
     llm_timeout_s: float = 2.5
 
     # TTS (V5)

@@ -10,6 +10,8 @@ from fastapi.staticfiles import StaticFiles
 from app.api.ws import router as ws_router
 from app.events.clock import RealClock
 from app.voice.config import VoiceSettings
+from app.voice.intent_router import IntentRouter
+from app.voice.llm_fallback import ClaudeIntentFallback, credentials_available
 from app.voice.pipeline import VoicePipeline
 from app.voice.stt.factory import LazySTT
 from app.voice.transport import VoiceSessionRegistry
@@ -26,8 +28,17 @@ def create_app(
     settings = VoiceSettings.from_env()
     if registry is None:
         stt = LazySTT(settings)  # loaded on first use, shared by sessions (calls serialized)
+        use_llm = settings.llm_fallback and credentials_available()
+        llm = (
+            ClaudeIntentFallback(model=settings.llm_model, timeout_s=settings.llm_timeout_s)
+            if use_llm
+            else None
+        )
         registry = VoiceSessionRegistry(
-            clock, lambda outbox, _sid: VoicePipeline(outbox, clock, settings, stt=stt)
+            clock,
+            lambda outbox, _sid: VoicePipeline(
+                outbox, clock, settings, stt=stt, router=IntentRouter(llm=llm)
+            ),
         )
     app.state.voice_registry = registry
 

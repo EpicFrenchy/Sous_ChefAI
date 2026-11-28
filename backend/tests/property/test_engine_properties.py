@@ -17,6 +17,7 @@ from app.domain.events import (
     MixingStarted,
     Overshoot,
     PourProgress,
+    QuestionAnswered,
     ScaleDisconnected,
     ScaleReconnected,
     SessionEnded,
@@ -109,6 +110,7 @@ ADVANCING_VOICE = {
     Intent.RESUME,
     Intent.SKIP,
     Intent.START,
+    Intent.CONFIRM_YES,  # confirms a pending low-confidence skip
 }
 
 SETTINGS = settings(max_examples=300, deadline=None, suppress_health_check=[HealthCheck.too_slow])
@@ -153,7 +155,7 @@ def test_never_advances_without_completion_or_skip(seq: list[tuple[float, EventB
         if progressed:
             assert _can_advance(ev), f"advanced on {type(ev).__name__}"
         if new.step_index < old.step_index:
-            assert isinstance(ev, VoiceCommand) and ev.intent is Intent.BACK
+            assert isinstance(ev, VoiceCommand) and ev.intent in (Intent.BACK, Intent.CONFIRM_YES)
 
 
 @SETTINGS
@@ -187,3 +189,28 @@ def test_deterministic(seq: list[tuple[float, EventBase]]) -> None:
     a = [x.model_dump() for *_, acts in _drive(seq) for x in acts]
     b = [x.model_dump() for *_, acts in _drive(seq) for x in acts]
     assert a == b
+
+
+STATELESS_INTENTS = [
+    Intent.REPEAT,
+    Intent.SAY_DIFFERENTLY,
+    Intent.WHATS_NEXT,
+    Intent.HOW_MUCH,
+    Intent.OTHER_QUESTION,
+    Intent.SPEAK_SLOWER,
+    Intent.SPEAK_FASTER,
+    Intent.LOUDER,
+    Intent.QUIETER,
+]
+
+
+@SETTINGS
+@given(timeline, st.sampled_from(STATELESS_INTENTS))
+def test_information_intents_and_answers_never_change_state(
+    seq: list[tuple[float, EventBase]], intent: Intent
+) -> None:
+    for _, _, new, _ in _drive(seq):
+        same, _ = step(new, VoiceCommand(intent=intent, slot="flour", ts_mono=1e6))
+        assert same is new
+        same, _ = step(new, QuestionAnswered(question="q", answer="a", ts_mono=1e6))
+        assert same is new

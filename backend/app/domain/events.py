@@ -33,6 +33,17 @@ class Intent(StrEnum):
     SET_TIMER = "set_timer"
     CANCEL_TIMER = "cancel_timer"
     STOP_SESSION = "stop_session"
+    WHATS_NEXT = "whats_next"
+    HOW_MUCH = "how_much"
+    SAY_DIFFERENTLY = "say_differently"
+    SPEAK_SLOWER = "speak_slower"
+    SPEAK_FASTER = "speak_faster"
+    LOUDER = "louder"
+    QUIETER = "quieter"
+    CONFIRM_YES = "confirm_yes"
+    CONFIRM_NO = "confirm_no"
+    #: A cooking question (substitutions etc.). Answered via QuestionAnswered; never changes state.
+    OTHER_QUESTION = "other_question"
     UNKNOWN = "unknown"
 
 
@@ -57,6 +68,9 @@ class VoiceCommand(EventBase):
     text: str = ""
     slot: str | None = None
     value: float | None = None
+    #: Recognition x intent confidence (1.0 for typed input). Low-confidence destructive
+    #: intents (skip, back, stop session) are confirmed before acting.
+    confidence: float = Field(default=1.0, ge=0, le=1)
 
 
 class ContainerPresented(EventBase):
@@ -184,6 +198,14 @@ class SessionStarted(EventBase):
     recipe_id: str
 
 
+class QuestionAnswered(EventBase):
+    """A cooking question answered at the edge (LLM). The engine speaks it; no state change."""
+
+    type: Literal["question_answered"] = "question_answered"
+    question: str
+    answer: str
+
+
 class SessionEnded(EventBase):
     """Session ends."""
 
@@ -210,7 +232,8 @@ Event = Annotated[
     | TimerFired
     | UserDone
     | SessionStarted
-    | SessionEnded,
+    | SessionEnded
+    | QuestionAnswered,
     Field(discriminator="type"),
 ]
 

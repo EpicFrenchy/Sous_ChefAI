@@ -91,6 +91,8 @@ class EngineState(BaseModel):
     scale_connected: bool = True
     bowl_on_scale: bool = True
     last_voice: tuple[str, float] | None = None
+    #: A destructive command awaiting yes/no: (intent value, expires_at).
+    pending_confirm: tuple[str, float] | None = None
 
     @property
     def step(self) -> Step:

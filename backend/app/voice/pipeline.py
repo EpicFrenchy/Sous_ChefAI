@@ -20,10 +20,12 @@ from typing import Any
 
 import numpy as np
 
+from app.domain.events import EventBase
 from app.events.clock import Clock
 from app.voice.audio import F32, dbfs, peak_dbfs
 from app.voice.config import VoiceSettings
 from app.voice.endpointer import Discarded, Endpointer, SpeechStarted, Utterance, UtteranceTiming
+from app.voice.intent_router import IntentRouter, RouteResult
 from app.voice.protocol import ClientMessage, server_message
 from app.voice.stt.base import SttContext, STTProvider, Transcript
 from app.voice.stt.filters import garbage_reason
@@ -34,6 +36,7 @@ log = logging.getLogger(__name__)
 
 UtteranceHandler = Callable[[Utterance, int], Awaitable[None]]
 TranscriptHandler = Callable[[Transcript, int, UtteranceTiming], Awaitable[None]]
+EventsHandler = Callable[[list[EventBase], RouteResult, int], Awaitable[None]]
 
 
 @dataclass
@@ -72,6 +75,9 @@ class VoicePipeline:
         stt: STTProvider | None = None,
         context: Callable[[], SttContext] | None = None,
         on_transcript: TranscriptHandler | None = None,
+        router: IntentRouter | None = None,
+        on_events: EventsHandler | None = None,
+        assistant_speaking: Callable[[], bool] | None = None,
     ) -> None:
         self.outbox = outbox
         self.clock = clock
@@ -82,6 +88,9 @@ class VoicePipeline:
         self.stt = stt
         self.context = context or (lambda: SttContext.for_step(None))
         self.on_transcript = on_transcript
+        self.router = router
+        self.on_events = on_events
+        self.assistant_speaking = assistant_speaking or (lambda: False)
         self._queue: asyncio.Queue[tuple[Utterance, int]] = asyncio.Queue()
         self._worker: asyncio.Task[None] | None = None
         self.records: list[UtteranceRecord] = []
@@ -168,13 +177,64 @@ class VoicePipeline:
             await self.outbox.json(server_message("metrics", name="stt", ms=tr.stt_ms, utt=n))
             if tr.usable and self.on_transcript is not None:
                 await self.on_transcript(tr, n, utt.timing)
+            if tr.usable and self.router is not None:
+                await self._route(tr, n)
+
+    async def _route(self, tr: Transcript, n: int) -> None:
+        assert self.router is not None
+        res = await self.router.route(
+            tr.text, tr.confidence, self.clock.monotonic(), self.assistant_speaking()
+        )
+        rec = next((r for r in self.records if r.utt == n), None)
+        if rec is not None:
+            rec.extra.update(
+                intent=res.parsed.intent.value, accepted=res.accepted, reason=res.reason
+            )
+        await self.outbox.json(
+            server_message(
+                "intent",
+                utt=n,
+                intent=res.parsed.intent.value,
+                slot=res.parsed.slot,
+                confidence=res.parsed.confidence,
+                layer=res.parsed.layer,
+                accepted=res.accepted,
+                reason=res.reason,
+            )
+        )
+        if res.llm_ms is not None:
+            await self.outbox.json(server_message("metrics", name="llm", ms=res.llm_ms, utt=n))
+        if res.accepted and res.events and self.on_events is not None:
+            await self.on_events(res.events, res, n)
+
+    async def handle_text(self, text: str) -> None:
+        """A typed utterance (debug page): skips VAD/STT, goes through the router."""
+        self._utt += 1
+        tr = Transcript(text, 1.0, 0.0, 0.0, "typed")
+        await self.outbox.json(
+            server_message(
+                "transcript",
+                utt=self._utt,
+                text=text,
+                final=True,
+                confidence=1.0,
+                stt_ms=0.0,
+                rejected=None,
+            )
+        )
+        if self.router is not None:
+            await self._route(tr, self._utt)
 
     async def drain(self) -> None:
         """Wait until all queued utterances are transcribed (tests, offline runs)."""
         await self._queue.join()
 
     async def on_message(self, msg: ClientMessage) -> None:
-        """Control messages are handled by later stages."""
+        """Typed text goes through the router; other control messages: later stages."""
+        from app.voice.protocol import TextInput
+
+        if isinstance(msg, TextInput):
+            await self.handle_text(msg.text)
 
     async def on_attach(self, resumed: bool) -> None:
         """A (re)connection: start a fresh audio stream."""

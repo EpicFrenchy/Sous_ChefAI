@@ -20,7 +20,7 @@ from app.engine.flow import (
     maybe_advance,
     step_complete,
 )
-from app.engine.handlers import mixing, timers, weight
+from app.engine.handlers import info, mixing, timers, weight
 from app.engine.state import Status, WeightPhase
 from app.engine.txn import Txn
 
@@ -47,17 +47,97 @@ def _debounced(tx: Txn, intent: Intent) -> bool:
     return False
 
 
-def on_voice(tx: Txn, ev: VoiceCommand) -> None:
-    """Handle a recognized voice command."""
+#: Commands that can't be undone by voice: confirmed when recognition confidence is low.
+DESTRUCTIVE = frozenset({Intent.SKIP, Intent.BACK, Intent.STOP_SESSION})
+_CONFIRM_KEY = {Intent.SKIP: "skip", Intent.BACK: "back", Intent.STOP_SESSION: "stop_session"}
+#: Information and speech-adjustment intents: they never change session state.
+STATELESS = frozenset(
+    {
+        Intent.REPEAT,
+        Intent.SAY_DIFFERENTLY,
+        Intent.WHATS_NEXT,
+        Intent.HOW_MUCH,
+        Intent.OTHER_QUESTION,
+        Intent.SPEAK_SLOWER,
+        Intent.SPEAK_FASTER,
+        Intent.LOUDER,
+        Intent.QUIETER,
+    }
+)
+
+
+def _stateless(tx: Txn, ev: VoiceCommand) -> None:
     intent = ev.intent
-    status = tx.state.status
-    if intent is Intent.REPEAT:
-        # Repeat never changes state, so it is not debounced (debouncing records a timestamp).
+    if tx.state.status is Status.ENDED:
+        return
+    if intent in (Intent.REPEAT, Intent.SAY_DIFFERENTLY):
+        # SAY_DIFFERENTLY re-speaks verbatim until alternate phrasings exist (V5).
         if tx.state.last_instruction:
             tx.say(tx.state.last_instruction, P.INSTRUCTION, "repeat", remember=False)
+    elif intent is Intent.WHATS_NEXT:
+        info.whats_next(tx)
+    elif intent is Intent.HOW_MUCH:
+        info.how_much(tx, ev.slot)
+    elif intent is Intent.OTHER_QUESTION:
+        info.no_qa(tx)
+    else:
+        info.adjust_speech(tx, intent)
+
+
+def _confirmation(tx: Txn, ev: VoiceCommand) -> bool:
+    """Resolve or request a yes/no confirmation. Returns True if the event was consumed."""
+    s = tx.state
+    pending = s.pending_confirm
+    if ev.intent in (Intent.CONFIRM_YES, Intent.CONFIRM_NO):
+        tx.set(pending_confirm=None)
+        if pending is None or tx.now > pending[1]:
+            tx.say(T.NOTHING_TO_CONFIRM, P.CHATTER, "nothing_to_confirm")
+            return True
+        if ev.intent is Intent.CONFIRM_NO:
+            tx.note("confirm_declined", "User declined", intent=pending[0])
+            tx.say(T.CONFIRM_CANCELLED, P.CUE, "confirm_no")
+            return True
+        tx.note("confirm_accepted", "User confirmed", intent=pending[0])
+        confirmed = Intent(pending[0])
+        tx.set(last_voice=(confirmed.value, tx.now))
+        _dispatch(tx, ev.model_copy(update={"intent": confirmed, "confidence": 1.0}))
+        return True
+    if pending is not None:
+        tx.set(pending_confirm=None)  # any other command cancels the open question
+    active = s.status is Status.RUNNING or (
+        ev.intent is Intent.STOP_SESSION and s.status is Status.FINISHING
+    )
+    if ev.intent in DESTRUCTIVE and active and ev.confidence < s.config.confirm_below:
+        tx.set(pending_confirm=(ev.intent.value, tx.now + s.config.confirm_window_s))
+        tx.note(
+            "confirm_requested",
+            "Low-confidence destructive command",
+            intent=ev.intent.value,
+            confidence=round(ev.confidence, 3),
+            text=ev.text,
+        )
+        tx.say(T.CONFIRM[_CONFIRM_KEY[ev.intent]], P.CORRECTION, "confirm", remember=False)
+        return True
+    return False
+
+
+def on_voice(tx: Txn, ev: VoiceCommand) -> None:
+    """Handle a recognized voice command."""
+    if ev.intent in STATELESS:
+        _stateless(tx, ev)
         return
-    if _debounced(tx, intent):
+    if tx.state.status is Status.ENDED:
         return
+    if _confirmation(tx, ev):
+        return
+    if _debounced(tx, ev.intent):
+        return
+    _dispatch(tx, ev)
+
+
+def _dispatch(tx: Txn, ev: VoiceCommand) -> None:
+    intent = ev.intent
+    status = tx.state.status
     if intent is Intent.START:
         start(tx)
         return

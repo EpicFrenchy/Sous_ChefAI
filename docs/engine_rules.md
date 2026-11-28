@@ -81,6 +81,19 @@ The engine only labels speech. The speech output at the edge enforces these rule
 5. SAFETY is never dropped. Two SAFETY alerts queue.
 6. After a preempted INSTRUCTION, the engine's reminder (or the user's *repeat*) restores context. The edge does not replay cut-off speech.
 
-## 10. Determinism
+## 10. Voice: information, confirmation, questions (V4)
+- **Information intents never change state** (property-tested): `repeat`, `say it differently`, `what's next`, `how much` (current or named ingredient, plus progress during a pour), cooking questions, and speech adjustments (`slower`, `faster`, `louder`, `quieter`; these emit `AdjustSpeech` for the speech queue). They aren't debounced.
+- **Confirmation of risky commands:**
+  - `skip`, `back` and `stop session` with `VoiceCommand.confidence` below `confirm_below` (0.75) don't act. The engine asks "Did you want to skip this step? Say yes or no." (CORRECTION) and stores `pending_confirm` for `confirm_window_s` (8 s).
+  - `yes` executes the stored command; `no` says "Okay, carrying on."
+  - Any other state-changing command cancels the question; information intents don't.
+  - A `yes` after the window, or with nothing pending, is answered with "Okay." and does nothing.
+  - The confidence is min(STT confidence, intent confidence). LLM-classified intents always carry 0.7, so a skip the model inferred is always confirmed.
+- **Cooking questions:** a `QuestionAnswered(question, answer)` event (answer produced at the edge by the optional LLM) is spoken at CUE priority, logged as `question_answered`, and changes nothing. In particular it doesn't become the "last instruction" that repeat replays. Without an LLM, `other_question` gets "I can't answer cooking questions yet."
+- **Edge rules** (`app/voice/intent_router.py`, before the engine):
+  - The self-hearing filter drops transcripts matching recent assistant speech.
+  - While the assistant is speaking, only `stop`/`wait`, `pause` and `repeat` are acted on.
+
+## 11. Determinism
 Same initial state plus the same event sequence gives byte-identical actions (`test_deterministic`).
 The engine imports no I/O, time or randomness modules. This is enforced by import-linter and `tests/unit/test_engine_purity.py`.

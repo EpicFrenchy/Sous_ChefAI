@@ -62,3 +62,33 @@ The text checks run for every provider, centrally in the pipeline; the statistic
 
 **Default: local**, for privacy and for predictable latency without a network dependency. The engine
 logic doesn't care which provider is used: both return the same `Transcript`.
+
+## Intent parsing (V4)
+**Layer 1, rules** (`app/voice/intents.py`, deterministic, about 1 ms):
+1. Normalize: contractions, punctuation.
+2. Structured regexes: timers, "no, this is X" overrides, "how much X", cooking questions.
+3. Strip fillers and politeness.
+4. Match against a phrase bank: exact match, fuzzy ratio (also with spaces removed, for "reap eat that"), or containment of a bank phrase covering at least 40% of the utterance.
+5. Accept at a score of at least 80; confidence = score / 100.
+
+Known Whisper mishearings ("dun", "then" for "done") are listed explicitly.
+
+| Category in `tests/intent_phrases.yaml` (196 phrases) | Accuracy |
+|---|---|
+| clean (gate ≥ 95%) | **100%** (133/133) |
+| polite | 100% (19/19) |
+| filler | 100% (15/15) |
+| ASR-style errors | 92.6% (25/27): misses "resoom" and "close in off" |
+
+Caveat: the phrase bank and the labeled set were written by the same author, so "clean" accuracy is
+optimistic. The noise harness (`docs/voice_report.md`) measures accuracy on real STT output instead.
+
+**Layer 2, Claude** (`app/voice/llm_fallback.py`):
+- **When it runs:** only for utterances layer 1 can't classify, and cooking questions. It has a 2.5 s timeout and no retries, so deterministic commands never wait on it.
+- **Request:** a strict JSON schema with an enumerated intent list (structured outputs). Model `claude-opus-5-5` at `effort: low` (`VOICE_LLM_MODEL` to change; a smaller model would answer faster). Server-side refusal fallbacks are on (`fallbacks: "default"`).
+- **Off without credentials:** disabled unless `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` is set. This project has no key, so the layer is tested only against the real SDK on a mock HTTP transport. Its live latency and quality are **unmeasured**.
+
+**Safety rules:**
+- Confirmation of low-confidence skip, back and stop session happens in the engine (see `docs/engine_rules.md` §10).
+- Barge-in whitelist: stop/wait, pause, repeat.
+- Self-hearing filter: transcripts of 3 or more words that fuzzily match recent assistant speech (partial ratio ≥ 88, within 15 s) are dropped. Short transcripts are dropped only if they equal a whole assistant sentence while it is speaking or within 1.5 s after.

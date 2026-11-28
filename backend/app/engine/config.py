@@ -18,3 +18,7 @@ class EngineConfig(BaseModel):
     scale_min_reliable_g: float = Field(default=5.0, ge=0)
     #: Identical voice commands closer together than this are treated as duplicates.
     voice_debounce_s: float = Field(default=1.0, ge=0)
+    #: Skip / back / stop session below this confidence need a spoken yes/no first.
+    confirm_below: float = Field(default=0.75, ge=0, le=1)
+    #: How long a confirmation question stays open.
+    confirm_window_s: float = Field(default=8.0, gt=0)

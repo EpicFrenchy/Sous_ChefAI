@@ -155,6 +155,16 @@
         "set_timer",
         "cancel_timer",
         "stop_session",
+        "whats_next",
+        "how_much",
+        "say_differently",
+        "speak_slower",
+        "speak_faster",
+        "louder",
+        "quieter",
+        "confirm_yes",
+        "confirm_no",
+        "other_question",
         "unknown"
       ],
       "title": "Intent",
@@ -393,6 +403,57 @@
         "target_grams"
       ],
       "title": "PourProgress",
+      "type": "object"
+    },
+    "QuestionAnswered": {
+      "additionalProperties": false,
+      "description": "A cooking question answered at the edge (LLM). The engine speaks it; no state change.",
+      "properties": {
+        "answer": {
+          "title": "Answer",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "question_answered",
+          "default": "question_answered",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question",
+        "answer"
+      ],
+      "title": "QuestionAnswered",
       "type": "object"
     },
     "ScaleDisconnected": {
@@ -764,6 +825,13 @@
       "additionalProperties": false,
       "description": "A recognized spoken command. ``slot`` holds e.g. the container name for overrides.",
       "properties": {
+        "confidence": {
+          "default": 1.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
         "intent": {
           "$ref": "#/$defs/Intent"
         },
@@ -954,6 +1022,7 @@
       "mixing_started": "#/$defs/MixingStarted",
       "overshoot": "#/$defs/Overshoot",
       "pour_progress": "#/$defs/PourProgress",
+      "question_answered": "#/$defs/QuestionAnswered",
       "scale_disconnected": "#/$defs/ScaleDisconnected",
       "scale_reconnected": "#/$defs/ScaleReconnected",
       "session_ended": "#/$defs/SessionEnded",
@@ -1025,6 +1094,9 @@
     },
     {
       "$ref": "#/$defs/SessionEnded"
+    },
+    {
+      "$ref": "#/$defs/QuestionAnswered"
     }
   ]
 }
