@@ -72,3 +72,18 @@ def test_console_interactive_reader() -> None:
     )
     assert out.getvalue().count("First, the all-purpose flour") == 2
     assert not con.ended
+
+
+@pytest.mark.models
+def test_console_voice_only_pancakes() -> None:
+    """Voice-only console: 'say:' lines go through TTS -> VAD -> Whisper -> intent."""
+    from app.voice.models import have_piper, have_whisper
+
+    if not (have_whisper() and have_piper("en_US-ryan-medium")):
+        pytest.skip("run `make models`")
+    out = io.StringIO()
+    lines = (ROOT / "data/console/pancakes_voice.txt").read_text().splitlines()
+    con = asyncio.run(run_console(load_recipe(find_recipe("pancakes")), lines, out=out, audio=True))
+    text = out.getvalue()
+    assert con.ended, text
+    assert "🎙 heard: 'How much time is left?'" in text

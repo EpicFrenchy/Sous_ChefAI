@@ -1,0 +1,25 @@
+# Voice-only pancake session: python -m app.console --recipe pancakes --audio --script ../data/console/pancakes_voice.txt
+say: done
+:show
+:fill
+:show sugar
+# Oops, that's the sugar. Get the baking powder.
+:show baking powder
+:fill
+:show
+:fill
+:show
+:fill
+:mix 20
+say: done
+:fill
+say: repeat that
+say: done
+:fill
+:mix 25
+say: how much time is left
+:wait 300
+:wait 120
+:wait 90
+say: done
+say: done

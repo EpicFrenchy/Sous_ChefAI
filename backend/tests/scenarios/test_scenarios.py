@@ -15,7 +15,12 @@ def test_enough_scenarios() -> None:
 
 @pytest.mark.parametrize("path", FILES, ids=[f.stem for f in FILES])
 def test_scenario(path: Path) -> None:
-    res = run_scenario(path)
+    from app.voice.models import have_piper, have_whisper
+
+    sc = load_scenario(path)
+    if sc.requires_models and not (have_whisper() and have_piper("en_US-ryan-medium")):
+        pytest.skip("needs `make models`")
+    res = run_scenario(sc)
     assert res.passed, "\n".join(res.failures) + "\n" + format_trace(res)
 
 

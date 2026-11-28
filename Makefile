@@ -1,5 +1,5 @@
 .PHONY: setup test lint format typecheck dev console demo scenarios schemas validate-recipes golden ci \
-	fe-setup fe-test fe-lint fe-typecheck fe-build fe-ci test-browser voice-dev models audio-fixtures
+	fe-setup fe-test fe-lint fe-typecheck fe-build fe-ci test-browser voice-dev models audio-fixtures voice-report
 
 BACKEND := backend
 UV := cd $(BACKEND) && uv run
@@ -83,3 +83,7 @@ models:
 # Regenerate the committed CC0 speech fixtures used by the VAD tests.
 audio-fixtures:
 	$(UV) python ../scripts/make_audio_fixtures.py
+
+# Noise robustness + latency report -> docs/voice_report.md (needs `make models`; several minutes).
+voice-report:
+	$(UV) python ../scripts/noise_harness.py

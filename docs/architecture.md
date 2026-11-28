@@ -100,6 +100,23 @@ flowchart LR
 state-changing event. `DROP_OLDEST` applies only to superseded telemetry (`PourProgress`, `WeightStable`, `MixingPlateau`).
 Handler exceptions are isolated per subscriber and counted. See `app/events/bus.py`.
 
+## Voice interface
+The browser captures audio with echo cancellation, noise suppression and AGC, and streams 16 kHz PCM
+over `/ws/voice` (`docs/voice_protocol.md`). `VoiceSession` (`app/voice/session.py`) runs:
+
+```mermaid
+flowchart LR
+    MIC["Browser mic<br/>AudioWorklet 16 kHz"] -->|PCM frames| TURN["TurnManager<br/>duplex / PTT gate"]
+    TURN --> VAD["Silero VAD +<br/>endpointer"] --> STT["faster-whisper<br/>(biased)"] --> FILT["garbage +<br/>self-hearing filter"]
+    FILT --> INT["intent rules<br/>(+ optional Claude)"] --> BARGE["barge-in policy"] -->|VoiceCommand| ENG["Engine (pure)"]
+    ENG -->|Speak| SQ["SpeechQueue<br/>priorities, per-sentence"] --> TTS["Piper TTS<br/>+ cache"] -->|PCM| SPK["Browser player"]
+    SPK -->|playback started/ended| SQ
+    SQ -->|speaking| TURN
+```
+
+LLMs never produce instruction speech: the optional Claude fallback only classifies intents and answers
+side questions, which the engine speaks as `QuestionAnswered` without changing state.
+
 ## Not built yet
-Real hardware drivers (HX711 firmware, OpenCV ArUco, STT/TTS), the FastAPI session API, the React frontend,
+Real hardware drivers (HX711 firmware, OpenCV ArUco), the React cooking UI (the voice debug page exists),
 and LLM-based recipe parsing and post-session notes. Each slots in behind an existing interface.

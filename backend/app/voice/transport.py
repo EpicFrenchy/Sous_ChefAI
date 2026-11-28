@@ -162,7 +162,8 @@ class VoiceSession:
     stats: dict[str, Any] = field(default_factory=dict)
 
 
-ConsumerFactory = Callable[[Outbox, str], AudioConsumer]
+#: (outbox, session id, connection options such as {"recipe": ...}) -> consumer
+ConsumerFactory = Callable[[Outbox, str, dict[str, str]], AudioConsumer]
 
 
 class VoiceSessionRegistry:
@@ -174,11 +175,11 @@ class VoiceSessionRegistry:
         self.ttl_s = ttl_s
         self.sessions: dict[str, VoiceSession] = {}
 
-    def create(self) -> VoiceSession:
+    def create(self, options: dict[str, str] | None = None) -> VoiceSession:
         """New session."""
         sid = secrets.token_urlsafe(12)
         outbox = Outbox()
-        s = VoiceSession(sid, outbox, self.factory(outbox, sid))
+        s = VoiceSession(sid, outbox, self.factory(outbox, sid, dict(options or {})))
         self.sessions[sid] = s
         return s
 
@@ -210,9 +211,14 @@ class VoiceConnectionHandler:
     """Protocol state for one WebSocket connection."""
 
     def __init__(
-        self, registry: VoiceSessionRegistry, send_json: SendJson, send_bytes: SendBytes
+        self,
+        registry: VoiceSessionRegistry,
+        send_json: SendJson,
+        send_bytes: SendBytes,
+        options: dict[str, str] | None = None,
     ) -> None:
         self.registry = registry
+        self.options = dict(options or {})
         self.send_json = send_json
         self.send_bytes = send_bytes
         self.session: VoiceSession | None = None
@@ -264,7 +270,7 @@ class VoiceConnectionHandler:
         s = self.registry.resume(msg.session_id)
         resumed = s is not None
         if s is None:
-            s = self.registry.create()
+            s = self.registry.create(self.options)
         s.detached_at = None
         self.session = s
         s.outbox.attach(self.send_json, self.send_bytes)

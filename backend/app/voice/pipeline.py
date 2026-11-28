@@ -328,6 +328,9 @@ class VoicePipeline:
                 )
             )
         elif isinstance(msg, SelfTest) and self._selftest is None:
+            if self.speech is not None:
+                # Silence assistant speech first: it would delay the tone and pollute the test.
+                await self.speech.barge_in()
             self._selftest = _SelfTestRun(self, now)
             await self._selftest.start()
 

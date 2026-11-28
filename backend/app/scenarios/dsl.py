@@ -20,7 +20,9 @@ A scenario = a recipe, simulator settings, a timeline of simulated *inputs*, and
 
 Timeline inputs (exactly one per entry): ``voice``, ``show_tag`` (+ ``show_for``), ``pour``,
 ``remove``, ``lift``, ``replace``, ``disconnect`` (seconds, or ``inf``), ``bump`` (grams),
-``spike``, ``mix`` ({duration, converge_tau|null}), ``event`` (a raw event dict).
+``spike``, ``mix`` ({duration, converge_tau|null}), ``event`` (a raw event dict),
+``say_audio`` (text spoken by the test-user TTS voice into the mic; real VAD/STT/intent,
+needs ``make models``), ``audio`` (a WAV file played into the mic).
 
 Ordered expectations (each must match after the previous one): ``speak`` (substring, optional
 ``priority``), ``step`` (step id shown), ``note`` (LogNote code), ``action`` (action type),
@@ -38,6 +40,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 INPUT_KEYS = (
     "voice",
+    "say_audio",
+    "audio",
     "show_tag",
     "pour",
     "remove",
@@ -75,6 +79,10 @@ class TimelineEntry(_M):
 
     at: float = Field(ge=0)
     voice: str | None = None
+    #: Spoken by the test-user TTS voice into the simulated mic (real VAD/STT/intent; needs models).
+    say_audio: str | None = None
+    #: A 16 kHz WAV file played into the simulated mic.
+    audio: str | None = None
     show_tag: int | None = None
     show_for: float = 1.0
     pour: PourSpec | None = None
@@ -142,6 +150,8 @@ class Scenario(_M):
     containers: dict[int, str] = Field(default_factory=dict)
     timeline: list[TimelineEntry]
     expect: list[Expectation] = Field(min_length=1)
+    #: Uses say_audio/audio inputs: needs downloaded STT/TTS models (skipped without them).
+    requires_models: bool = False
 
 
 def load_scenario(path: Path) -> Scenario:

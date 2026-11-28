@@ -130,3 +130,26 @@ to the browser as `state` messages.
 Honest limits:
 - The thresholds are a heuristic tuned on synthetic leaks: 0.05 amplitude is detected; 0.005 (about −40 dB, typical of working AEC) is not.
 - In CI, Chromium's fake microphone has no acoustic path from the speaker, so the browser test only checks the plumbing (result: full). **Run it on your own laptop and speakers.**
+
+## Noise robustness and latency (V7, V7b)
+Full numbers: `docs/voice_report.md` (`make voice-report`: 48 phrases × 2 test voices × 17 noise conditions).
+
+| | Result |
+|---|---|
+| Intent accuracy, clean | **93%** (WER 5%) |
+| Intent accuracy at 10 / 5 / 0 dB SNR | 91% / 91% / **86%** (averaged over mixer, water, sizzle and fan) |
+| Worst noise | running water at 0 dB: 83% |
+| Noise alone, 1 min of each type | 0 false triggers, 0 false commands |
+| End of speech → first assistant audio | **p50 1082 ms, p95 1239 ms** (target p50 < 1500 ms: met) |
+
+**Where the time goes (p50):** 556 ms endpointing (waiting for the 500 ms silence), 426 ms STT, 72 ms TTS of the first sentence, and 20 ms browser scheduling. Intent and engine take under 1 ms.
+
+**Tuning decisions:**
+- **Kept `end_silence_ms=500`.** 400 ms saves about 100 ms at no measured accuracy cost on synthetic speech. But real speakers pause mid-command ("no, this is… flour"), and synthetic speech doesn't, so I didn't lower it on synthetic evidence alone. Try `VOICE_END_SILENCE_MS=400` with your own voice.
+- **Kept prompt + hotwords.** Hotwords only is within noise of it (identical on the noisy subset; small-sample differences on clean). VAD start threshold 0.65 made no difference.
+- **Kept `base.en`.** `small.en` made the same short-word errors and is about 2× slower (roughly 940–1300 ms per utterance).
+
+**Honest limits:**
+- **Voice dependence:** one synthetic test voice scored 88% clean and the other 98%. Short single words ("pause", "louder", "skip") are the weak spot; expect real voices to vary just as much.
+- **Low-confidence "skip":** single-word commands often get low STT confidence, so "skip" usually triggers the spoken confirmation. That is safe, but costs a turn.
+- **What isn't modelled:** this is synthetic speech in synthetic noise, with no reverb or mic distance. Real kitchens will be worse.

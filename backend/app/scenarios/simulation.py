@@ -17,6 +17,7 @@ from app.engine.config import EngineConfig
 from app.events.bus import EventBus
 from app.events.clock import FakeClock
 from app.runtime import Recorder, SessionRuntime
+from app.scenarios.voice_input import OfflineVoice, Transcriber
 from app.sensors.sim_scale import SimulatedScale
 from app.sensors.weight_tracker import TrackerParams, WeightTracker
 from app.vision.aruco import ArucoContainerDetector, ContainerRegistry
@@ -65,6 +66,7 @@ class Simulation:
             recorder=recorder,
         )
         self._injected: list[tuple[float, EventBase]] = []
+        self.voice_audio: OfflineVoice | None = None  # enabled by enable_audio_voice()
         self._ticks = 0
 
     async def __aenter__(self) -> Simulation:
@@ -89,6 +91,17 @@ class Simulation:
         self._injected.append((t, event))
         self._injected.sort(key=lambda x: x[0])
 
+    def enable_audio_voice(self, transcribe: Transcriber) -> OfflineVoice:
+        """Route mic audio through VAD/STT/intent instead of (or besides) text commands."""
+        rt = self.runtime
+
+        def ctx():  # type: ignore[no-untyped-def]
+            st = rt.state
+            return self.recipe, (st.step if st.status.value == "running" else None)
+
+        self.voice_audio = OfflineVoice(transcribe, ctx)
+        return self.voice_audio
+
     def say(self, t: float, text: str) -> None:
         """Script an utterance."""
         self.voice.add(t, text)
@@ -107,6 +120,9 @@ class Simulation:
             self.runtime.post(to_command(text))
         while self._injected and self._injected[0][0] <= t + 1e-9:
             self.runtime.post(self._injected.pop(0)[1])
+        if self.voice_audio is not None:
+            for ev in await self.voice_audio.tick(t):
+                self.runtime.post(ev)
         for ev in self.tracker.update(self.scale.sample(t)):
             self.runtime.post(ev)
         frame = self.camera.frame(t)

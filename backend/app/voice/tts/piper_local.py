@@ -35,12 +35,21 @@ class PiperTTS:
             self._voices[name] = PiperVoice.load(str(onnx))
         return self._voices[name]
 
-    def synthesize_sync(self, text: str, voice: str, rate: float) -> TtsAudio:
-        """Blocking synthesis."""
+    def synthesize_sync(
+        self, text: str, voice: str, rate: float, deterministic: bool = False
+    ) -> TtsAudio:
+        """Blocking synthesis.
+
+        Piper (VITS) samples noise internally, so by default each rendering of a sentence is
+        slightly different, which sounds natural. ``deterministic=True`` zeroes the noise scales
+        for reproducible test audio.
+        """
         from piper import SynthesisConfig
 
         v = self._voice(voice)
         cfg = SynthesisConfig(length_scale=1.0 / max(0.5, min(2.0, rate)))
+        if deterministic:
+            cfg = SynthesisConfig(length_scale=cfg.length_scale, noise_scale=0.0, noise_w_scale=0.0)
         chunks = list(v.synthesize(text, syn_config=cfg))
         if not chunks:
             return TtsAudio(np.zeros(0, np.float32), 22050)

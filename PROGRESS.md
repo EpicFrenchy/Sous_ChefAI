@@ -72,12 +72,35 @@ Plan: browser capture with AEC/NS/AGC, 16 kHz PCM over WebSocket, VAD, STT, inte
     - 16 unit and integration tests: full duplex ignores "skip" while speaking but honors "stop"; half duplex hears nothing during playback; echoed assistant text is dropped; push-to-talk; self-test for leaky and clean mics.
     - A browser self-test plumbing test. Fake mic only: real AEC can't be tested headless.
 
+- **V7 Noise harness and V7b latency (done)**:
+  - `make voice-report` writes `docs/voice_report.md`: 1,632 clips, two test voices, four synthetic kitchen noises × four SNRs, tuning experiments, and noise-only false triggers.
+  - Results:
+    - Clean 93%; 91% down to 5 dB; 86% at 0 dB.
+    - 0 false commands from noise alone.
+    - Latency p50 1082 ms, p95 1239 ms (target met).
+  - Findings:
+    - The first benchmark measured TTS artifacts of one voice, not the pipeline. Two models failed identically on it; the fix was two natural, cached test voices.
+    - `small.en` doesn't help short words.
+    - Two parser bugs found from real STT output were fixed: "That's what I'm talking about" read as an override, and "Now," read as "no".
+- **V8 Engine integration (done)**:
+  - `VoiceSession`: pipeline → bus → engine → speech queue, with an ordered action pump. Session per `?recipe=`; unknown recipes are rejected.
+  - Optional JSONL session log (`SESSION_LOG_DIR`); audio recording only with `SESSION_RECORDING=true`.
+  - Scenario DSL `say_audio:` / `audio:` inputs, and console `--audio`.
+  - Tests:
+    - The cookie recipe by synthesized voice alone (scenario 17) covers done, repeat that, skip (with spoken confirmation), how much time is left, and no, this is flour.
+    - A real-browser end-to-end test with fake-mic speech commands.
+    - Privacy tests.
+  - Docs: `voice_privacy.md`, `dev_https.md`.
+  - Bugs found while verifying:
+    - The connection-options change never landed in the handler.
+    - The self-test chirp queued behind the session's opening speech; the self-test now silences speech first.
+
 ## In progress
-- V7 Noise harness and V7b latency
+- Nothing.
 
 ## Next (later prompts)
-- Real adapters behind the existing interfaces: HX711 serial scale, OpenCV ArUco and mixing features, STT/TTS.
-- FastAPI session API plus WebSocket, React + Vite frontend.
+- Real adapters behind the existing interfaces: HX711 serial scale, OpenCV ArUco and mixing features.
+- React cooking UI on top of `frontend/src/voice/` (the debug page exists).
 - LLM recipe parsing, an ambiguous-intent fallback implementation (the `IntentFallback` hook exists), post-session notes.
 - Real-time console mode. The console runs on simulated time and advances with `:wait`. This differs from the plan, which mentioned `--realtime`.
 
