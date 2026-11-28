@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from app.domain.actions import SpeechPriority, StopMixingDetection, TimerKind
 from app.domain.conditions import MixingDone, iter_leaves
-from app.domain.events import MixingDoneEvent, MixingStarted
+from app.domain.events import MixingDoneEvent, MixingInconclusive, MixingStarted
 from app.engine import templates as T
 from app.engine.flow import cancel_timer, mark_satisfied, mix_max_id, mix_min_id, start_timer
 from app.engine.state import MixPhase, Status
@@ -106,9 +106,37 @@ def user_done(tx: Txn) -> bool:
     if leaf is None or s.mix_phase in (None, MixPhase.DONE):
         return False
     remaining = leaf.min_seconds - _elapsed(tx)
-    if s.mix_phase is not MixPhase.FALLBACK and remaining > 0:
+    # Enforced in FALLBACK too: after an early MixingInconclusive the time cue still applies
+    # (after the max-time fallback, remaining is already <= 0).
+    if remaining > 0:
         tx.say(T.MIX_KEEP_GOING.format(seconds=T.fmt_duration(remaining)), P.CUE, "mix_keep_going")
         return True
     tx.note("mixing_user_confirmed", "User confirmed mixing", elapsed_s=_elapsed(tx))
     _complete(tx, False)
     return True
+
+
+def on_mixing_inconclusive(tx: Txn, ev: MixingInconclusive) -> None:
+    """Vision can't judge this mix (dark, no contrast, camera lost): switch to a time cue."""
+    s = tx.state
+    leaf = _leaf(tx)
+    if s.status is not Status.RUNNING or leaf is None or s.mix_phase is not MixPhase.MIXING:
+        return
+    step_id = s.step.id
+    cancel_timer(tx, mix_max_id(step_id))
+    tx.set(mix_phase=MixPhase.FALLBACK)
+    tx.emit(StopMixingDetection())
+    tx.note(
+        "vision_inconclusive",
+        "Mixing detection cannot judge this mix; gave a time cue",
+        step_id=step_id,
+        reason=ev.reason,
+        elapsed_s=_elapsed(tx),
+    )
+    remaining = leaf.min_seconds - _elapsed(tx)
+    if remaining > 0:
+        tx.say(
+            T.MIX_TIME_CUE.format(seconds=T.fmt_duration(remaining)), P.INSTRUCTION, "mix_time_cue"
+        )
+    else:
+        tx.say(T.MIX_TIME_CUE_NOW, P.INSTRUCTION, "mix_time_cue")

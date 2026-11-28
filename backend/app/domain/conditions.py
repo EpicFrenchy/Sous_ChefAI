@@ -60,6 +60,8 @@ class MixingDone(_Frozen):
     kind: Literal["mixing_done"] = "mixing_done"
     min_seconds: float = Field(default=0, ge=0)
     max_seconds: float = Field(gt=0)
+    #: Detector parameters tuned for this step (``tune_mixing``); None means defaults.
+    detector: dict[str, float] | None = None
 
     @model_validator(mode="after")
     def _check_range(self) -> MixingDone:

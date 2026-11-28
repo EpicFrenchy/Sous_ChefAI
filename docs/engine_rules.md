@@ -42,6 +42,8 @@ told, and `done` accepts the amount (logged as `user_confirmed_weight`).
 - `MixingDone` before `min_seconds`: wait for an internal min-window timer, then say stop. Never earlier.
 - `done` before `min_seconds`: *"Keep mixing for about N more."*
 - No detection by `max_seconds`: stop detection, log `vision_inconclusive`, ask the user. `done` then completes the step.
+- `MixingInconclusive(reason)` (too dark, no contrast, camera lost): stop detection, cancel the max window, log `vision_inconclusive` with the reason, and give a **time cue**: *"I can't judge the mix from the camera. Keep mixing for about N, then say done."* (or *"...Say done when it looks smooth."* once `min_seconds` have passed). `done` before `min_seconds` still gets *"Keep mixing..."*.
+- A step's tuned detector parameters (`completion.detector`) travel in `StartMixingDetection.detector`.
 - Vision is never ground truth. Every vision detection is logged (`mixing_detected`).
 
 ## 6. Timers

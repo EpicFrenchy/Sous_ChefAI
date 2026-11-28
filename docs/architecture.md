@@ -18,7 +18,7 @@ flowchart LR
     subgraph Perception["Edge perception (heuristics live here)"]
         WT["WeightTracker<br/>median+EMA, stability, drift,<br/>bumps, lift, pour rate/ETA"]
         AR["ContainerRecognizer<br/>OpenCV ArUco, 1 s window,<br/>primary marker, registry"]
-        MX["HeuristicMixingDetector<br/>motion + texture plateau<br/>(HEURISTIC)"]
+        MX["MixingCore<br/>flow + uniformity plateau,<br/>tuned per recipe (HEURISTIC)"]
         IP["Intent parser<br/>deterministic rules<br/>(+ optional LLM fallback)"]
     end
 
@@ -86,7 +86,7 @@ flowchart LR
 | ArUco tag identity | **Reliable** | Fiducial markers are designed for unambiguous detection. Presented after about 0.8 s of consistent sightings (80% of frames). Fails on full glare or a broken border (`docs/markers.md`). User can override by voice; overrides are logged. |
 | Weight (load cell) | **Reliable** | It is a measurement. The edge filtering (median, stability band, overshoot hold) is tunable, and very small targets (a few grams) can read up to about 1 g low (see `weight_tracker.py`). Below 5 g the engine does not weigh at all. |
 | Volume to grams | **Approximate** | Depends on the density table. Scooped vs spooned flour differs by about 20%. Every computed value carries a confidence. |
-| Mixing done | **HEURISTIC** | Motion plus texture-change plateau is a proxy. The engine enforces min time, falls back to asking after max time, and logs `vision_inconclusive`. |
+| Mixing done | **HEURISTIC** | A relative plateau of a uniformity signal while there is flow (`docs/mixing_detector.md`). Tuned per recipe; currently only on synthetic videos. The engine enforces min time, gives a time cue when vision can't judge, asks after max time, and logs `vision_inconclusive`. |
 | Voice intent | **Rule-based** | Keyword and regex rules. Unknown phrases get a help prompt. An LLM fallback can be plugged in for intent only. |
 
 ## Determinism and replay

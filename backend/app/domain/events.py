@@ -180,6 +180,14 @@ class MixingDoneEvent(EventBase):
     confidence: float = Field(default=0.5, ge=0, le=1)
 
 
+class MixingInconclusive(EventBase):
+    """Vision heuristic cannot judge this mix (``reason``: too_dark, no_contrast, vision_lost).
+    The engine gives a time cue instead."""
+
+    type: Literal["mixing_inconclusive"] = "mixing_inconclusive"
+    reason: str = "unknown"
+
+
 class TimerStarted(EventBase):
     """A timer was started by the runtime."""
 
@@ -242,6 +250,7 @@ Event = Annotated[
     | MixingStarted
     | MixingPlateau
     | MixingDoneEvent
+    | MixingInconclusive
     | TimerStarted
     | TimerFired
     | UserDone

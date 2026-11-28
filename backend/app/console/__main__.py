@@ -177,7 +177,7 @@ class Console:
             elif cmd == "mix":
                 secs = float(args[0]) if args else 25.0
                 noisy = len(args) > 1 and args[1] == "noisy"
-                self.sim.camera.mix(now, secs, None if noisy else 4.0)
+                self.sim.camera.mix(now, secs, None if noisy else 3.0)
                 await self.wait(secs + 0.5)
             elif cmd == "wait":
                 await self.wait(float(args[0]))

@@ -269,6 +269,50 @@
       "title": "MixingDoneEvent",
       "type": "object"
     },
+    "MixingInconclusive": {
+      "additionalProperties": false,
+      "description": "Vision heuristic cannot judge this mix (``reason``: too_dark, no_contrast, vision_lost).\nThe engine gives a time cue instead.",
+      "properties": {
+        "reason": {
+          "default": "unknown",
+          "title": "Reason",
+          "type": "string"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "mixing_inconclusive",
+          "default": "mixing_inconclusive",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "MixingInconclusive",
+      "type": "object"
+    },
     "MixingPlateau": {
       "additionalProperties": false,
       "description": "Vision heuristic: the texture-change signal has flattened (``score`` 0..1).",
@@ -1096,6 +1140,7 @@
       "container_presented": "#/$defs/ContainerPresented",
       "container_removed": "#/$defs/ContainerRemoved",
       "mixing_done": "#/$defs/MixingDoneEvent",
+      "mixing_inconclusive": "#/$defs/MixingInconclusive",
       "mixing_plateau": "#/$defs/MixingPlateau",
       "mixing_started": "#/$defs/MixingStarted",
       "overshoot": "#/$defs/Overshoot",
@@ -1160,6 +1205,9 @@
     },
     {
       "$ref": "#/$defs/MixingDoneEvent"
+    },
+    {
+      "$ref": "#/$defs/MixingInconclusive"
     },
     {
       "$ref": "#/$defs/TimerStarted"

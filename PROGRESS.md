@@ -194,8 +194,52 @@ Plan: replace the simulated sensors with real ones, in order of reliability (sca
   - `docs/licenses.md` (Ultralytics is AGPL-3.0; YOLOX and RT-DETR are Apache-2.0) and `docs/packaged_items.md`.
   - Verified with 15 tests using fakes. **Not done: no dataset, no trained model, and no real API call** (no key).
 
+- **H6 Mixing-done detector** (done; HEURISTIC, **tuned on synthetic videos only**)
+  - `mixing_features.py` computes, about 4 ms per frame:
+    - HSV saturation and value spread;
+    - H/S/V entropy;
+    - GLCM homogeneity (numpy);
+    - Farneback flow;
+    - brightness.
+
+    The bowl ROI comes from a Hough circle (inner 70%) or is set by hand, and there's a debug overlay.
+  - `MixingCore` is one heuristic for both the simulator and the camera:
+    - started: flow for 0.5 s;
+    - reference: the peak uniformity since the start (rises again if an ingredient is added);
+    - plateau: the slope within ±`slope_eps` of the reference per second **and** the window mean at least `min_drop` below the reference;
+    - done: the plateau holds for `plateau_hold_s` and `min_mix_seconds` have passed;
+    - `MixingInconclusive` when too dark or there's no contrast;
+    - it stops judging after `max_mix_seconds`.
+
+    Adapters: `HeuristicMixingDetector` (simulator frames) and `CameraMixingDetector` (pipeline processor).
+  - Engine interface changes (additive; the plan announced all three):
+    - `MixingInconclusive(reason)` → the engine cancels the max window, logs `vision_inconclusive`, and gives a time cue ("Keep mixing for about N, then say done" / "say done when it looks smooth"). `done` before `min_seconds` now gets "keep going" in this fallback too (unchanged for the max-time fallback, where the min has always passed).
+    - `MixingDone.detector` (tuned params per step) is passed through `StartMixingDetection.detector` to `arm()`.
+  - Tuning, `python -m app.vision.tune_mixing tune|synth|serve`:
+    - feature cache, then a 324-point grid plus 150 random sets, scored by timing error with a miss penalty;
+    - **leave-one-out** error;
+    - writes `docs/mixing_tuning_report.md`;
+    - `--write` edits the recipe step minimally.
+
+    `serve` is a local labeling page (video, feature plot, "Mark done here" writes the sidecar).
+  - No videos were in `data/mixing_videos/`, so 5 synthetic ones were generated (gitignored): blending colour field, circling spoon, noise, moving shadow, lighting drift, a dark batter. Results:
+
+    | | Mean absolute error | Misses |
+    |---|---|---|
+    | First defaults | 2.7 s | 3 of 5 |
+    | Synthetic-tuned (in sample) | 2.8 s | 0 |
+    | Leave-one-out | 8.7 s | |
+
+    `MixingParams.for_camera()` now uses the rounded synthetic-tuned values, documented as a starting point. **No recipe was given tuned params** (synthetic tuning shouldn't masquerade as recipe tuning).
+  - `docs/mixing_detector.md`: per-recipe tuning, decision rules, failure cases (bubbles, add-ins, lighting, shadows, utensils, early-uniform batters, overmixing not detected).
+  - Behaviour changes in simulation:
+    - detection now needs a flatter plateau, so the demo console's simulated mixing blends a little faster (τ 3 s), and the cookie demo's chip stir is 20 s;
+    - the golden logs changed only one timer readout (6 s later);
+    - new scenario 18 (`MixingInconclusive` time cue).
+  - Verified with 16 tests (features on synthetic video, relative plateau, min time, no-flow, ingredient added, inconclusive, max, pipeline, tuning, recipe write-back reaching `arm()`, labeling server).
+
 ## In progress
-- H6 Mixing-done detector.
+- H7 Sensor fusion.
 
 ## Next (later prompts)
 - React cooking UI on top of `frontend/src/voice/` (the debug page exists).
@@ -207,4 +251,4 @@ Plan: replace the simulated sensors with real ones, in order of reliability (sca
 2. **Recipe numbers**: from memory of the classic Toll House recipe and a common pancake ratio; see `docs/recipe_todo.md`. The pancake salt amount (1 tsp vs 1/4 tsp) is the most uncertain.
 3. **Default salt**: should plain "salt" default to table salt (current) or to Diamond Crystal kosher?
 4. **Scale resolution**: `scale_min_reliable_g` is 5 g, so vanilla (4 g) is confirmed by voice. Lower it if your load cell is reliable to 1 g.
-5. **Mixing thresholds** (`MixingParams`) and the recipes' min/max mixing windows are tuning guesses. They need real camera footage.
+5. **Mixing**: `MixingParams.for_camera()` comes from synthetic videos, and the recipes' min/max mixing windows are guesses. Please record 5+ videos per mixing step (`data/mixing_videos/`), label them with `python -m app.vision.tune_mixing serve`, and run `tune --write`.

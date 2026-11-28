@@ -148,7 +148,11 @@ def enter_step(tx: Txn, index: int, review_only: bool = False) -> None:
         elif isinstance(leaf, MixingDone):
             tx.set(mix_phase=MixPhase.MIXING, mix_started_at=tx.now)
             tx.emit(
-                StartMixingDetection(min_seconds=leaf.min_seconds, max_seconds=leaf.max_seconds)
+                StartMixingDetection(
+                    min_seconds=leaf.min_seconds,
+                    max_seconds=leaf.max_seconds,
+                    detector=leaf.detector,
+                )
             )
             start_timer(
                 tx, mix_max_id(step.id), "mixing max", leaf.max_seconds, TimerKind.INTERNAL, step.id

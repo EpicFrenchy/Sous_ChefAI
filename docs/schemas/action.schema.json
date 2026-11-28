@@ -235,6 +235,21 @@
       "additionalProperties": false,
       "description": "Start the (heuristic) mixing detector.",
       "properties": {
+        "detector": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detector"
+        },
         "max_seconds": {
           "title": "Max Seconds",
           "type": "number"

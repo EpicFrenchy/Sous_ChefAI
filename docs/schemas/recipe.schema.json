@@ -188,6 +188,21 @@
       "additionalProperties": false,
       "description": "Complete when the (heuristic) mixing detector concludes and ``min_seconds`` have passed.\n\nIf ``max_seconds`` pass without a detection, the engine falls back to asking the user.",
       "properties": {
+        "detector": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detector"
+        },
         "kind": {
           "const": "mixing_done",
           "default": "mixing_done",

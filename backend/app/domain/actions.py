@@ -106,6 +106,8 @@ class StartMixingDetection(_Action):
     type: Literal["start_mixing_detection"] = "start_mixing_detection"
     min_seconds: float
     max_seconds: float
+    #: Tuned detector parameters from the recipe step, if any.
+    detector: dict[str, float] | None = None
 
 
 class StopMixingDetection(_Action):

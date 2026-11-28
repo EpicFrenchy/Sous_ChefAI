@@ -36,7 +36,7 @@ from app.engine.state import EngineState
 from app.events.bus import EventBus
 from app.events.clock import Clock, TimerHandle
 from app.sensors.weight_tracker import WeightTracker
-from app.vision.mixing import HeuristicMixingDetector
+from app.vision.mixing import CameraMixingDetector, HeuristicMixingDetector
 from app.voice.base import SpeechOutput
 
 
@@ -70,7 +70,7 @@ class SessionRuntime:
         config: EngineConfig | None = None,
         speech: SpeechOutput | None = None,
         tracker: WeightTracker | None = None,
-        mixing: HeuristicMixingDetector | None = None,
+        mixing: HeuristicMixingDetector | CameraMixingDetector | None = None,
         recorder: Recorder | None = None,
         on_action: Callable[[float, Action], None] | None = None,
     ) -> None:
@@ -149,7 +149,7 @@ class SessionRuntime:
                 self.tracker.stop()
         elif isinstance(a, StartMixingDetection):
             if self.mixing:
-                self.mixing.arm()
+                self.mixing.arm(a.min_seconds, a.max_seconds, a.detector)
         elif isinstance(a, StopMixingDetection):
             if self.mixing:
                 self.mixing.disarm()

@@ -207,3 +207,9 @@ WHAT_IS_THIS_GUESS = "I think that's {label}, but I can't be sure."
 WHAT_IS_THIS_UNKNOWN = (
     "I can't tell what that is. Hold it up closer to the camera, or just tell me what it is."
 )
+
+# Mixing when the camera can't judge it (MixingInconclusive).
+MIX_TIME_CUE = (
+    "I can't judge the mix from the camera. Keep mixing for about {seconds}, then say done."
+)
+MIX_TIME_CUE_NOW = "I can't judge the mix from the camera. Say done when it looks smooth."

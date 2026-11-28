@@ -21,7 +21,7 @@ done
 :mix 25
 :show
 :fill
-:mix 15
+:mix 20
 done
 how much time is left?
 :wait 600
