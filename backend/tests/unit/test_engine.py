@@ -717,10 +717,62 @@ def test_other_question_without_answer_service() -> None:
     assert "can't answer cooking questions" in said(d.voice(Intent.OTHER_QUESTION))[0]
 
 
-def test_say_differently_falls_back_to_repeat() -> None:
+def test_say_differently_uses_written_instruction_and_is_stateless() -> None:
     d = Driver()
     d.start()
-    assert said(d.voice(Intent.SAY_DIFFERENTLY)) == ["Grab the flour. We need 120 grams."]
+    before = d.state
+    assert said(d.voice(Intent.SAY_DIFFERENTLY)) == ["In other words: Add 120 g flour"]
+    assert d.state is before
+    assert said(d.voice(Intent.REPEAT)) == ["Grab the flour. We need 120 grams."]  # verbatim
+
+
+def test_say_differently_prefers_authored_alternate() -> None:
+    r = make_recipe()
+    steps = list(r.steps)
+    steps[0] = steps[0].model_copy(
+        update={"spoken_alternates": ["Time for {grams} grams of {ingredient}."]}
+    )
+    d = Driver(r.model_copy(update={"steps": steps}))
+    d.start()
+    assert said(d.voice(Intent.SAY_DIFFERENTLY)) == ["Time for 120 grams of flour."]
+
+
+def test_phrase_variants_rotate_deterministically() -> None:
+    def stops() -> list[str]:
+        d = Driver()
+        d.start()
+        pour_flour(d)  # flour: tagged -> pour phrase + stop phrase
+        d.send(TargetReached(grams=100, target_grams=100))  # sugar
+        return [t for t in said(d.log) if t.startswith("Stop.")]
+
+    first = stops()
+    assert first == ["Stop. That's 120 grams.", "Stop. 100 grams, perfect."]
+    assert stops() == first  # same inputs, same words
+
+
+def test_phrase_variation_can_be_disabled() -> None:
+    d = Driver(config=EngineConfig(phrase_variation=False))
+    d.start()
+    pour_flour(d)
+    d.send(TargetReached(grams=100, target_grams=100))
+    assert [t for t in said(d.log) if t.startswith("Stop.")] == [
+        "Stop. That's 120 grams.",
+        "Stop. That's 100 grams.",
+    ]
+
+
+def test_verbosity_terse_and_detailed() -> None:
+    terse = Driver(config=EngineConfig(verbosity="terse"))
+    assert said(terse.start())[0] == "Grab the flour."
+    terse.send(ContainerPresented(tag_id=1, label="flour"))
+    assert said(terse.last) == ["flour: pour it into the bowl."]
+    assert said(terse.send(PourProgress(grams=97, target_grams=120))) == []  # first cue skipped
+    assert said(terse.send(PourProgress(grams=115, target_grams=120))) == [
+        "Slowly now, just a little more."
+    ]
+    assert said(terse.send(TargetReached(grams=120, target_grams=120)))[0] == "Stop."
+    detailed = Driver(config=EngineConfig(verbosity="detailed"))
+    assert said(detailed.start())[0] == "Grab the flour. We need 120 grams. That's about 1 cup."
 
 
 def test_low_confidence_skip_asks_then_yes_skips() -> None:

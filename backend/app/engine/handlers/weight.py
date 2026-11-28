@@ -47,7 +47,7 @@ def on_container(tx: Txn, ev: ContainerPresented | WrongContainer) -> None:
     assert ing is not None
     if isinstance(ev, ContainerPresented) and ev.tag_id == ing.container_tag_id:
         tx.set(last_wrong=None)
-        tx.say(T.POUR.format(ingredient=ing.name), P.INSTRUCTION, "pour")
+        tx.say(tx.pick("pour", ingredient=ing.name), P.INSTRUCTION, "pour")
         begin_pour(tx, plan)
         return
     tx.set(last_wrong=(ev.tag_id, ev.label))
@@ -106,7 +106,9 @@ def on_progress(tx: Txn, ev: PourProgress) -> None:
         return
     tx.set(cues_given=tuple(sorted({*s.cues_given, *crossed})))
     idx = min(s.config.cue_thresholds.index(max(crossed)), len(T.CUES) - 1)
-    tx.say(T.CUES[idx], P.CUE, "cue")
+    if s.config.verbosity == "terse" and idx == 0 and len(s.config.cue_thresholds) > 1:
+        return  # terse: only the final cue
+    tx.say(tx.pick(f"cue{idx}"), P.CUE, "cue")
 
 
 def on_target(tx: Txn, ev: TargetReached) -> None:
@@ -122,7 +124,7 @@ def on_target(tx: Txn, ev: TargetReached) -> None:
     elif was_over:
         tx.say(T.BACK_IN_RANGE, P.CUE, "stop")
     else:
-        tx.say(T.STOP.format(grams=T.fmt_grams(ev.grams)), P.INSTRUCTION, "stop", remember=False)
+        tx.say(tx.pick("stop", grams=T.fmt_grams(ev.grams)), P.INSTRUCTION, "stop", remember=False)
     mark_satisfied(tx, "weight_reached")
 
 

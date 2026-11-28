@@ -57,8 +57,15 @@ Plan: browser capture with AEC/NS/AGC, 16 kHz PCM over WebSocket, VAD, STT, inte
   - Fixes found along the way: a single contained word ("next") was matching `done`; a leading "um" broke the override regex; "how many minutes left" was parsed as a quantity question.
   - Golden logs regenerated (VoiceCommand now carries `confidence`).
 
+- **V5 TTS and speech queue (done)**:
+  - **Engine:** deterministic phrase variants (per-key rotation, `phrase_variation` flag), `verbosity` (terse/normal/detailed), "say it differently" (authored `Step.spoken_alternates` or the written instruction), session log schema v2 (v1 logs are rejected with a hint).
+  - **TTS:** `TTSProvider` interface with Piper (local, CC0 voice), a Deepgram Aura adapter (tested with fakes) and a fake, plus an LRU audio cache.
+  - **Normalization:** speech normalization for fractions, numbers, units and temperatures.
+  - **`SpeechQueue`:** per-sentence playback units with browser playback reports (timeout fallback), the preemption, resume and stale rules, barge-in, rate and volume adjustment, speech listeners and metrics.
+  - Rule refinement found by a test: an instruction arriving behind a queued cue no longer drops it ("Skipping this step." still plays before the next step).
+
 ## In progress
-- V5 TTS and speech queue
+- V6 Turn-taking and echo handling
 
 ## Next (later prompts)
 - Real adapters behind the existing interfaces: HX711 serial scale, OpenCV ArUco and mixing features, STT/TTS.

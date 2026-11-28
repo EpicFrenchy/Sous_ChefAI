@@ -53,7 +53,7 @@ class SpeechScheduler:
 
     1. Higher priority preempts the current utterance (which is cut off).
     2. Equal priority queues in order.
-    3. A queued CUE is dropped when anything newer of priority >= CUE arrives.
+    3. A queued CUE is dropped when a newer CUE, CORRECTION or SAFETY arrives.
     4. CHATTER is dropped rather than queued behind anything.
     5. SAFETY is never dropped.
     """
@@ -85,7 +85,7 @@ class SpeechScheduler:
         u = Utterance(speak, t)
         self.history.append(u)
         p = speak.priority
-        if p >= SpeechPriority.CUE:
+        if p is SpeechPriority.CUE or p > SpeechPriority.INSTRUCTION:
             for q in [q for q in self.queue if q.speak.priority is SpeechPriority.CUE]:
                 q.outcome = "dropped"
                 self.queue.remove(q)

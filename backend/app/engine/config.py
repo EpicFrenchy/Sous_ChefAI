@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -22,3 +24,7 @@ class EngineConfig(BaseModel):
     confirm_below: float = Field(default=0.75, ge=0, le=1)
     #: How long a confirmation question stays open.
     confirm_window_s: float = Field(default=8.0, gt=0)
+    #: terse: one short action per utterance; detailed: adds volume measures and notes.
+    verbosity: Literal["terse", "normal", "detailed"] = "normal"
+    #: Rotate between equivalent phrasings so the tenth step doesn't sound like the first.
+    phrase_variation: bool = True

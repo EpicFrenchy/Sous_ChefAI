@@ -76,6 +76,15 @@ def test_replay_detects_divergence() -> None:
     assert "tampered" in res.divergence.describe()
 
 
+def test_rejects_v1_logs_with_hint() -> None:
+    lines = _record_simple().splitlines()
+    header = json.loads(lines[0])
+    header["schema_version"] = 1
+    lines[0] = json.dumps(header)
+    with pytest.raises(LogFormatError, match="predate phrase variation"):
+        parse_log("\n".join(lines))
+
+
 def test_rejects_unknown_schema_version() -> None:
     lines = _record_simple().splitlines()
     header = json.loads(lines[0])

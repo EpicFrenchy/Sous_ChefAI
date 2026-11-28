@@ -308,6 +308,13 @@
           "title": "Order",
           "type": "integer"
         },
+        "spoken_alternates": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Spoken Alternates",
+          "type": "array"
+        },
         "spoken_text": {
           "title": "Spoken Text",
           "type": "string"

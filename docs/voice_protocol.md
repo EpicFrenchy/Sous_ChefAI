@@ -53,7 +53,8 @@ Text frames carry one JSON object with a `type` field.
 | `state` | `turn` (`listening` \| `user_speaking` \| `processing` \| `assistant_speaking`), `duplex`, `ptt` | Turn-taking state |
 | `transcript` | `utt`, `text`, `final`, `confidence`, `stt_ms` | Recognized speech |
 | `intent` | `utt`, `intent`, `slot`, `confidence`, `layer` (`rules` \| `llm`), `accepted`, `reason` | Parsed intent and whether it was acted on |
-| `speak` | `utt_id`, `text`, `priority`, `sample_rate`, `sentence`, `sentences` | TTS audio for this utterance follows as TTS_PCM frames with `ref = utt_id` |
+| `speak` | `utt_id`, `text`, `priority`, `key`, `sample_rate`, `sentence`, `sentences` | One sentence (`sentence` of `sentences`) of an engine utterance. TTS audio follows as TTS_PCM frames with `ref = utt_id`. `text` is the display text; the audio is the speech-normalized form |
+| `volume` | `gain` | Playback gain for TTS (after "louder" / "quieter") |
 | `speak_end` | `utt_id` | All audio for `utt_id` has been sent |
 | `stop_audio` | `utt_ids` (list, or null for all), `reason` | Stop playing now (preemption or barge-in) |
 | `step` | `order`, `total`, `text` | Current recipe step, for display |

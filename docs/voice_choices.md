@@ -92,3 +92,22 @@ optimistic. The noise harness (`docs/voice_report.md`) measures accuracy on real
 - Confirmation of low-confidence skip, back and stop session happens in the engine (see `docs/engine_rules.md` §10).
 - Barge-in whitelist: stop/wait, pause, repeat.
 - Self-hearing filter: transcripts of 3 or more words that fuzzily match recent assistant speech (partial ratio ≥ 88, within 15 s) are dropped. Short transcripts are dropped only if they equal a whole assistant sentence while it is speaking or within 1.5 s after.
+
+## Text-to-speech and the speech queue (V5)
+| Setting | Default | Notes |
+|---|---|---|
+| `tts` | `piper` | Local Piper. `deepgram` (Aura, `DEEPGRAM_API_KEY`) is the cloud adapter, tested with fakes only. `fake` is for tests. |
+| `voice` | `en_US-joe-medium` | CC0 dataset (see the licenses table above) |
+| `rate` | 1.0 | "Slower" / "faster" step by 0.15, clamped to 0.7–1.45. Piper only; the Deepgram adapter doesn't send a rate. |
+| `verbosity` | `normal` | `terse` keeps the first sentence of each step and only the last pour cue. `detailed` adds the volume measure and ingredient notes. Set per session (engine config). |
+
+- **Speed:** Piper renders about 30× faster than real time on 4 CPU cores. Synthesis is per sentence, so first audio doesn't wait for the whole utterance.
+- **Cache:** an LRU of 512 items or 600 s of audio, keyed by (text, voice, rate), so repeated phrases skip synthesis. It holds assistant audio only, in memory only.
+- **Normalization** (`app/voice/normalize.py`) applies only at the TTS boundary: "1 1/2 cups" → "one and a half cups", "120 g" → "one hundred twenty grams", "1/4 teaspoon" → "a quarter teaspoon", "375°F" → "three hundred seventy-five degrees Fahrenheit", tbsp and tsp expanded, "9-11" → "nine to eleven".
+- **Varied phrasing:** generic phrases rotate through 2–3 deterministic variants, and every variant keeps its key words ("Stop.", "Pour it into the bowl"). "Say it differently" uses the step's authored `spoken_alternates`, or else its written instruction text. "Repeat" is always verbatim.
+- **Queue rules:** see `app/voice/speech_queue.py` and `docs/engine_rules.md` §9:
+  - safety interrupts with no resume;
+  - a correction interrupts an instruction, which resumes from the interrupted sentence;
+  - a cue waits only until the current sentence ends;
+  - a new step announcement cancels a stale one;
+  - barge-in clears everything except safety alerts.

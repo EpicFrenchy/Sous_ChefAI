@@ -34,14 +34,14 @@ def _elapsed(tx: Txn) -> float:
     return 0.0 if start is None else tx.now - start
 
 
-def _complete(tx: Txn, spoken: str | None) -> None:
+def _complete(tx: Txn, spoken: bool) -> None:
     step_id = tx.state.step.id
     cancel_timer(tx, mix_min_id(step_id))
     cancel_timer(tx, mix_max_id(step_id))
     tx.set(mix_phase=MixPhase.DONE)
     tx.emit(StopMixingDetection())
     if spoken:
-        tx.say(spoken, P.INSTRUCTION, "mix_stop", remember=False)
+        tx.say(tx.pick("mix_stop"), P.INSTRUCTION, "mix_stop", remember=False)
     mark_satisfied(tx, "mixing_done")
 
 
@@ -73,13 +73,13 @@ def on_mixing_done(tx: Txn, ev: MixingDoneEvent) -> None:
             tx, mix_min_id(s.step.id), "mixing min", remaining, TimerKind.INTERNAL, s.step.id
         )
         return
-    _complete(tx, T.MIX_STOP)
+    _complete(tx, True)
 
 
 def on_min_window(tx: Txn) -> None:
     """Min window elapsed after an early detection: now say stop."""
     if tx.state.mix_phase is MixPhase.DETECTED_EARLY:
-        _complete(tx, T.MIX_STOP)
+        _complete(tx, True)
 
 
 def on_max_window(tx: Txn) -> None:
@@ -110,5 +110,5 @@ def user_done(tx: Txn) -> bool:
         tx.say(T.MIX_KEEP_GOING.format(seconds=T.fmt_duration(remaining)), P.CUE, "mix_keep_going")
         return True
     tx.note("mixing_user_confirmed", "User confirmed mixing", elapsed_s=_elapsed(tx))
-    _complete(tx, None)
+    _complete(tx, False)
     return True

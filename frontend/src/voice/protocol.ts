@@ -76,7 +76,8 @@ export type ServerMessage =
   | { type: "state"; turn: TurnState; duplex: "full" | "half"; ptt: boolean }
   | { type: "transcript"; utt: number; text: string; final: boolean; confidence: number; stt_ms: number }
   | { type: "intent"; utt: number; intent: string; slot: string | null; confidence: number; layer: string; accepted: boolean; reason: string }
-  | { type: "speak"; utt_id: number; text: string; priority: string; sample_rate: number; sentence: number; sentences: number }
+  | { type: "speak"; utt_id: number; text: string; priority: string; key?: string; sample_rate: number; sentence: number; sentences: number }
+  | { type: "volume"; gain: number }
   | { type: "speak_end"; utt_id: number }
   | { type: "stop_audio"; utt_ids: number[] | null; reason: string }
   | { type: "step"; order: number; total: number; text: string }

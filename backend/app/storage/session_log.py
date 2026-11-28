@@ -25,7 +25,9 @@ from app.domain.events import EVENT_ADAPTER, Event, EventBase
 from app.domain.recipe import Recipe
 from app.engine.config import EngineConfig
 
-SCHEMA_VERSION = 1
+#: v2: phrase variation (V5) changed engine output for the same input, so v1 logs no longer
+#: replay identically and are rejected.
+SCHEMA_VERSION = 2
 
 
 class LogFormatError(ValueError):
@@ -104,7 +106,10 @@ def parse_log(text: str) -> SessionLog:
         raise LogFormatError("first line must be the header")
     version = header.get("schema_version")
     if version != SCHEMA_VERSION:
-        raise LogFormatError(f"unsupported schema_version {version!r} (expected {SCHEMA_VERSION})")
+        hint = " (v1 logs predate phrase variation; re-record them)" if version == 1 else ""
+        raise LogFormatError(
+            f"unsupported schema_version {version!r} (expected {SCHEMA_VERSION}){hint}"
+        )
     log = SessionLog(
         schema_version=version,
         recipe=Recipe.model_validate(header["recipe"]),

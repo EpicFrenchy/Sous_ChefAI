@@ -76,7 +76,7 @@ told, and `done` accepts the amount (logged as `user_confirmed_weight`).
 The engine only labels speech. The speech output at the edge enforces these rules:
 1. A higher-priority utterance **preempts** a lower one that is playing, which is cut off.
 2. Equal priority **queues** in order (instruction after instruction).
-3. A queued **CUE** is dropped if a newer CUE or anything higher arrives before it plays (stale "almost there").
+3. A queued **CUE** is dropped if a newer CUE, a CORRECTION or a SAFETY alert arrives before it plays (stale "almost there"). An INSTRUCTION arriving behind it does not drop it.
 4. **CHATTER** is dropped rather than queued behind anything else.
 5. SAFETY is never dropped. Two SAFETY alerts queue.
 6. After a preempted INSTRUCTION, the engine's reminder (or the user's *repeat*) restores context. The edge does not replay cut-off speech.

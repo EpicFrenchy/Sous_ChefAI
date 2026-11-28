@@ -33,6 +33,19 @@ class Txn:
         if remember and priority is SpeechPriority.INSTRUCTION:
             self.set(last_instruction=text)
 
+    def pick(self, key: str, **fmt: str) -> str:
+        """A phrase for template ``key``: terse form, or the next variant in rotation."""
+        from app.engine import templates as T
+
+        cfg = self.state.config
+        if cfg.verbosity == "terse" and key in T.TERSE:
+            return T.TERSE[key].format(**fmt)
+        options = T.VARIANTS[key]
+        n = self.state.phrase_counts.get(key, 0)
+        text = options[n % len(options)] if cfg.phrase_variation else options[0]
+        self.set(phrase_counts={**self.state.phrase_counts, key: n + 1})
+        return text.format(**fmt)
+
     def note(self, code: str, message: str, **data: str | float | int | bool | None) -> None:
         """Add a LogNote."""
         self.actions.append(LogNote(code=code, message=message, data=dict(data)))

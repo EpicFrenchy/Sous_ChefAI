@@ -134,6 +134,9 @@ function onServer(m: ServerMessage): void {
     case "stop_audio":
       player?.stop(m.utt_ids);
       break;
+    case "volume":
+      if (player) player.volume = m.gain;
+      break;
     case "step":
       $("step").textContent = `Step ${m.order}/${m.total}: ${m.text}`;
       break;

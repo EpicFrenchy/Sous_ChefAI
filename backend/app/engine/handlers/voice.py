@@ -70,10 +70,11 @@ def _stateless(tx: Txn, ev: VoiceCommand) -> None:
     intent = ev.intent
     if tx.state.status is Status.ENDED:
         return
-    if intent in (Intent.REPEAT, Intent.SAY_DIFFERENTLY):
-        # SAY_DIFFERENTLY re-speaks verbatim until alternate phrasings exist (V5).
+    if intent is Intent.REPEAT:
         if tx.state.last_instruction:
             tx.say(tx.state.last_instruction, P.INSTRUCTION, "repeat", remember=False)
+    elif intent is Intent.SAY_DIFFERENTLY:
+        _say_differently(tx)
     elif intent is Intent.WHATS_NEXT:
         info.whats_next(tx)
     elif intent is Intent.HOW_MUCH:
@@ -82,6 +83,26 @@ def _stateless(tx: Txn, ev: VoiceCommand) -> None:
         info.no_qa(tx)
     else:
         info.adjust_speech(tx, intent)
+
+
+def _say_differently(tx: Txn) -> None:
+    """Re-express the current step another way, without changing state.
+
+    Uses the step's authored ``spoken_alternates`` if any, otherwise its written instruction
+    text. Deterministic: the same state always gives the same alternate.
+    """
+    s = tx.state
+    if s.status is not Status.RUNNING:
+        if s.last_instruction:
+            tx.say(s.last_instruction, P.INSTRUCTION, "repeat", remember=False)
+        return
+    step = s.step
+    plan = current_plan(s)
+    if step.spoken_alternates:
+        text = T.render_template(step.spoken_alternates[0], plan.ingredient, plan.weight_target)
+    else:
+        text = T.SAY_DIFFERENTLY.format(instruction=step.instruction_text)
+    tx.say(text, P.INSTRUCTION, "say_differently", remember=False)
 
 
 def _confirmation(tx: Txn, ev: VoiceCommand) -> bool:
@@ -157,7 +178,7 @@ def _dispatch(tx: Txn, ev: VoiceCommand) -> None:
             tx.say(T.UNKNOWN, P.CHATTER, "unknown")
     elif intent is Intent.SKIP:
         tx.note("step_skipped", "User skipped step", step_id=tx.state.step.id)
-        tx.say(T.SKIPPING, P.CUE, "skip")
+        tx.say(tx.pick("skip"), P.CUE, "skip")
         advance(tx)
     elif intent is Intent.BACK:
         go_back(tx)
@@ -188,10 +209,10 @@ def resume_or_continue(tx: Txn) -> None:
     if s.hold is not None:
         tx.set(hold=None)
         if step_complete(tx.state):
-            tx.say(T.RESUMED, P.CUE, "resumed")
+            tx.say(tx.pick("resumed"), P.CUE, "resumed")
             maybe_advance(tx)
         else:
-            tx.say(f"{T.RESUMED} {s.last_instruction}".strip(), P.CUE, "resumed")
+            tx.say(f"{tx.pick('resumed')} {s.last_instruction}".strip(), P.CUE, "resumed")
         return
     if s.review_only:
         advance(tx)

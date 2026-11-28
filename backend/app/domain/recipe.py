@@ -87,6 +87,8 @@ class Step(_Frozen):
     ingredient_refs: list[str] = Field(default_factory=list)
     completion: CompletionCondition
     starts_timers: list[TimerSpec] = Field(default_factory=list)
+    #: Optional alternate phrasings for "say it differently" (same placeholders as spoken_text).
+    spoken_alternates: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _check_composite(self) -> Step:

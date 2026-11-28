@@ -80,6 +80,47 @@ LOUDER = "Okay, louder."
 QUIETER = "Okay, quieter."
 
 
+#: Phrase variants, picked by a per-key rotating counter in engine state (deterministic).
+#: Every variant keeps the key phrase ("Stop.", "Pour it into the bowl", "well mixed") so the
+#: meaning is constant and only the wording around it varies. Index 0 is used first.
+VARIANTS: dict[str, tuple[str, ...]] = {
+    "pour": (
+        POUR,
+        "That's the {ingredient}. Pour it into the bowl.",
+        "Great, the {ingredient}. Pour it into the bowl now.",
+    ),
+    "stop": (STOP, "Stop. {grams} grams, perfect.", "Stop. That's {grams} grams, right on."),
+    "cue0": (CUES[0], "Nearly there.", "Getting close."),
+    "cue1": (CUES[1], "Just a touch more.", "Slowly, nearly done."),
+    "mix_stop": (MIX_STOP, "Looks well mixed now. You can stop.", "That's well mixed. Stop there."),
+    "skip": (SKIPPING, "Okay, skipping it.", "Skipping ahead."),
+    "resumed": (RESUMED, "Alright, back to it.", "Okay, on we go."),
+    "finished": (
+        FINISHED,
+        "And that's the last step. Enjoy your {title}!",
+        "All done. Enjoy your {title}!",
+    ),
+}
+
+#: Terse verbosity replacements (one short action per utterance).
+TERSE: dict[str, str] = {
+    "pour": "{ingredient}: pour it into the bowl.",
+    "stop": "Stop.",
+    "mix_stop": "Well mixed. Stop.",
+    "skip": "Skipping.",
+}
+
+SAY_DIFFERENTLY = "In other words: {instruction}"
+
+
+def first_sentence(text: str) -> str:
+    """The first sentence of ``text`` (for terse verbosity)."""
+    for i, ch in enumerate(text):
+        if ch in ".!?" and (i + 1 == len(text) or text[i + 1] == " "):
+            return text[: i + 1]
+    return text
+
+
 def fmt_grams(g: float) -> str:
     """Speakable grams: whole numbers above 10, one decimal below."""
     if g >= 10:
@@ -120,8 +161,33 @@ class _SafeMap(dict[str, str]):
         return "{" + key + "}"
 
 
-def render_step(step: Step, ingredient: Ingredient | None, target_grams: float | None) -> str:
-    """Fill the step's spoken template from its first ingredient."""
+def render_step(
+    step: Step,
+    ingredient: Ingredient | None,
+    target_grams: float | None,
+    verbosity: str = "normal",
+) -> str:
+    """Fill the step's spoken template from its first ingredient, at a verbosity level.
+
+    terse: first sentence only. detailed: adds the volume measure and ingredient notes.
+    """
+    text = render_template(step.spoken_text, ingredient, target_grams)
+    if verbosity == "terse":
+        return first_sentence(text)
+    if verbosity == "detailed" and ingredient is not None:
+        extra = []
+        if ingredient.quantity and ingredient.unit and target_grams is not None:
+            extra.append(f"That's about {fmt_quantity(ingredient.quantity)} {ingredient.unit}.")
+        if ingredient.notes:
+            extra.append(ingredient.notes)
+        text = " ".join([text, *extra])
+    return text
+
+
+def render_template(
+    template: str, ingredient: Ingredient | None, target_grams: float | None
+) -> str:
+    """Fill ``{ingredient}``, ``{grams}``, ``{quantity}``, ``{unit}`` placeholders."""
     values = _SafeMap()
     if ingredient is not None:
         values["ingredient"] = ingredient.name
@@ -130,4 +196,4 @@ def render_step(step: Step, ingredient: Ingredient | None, target_grams: float |
         grams = target_grams if target_grams is not None else ingredient.grams
         if grams is not None:
             values["grams"] = fmt_grams(grams)
-    return step.spoken_text.format_map(values)
+    return template.format_map(values)

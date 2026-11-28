@@ -117,7 +117,7 @@ def enter_step(tx: Txn, index: int, review_only: bool = False) -> None:
             instruction_text=step.instruction_text,
         )
     )
-    text = T.render_step(step, plan.ingredient, plan.weight_target)
+    text = T.render_step(step, plan.ingredient, plan.weight_target, s.config.verbosity)
     if review_only:
         name = plan.ingredient.name if plan.ingredient else "ingredient"
         tx.say(f"{text} {T.BACK_ALREADY_ADDED.format(ingredient=name)}", P.INSTRUCTION, "review")
@@ -201,7 +201,7 @@ def finish(tx: Txn) -> None:
         tx.set(status=Status.FINISHING)
         tx.say(T.FINISHED_WAITING.format(labels=labels), P.INSTRUCTION, "finished")
     else:
-        tx.say(T.FINISHED.format(title=tx.state.recipe.title), P.INSTRUCTION, "finished")
+        tx.say(tx.pick("finished", title=tx.state.recipe.title), P.INSTRUCTION, "finished")
         end_session(tx, "completed")
 
 
