@@ -302,8 +302,34 @@ Plan: replace the simulated sensors with real ones, in order of reliability (sca
 
   The checklist in `docs/hardware.md` covers each of these.
 
+## Product (B1–B5 backend, F1–F7 frontend)
+Plan: build the product around the engine: accounts, a shared recipe database with import and dedupe, polling sync, sessions with notes, and a React PWA (home, add recipe, record flow, review, settings). No LLM key is configured, so every LLM feature has a deterministic fallback and is tested with fakes.
+
+- **B1 Data layer and auth** (done)
+  - Database:
+    - `app/db/models.py` (SQLAlchemy 2, portable types, UUID string ids): users, refresh_tokens, recipes (`canonical_key` UNIQUE, body = the engine's `Recipe` JSON, `variant_of`, status, version), recipe_ingredients / steps / sources / reports, recipe_changes (the append-only sync cursor), user_pantry, user_container_tags, sessions, session_notes, recording_metadata, audit_log.
+    - Alembic `migrations/` (0001) runs at startup on SQLite (`data/app.db`) or Postgres (`DATABASE_URL`).
+  - `app/auth/`:
+    - argon2id passwords (minimum 10 characters, constant-time unknown-email path);
+    - a 15-minute HS256 access JWT and a 30-day rotating refresh token stored hashed. Reusing a refresh token revokes its family.
+    - cookies are `HttpOnly; Secure; SameSite=Lax`, refresh is scoped to `/api/auth`, and a double-submit CSRF token is required for cookie-authenticated writes;
+    - in-process rate limits (auth 10/min per IP);
+    - CORS limited to `CORS_ORIGINS`;
+    - delete-account.
+  - `app/config.py`: `Settings.from_env()` and the `APP_NAME = "App name"` constant.
+  - `/api/me/{pantry,container-tags,recordings}`, scoped per user (another user's ids return 404).
+  - Ops:
+    - `docker-compose.yml` (Postgres 16 + app) and `backend/Dockerfile`;
+    - `make dev` runs the API on :8000 plus Vite on :5173 with an `/api` proxy;
+    - `make db-upgrade`, `make compose-up`.
+  - CI gained a Postgres service (`TEST_POSTGRES_URL`) and a `compose` job (build, health, sign-up against Postgres).
+  - `tests/pg.py` starts a throwaway PostgreSQL 16 cluster locally when there's no URL.
+  - **Bug caught by mypy**: `create_app` reused the name `settings` for the voice settings.
+  - Verified with 14 tests: cookie flags, register rules, login/logout, refresh rotation and reuse, CSRF, expired and forged tokens, rate limit, CORS allow/deny, isolation, delete-account, migrations on SQLite and real Postgres.
+  - Not verified here: `docker compose` (no Docker daemon in this container); the CI job covers it.
+
 ## In progress
-- Nothing.
+- B2 Recipe import pipeline.
 
 ## Next (later prompts)
 - Run the manual hardware checklist (`docs/hardware.md`) once parts arrive; tune mixing on real videos; record `data/fixtures/e2e/` for the recorded end-to-end test.

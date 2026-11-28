@@ -24,6 +24,10 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/voice` | Voice pipeline. `protocol.py`/`transport.py` (WebSocket), `vad.py`/`endpointer.py`, `stt/` (faster-whisper, Deepgram, fake), `intents.py` (rules) + `llm_fallback.py` (Claude, optional) + `intent_router.py` (self-hearing, barge-in), `tts/` (Piper, Deepgram, cache), `normalize.py`, `speech_queue.py`, `turns.py`, `selftest.py`, `pipeline.py`, `session.py` (wires it all to the engine), `harness.py` (noise/latency benchmark) |
 | `backend/app/fusion` | `hub.py` (`SensorFusion`: the only path from sensors to the engine; race rules), `signals.py` (log v3 signal rates), `rederive.py` (`replay --signals`) |
 | `backend/app/dashboard` | `feed.py` (dashboard snapshots), `sim.py` (simulated session + synthetic preview), `live.py` (`LiveSession`: real scale + camera → fusion → engine) |
+| `backend/app/db` | SQLAlchemy 2 models (portable types), engine + Alembic `migrate()`; migrations in `backend/migrations/` |
+| `backend/app/auth` | argon2 passwords, JWT access + rotating refresh cookies, CSRF, rate limiter, `/api/auth` routes |
+| `backend/app/api/routes` | REST routers (`me_data.py`: pantry, container tags, recording metadata) |
+| `backend/app/config.py` | `Settings.from_env()` and `APP_NAME` |
 | `backend/app/runtime.py` | Edge runtime: wires bus + engine, executes actions (timers, tracking) |
 | `backend/app/scenarios` | `Simulation` harness (FakeClock + all simulators), YAML scenario DSL and runner; `voice_input.py` = simulated mic through the real VAD/STT/intent stages (`say_audio:` / `audio:` inputs) |
 | `backend/app/storage` | JSONL session log and replayer |
@@ -41,7 +45,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 ## Commands (run from repo root)
 - `make setup`: install deps (uv) and pre-commit hook
 - `make test` / `make lint` / `make typecheck` / `make ci` (all three)
-- `make dev`: run the API with reload
+- `make dev`: API (:8000, reload) + Vite (:5173, open this); `make db-upgrade`; `make compose-up` (Postgres + app via Docker Compose on :8000)
 - `make console`: interactive terminal session (pancakes). `make demo` runs both recipes from scripts.
 - `make scenarios`: run every YAML scenario
 - `make schemas`: regenerate `docs/schemas/*.json`
@@ -54,6 +58,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 - Mixing: `uv run python -m app.vision.tune_mixing serve` (label videos in `data/mixing_videos/`), `... tune [--recipe R --step S --write]` (→ `docs/mixing_tuning_report.md`)
 - Markers: `uv run python ../scripts/make_markers.py --size-mm 50` (printable PDF), `../scripts/marker_sweep.py` (→ `docs/marker_sweep.md`), `python -m app.vision.markers_cli --camera 0`
 - Scale: `make fw-test` (native firmware tests + protocol vector), `make fw-build` (PlatformIO), `make fw-vector`; `cd backend && uv run python -m app.sensors.cli monitor|tare|calibrate|ports [--sim]`; fixtures: `uv run python ../scripts/make_scale_fixtures.py`
+- Tests needing PostgreSQL are marked `postgres` (`TEST_POSTGRES_URL`, else a throwaway local cluster).
 - Tests needing models are marked `models`; real-browser tests `browser`. Both skip cleanly when their prerequisites are missing.
 
 ## Coding conventions

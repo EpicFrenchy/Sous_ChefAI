@@ -1,4 +1,4 @@
-.PHONY: setup test lint format typecheck dev console demo scenarios schemas validate-recipes golden ci \
+.PHONY: setup test lint format typecheck dev db-upgrade compose-up console demo scenarios schemas validate-recipes golden ci \
 	fe-setup fe-test fe-lint fe-typecheck fe-build fe-ci test-browser voice-dev models audio-fixtures voice-report \
 	fw-test fw-build fw-vector sensors-dev
 
@@ -25,8 +25,17 @@ format:
 typecheck:
 	$(UV) mypy app tests
 
+# API on :8000 (plain http, so non-Secure cookies) and the Vite dev server on :5173 (open this).
 dev:
-	$(UV) uvicorn app.api.main:app --reload
+	cd $(BACKEND) && COOKIE_SECURE=0 uv run uvicorn app.api.main:app --reload --port 8000 & \
+	cd frontend && npm run dev -- --port 5173; kill %1 2>/dev/null || true
+
+db-upgrade:
+	cd $(BACKEND) && uv run alembic upgrade head
+
+# Production-like stack (PostgreSQL + app): http://localhost:8000
+compose-up:
+	docker compose up --build
 
 console:
 	$(UV) python -m app.console --recipe pancakes

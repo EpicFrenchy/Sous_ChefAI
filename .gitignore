@@ -13,3 +13,6 @@ dist/
 firmware/.pio/
 data/mixing_videos/synthetic/
 *.features.json
+data/app.db*
+data/session_logs/
+data/uploads/

@@ -6,11 +6,17 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.api.camera_ws import router as camera_router
+from app.api.routes.me_data import router as me_router
 from app.api.sensors_ws import router as sensors_router
 from app.api.ws import router as ws_router
+from app.auth.ratelimit import RateLimiter
+from app.auth.routes import router as auth_router
+from app.config import APP_NAME, Settings
+from app.db.engine import make_engine, migrate, session_factory
 from app.events.clock import RealClock
 from app.recipes.loader import find_recipe, load_recipe
 from app.voice.config import VoiceSettings
@@ -33,18 +39,38 @@ def _recipe_exists(name: str) -> bool:
 
 
 def create_app(
-    registry: VoiceSessionRegistry | None = None, serve_frontend: bool = True
+    registry: VoiceSessionRegistry | None = None,
+    serve_frontend: bool = True,
+    settings: Settings | None = None,
 ) -> FastAPI:
-    """Build the app. Tests pass their own registry (fake clock, fake pipeline)."""
-    app = FastAPI(title="Sous Chef AI")
+    """Build the app. Tests pass their own registry (fake clock, fake pipeline) and settings
+    (a temporary database)."""
+    settings = settings or Settings.from_env()
+    app = FastAPI(title=APP_NAME)
+    app.state.settings = settings
+    engine = make_engine(settings.database_url)
+    migrate(engine)
+    app.state.db_engine = engine
+    app.state.db_factory = session_factory(engine)
+    app.state.limiter = RateLimiter()
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(settings.cors_origins),
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["content-type", "x-csrf-token", "if-none-match"],
+        expose_headers=["etag"],
+    )
     clock = RealClock()
-    settings = VoiceSettings.from_env()
+    voice_settings = VoiceSettings.from_env()
     if registry is None:
-        stt = LazySTT(settings)  # loaded on first use, shared by sessions (calls serialized)
-        tts = make_tts(settings)  # models load lazily on first synthesis
-        use_llm = settings.llm_fallback and credentials_available()
+        stt = LazySTT(voice_settings)  # loaded on first use, shared by sessions (calls serialized)
+        tts = make_tts(voice_settings)  # models load lazily on first synthesis
+        use_llm = voice_settings.llm_fallback and credentials_available()
         llm = (
-            ClaudeIntentFallback(model=settings.llm_model, timeout_s=settings.llm_timeout_s)
+            ClaudeIntentFallback(
+                model=voice_settings.llm_model, timeout_s=voice_settings.llm_timeout_s
+            )
             if use_llm
             else None
         )
@@ -54,7 +80,7 @@ def create_app(
         def factory(outbox: Outbox, sid: str, options: dict[str, str]) -> VoiceSession:
             recipe = load_recipe(find_recipe(options.get("recipe", DEFAULT_RECIPE)))
             return VoiceSession(
-                outbox, sid, recipe, clock, stt, tts, settings, llm=llm,
+                outbox, sid, recipe, clock, stt, tts, voice_settings, llm=llm,
                 log_dir=log_dir, recording_dir=rec_dir,
             )  # fmt: skip
 
@@ -68,6 +94,8 @@ def create_app(
         """Liveness probe."""
         return {"status": "ok"}
 
+    app.include_router(auth_router)
+    app.include_router(me_router)
     app.include_router(ws_router)
     app.include_router(camera_router)
     app.include_router(sensors_router)

@@ -1,0 +1,13 @@
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+frontend/dist
+firmware/.pio
+data/app.db*
+data/session_logs
+data/uploads
+data/mixing_videos
+.git
