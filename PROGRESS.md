@@ -39,8 +39,18 @@ Plan: browser capture with AEC/NS/AGC, 16 kHz PCM over WebSocket, VAD, STT, inte
     - A synthesized "Done." is 230 ms of speech, so `min_utterance_ms` defaults to 150, not 250.
     - Piper's `lessac` voice has a restrictive dataset license, so the default assistant voice is CC0 `joe`.
 
+- **V3 STT (done)**:
+  - `STTProvider` interface with three providers: local faster-whisper (`base.en`, int8 CPU, CUDA auto-detected, about 370 ms per utterance), a Deepgram Nova-3 adapter (tested with a fake transport), and a fake for tests. A lazy loader keeps the model out of imports and CI.
+  - Recipe- and step-aware biasing (initial prompt plus hotwords/keyterms).
+  - Hallucination and garbage filter, applied centrally for every provider.
+  - An STT worker queue keeps transcription off the audio path; transcripts and STT metrics go to the client.
+  - A `voice-models` CI job (cached models) runs the `-m models` tests.
+  - Findings:
+    - Biasing turned "Done." from "Then" into "Done.".
+    - The garbage filter originally ran only inside the providers, so a fake provider bypassed it; it's now applied centrally.
+
 ## In progress
-- V3 STT
+- V4 Intent parsing
 
 ## Next (later prompts)
 - Real adapters behind the existing interfaces: HX711 serial scale, OpenCV ArUco and mixing features, STT/TTS.

@@ -30,3 +30,35 @@ I avoided `en_US-lessac` (Piper's most common default) because its training data
 
 Models are downloaded from Hugging Face with `HF_HUB_DISABLE_XET=1`: plain CDN downloads, so
 restricted networks only need to allow `huggingface.co` and its CDN hosts.
+
+## Speech-to-text (V3)
+| Setting | Default | Notes |
+|---|---|---|
+| `stt` | `whisper` | Local faster-whisper. `deepgram` is the cloud adapter, used only when `DEEPGRAM_API_KEY` is set. `fake` is for tests. |
+| `whisper_model` | `base.en` | `tiny.en` is faster and less accurate; `small.en` is more accurate and about 3× slower on CPU. See the comparison in `docs/voice_report.md`. |
+| `whisper_compute_type` | `int8` | On CPU. With `device=auto` and a CUDA GPU present, it switches to `float16`. |
+| `whisper_beam_size` | 1 (greedy) | Commands are short; beam search adds latency for little gain. |
+
+**Biasing.** Whisper gets an `initial_prompt` listing the command words and the active recipe's ingredient
+names, with the current step's ingredient first, plus faster-whisper `hotwords`. Measured on the fixtures:
+without the prompt, a synthesized "Done." came out as **"Then"**; with the prompt, as "Done.". Deepgram uses
+`keyterm` parameters (Nova-3) for the same purpose.
+
+**Garbage filter** (`app/voice/stt/filters.py`). This rejects:
+- empty text and text with no letters (`♪`, `...`);
+- known Whisper hallucinations on silence or noise ("thanks for watching", "you", "[Music]", lone fillers);
+- low-confidence decoder statistics: no-speech probability > 0.6 with avg logprob < −1, any avg logprob < −1.5, or compression ratio > 2.4.
+
+The text checks run for every provider, centrally in the pipeline; the statistics checks are Whisper-only.
+
+### Local vs cloud
+| | Local faster-whisper (`base.en`, int8, 4 CPU threads) | Deepgram Nova-3 (adapter) |
+|---|---|---|
+| Latency | About 370 ms per utterance, nearly constant (Whisper pads to 30 s). Measured. | One HTTPS round trip plus processing per utterance. **Not measured** (no key in this project). Network-dependent. |
+| Cost | Free after download (141 MB model). Uses about 1 CPU core-second per utterance. | Billed per audio minute; see Deepgram's pricing page. Commands are short, but every utterance (including noise that passes VAD) is billed. |
+| Privacy | Audio never leaves the machine. | Each utterance is sent to a third party; check their data-retention terms before enabling. |
+| Accuracy | Good on clean commands; degrades in noise (see `docs/voice_report.md`). Biasing helps. | Generally strong in noise, with key-term boosting. Not benchmarked here. |
+| Offline | Yes | No |
+
+**Default: local**, for privacy and for predictable latency without a network dependency. The engine
+logic doesn't care which provider is used: both return the same `Transcript`.

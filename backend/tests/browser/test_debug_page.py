@@ -71,3 +71,19 @@ def test_vad_detects_speech_through_the_browser(live_server, browser_factory) ->
     page.wait_for_function("'endpoint_delay' in window.__voiceDebug.metrics", timeout=15_000)
     delay = page.evaluate("window.__voiceDebug.metrics.endpoint_delay")
     assert 400 <= delay <= 700
+
+
+@pytest.mark.models
+def test_transcript_through_the_browser(live_server, browser_factory) -> None:  # type: ignore[no-untyped-def]
+    """Fake-mic speech -> browser -> VAD -> Whisper -> transcript on the debug page."""
+    from app.voice.models import have_whisper
+
+    if not have_whisper("base.en"):
+        pytest.skip("run `make models`")
+    fixture = Path(__file__).resolve().parents[1] / "fixtures" / "audio" / "long_pause.wav"
+    page = browser_factory(fixture).new_page()
+    page.goto(f"{live_server.url}/debug.html?autostart")
+    page.wait_for_function("window.__voiceDebug.transcripts.length >= 2", timeout=30_000)
+    texts = " ".join(page.evaluate("window.__voiceDebug.transcripts")).lower()
+    assert "skip" in texts and "go back" in texts
+    assert "stt" in page.evaluate("window.__voiceDebug.metrics")

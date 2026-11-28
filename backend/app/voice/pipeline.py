@@ -10,6 +10,9 @@ Per-utterance timings are logged (``app.voice.pipeline`` logger) and sent to the
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
+import dataclasses
 import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -22,12 +25,15 @@ from app.voice.audio import F32, dbfs, peak_dbfs
 from app.voice.config import VoiceSettings
 from app.voice.endpointer import Discarded, Endpointer, SpeechStarted, Utterance, UtteranceTiming
 from app.voice.protocol import ClientMessage, server_message
+from app.voice.stt.base import SttContext, STTProvider, Transcript
+from app.voice.stt.filters import garbage_reason
 from app.voice.transport import Outbox
 from app.voice.vad import StreamingVAD, VadModel, make_vad
 
 log = logging.getLogger(__name__)
 
 UtteranceHandler = Callable[[Utterance, int], Awaitable[None]]
+TranscriptHandler = Callable[[Transcript, int, UtteranceTiming], Awaitable[None]]
 
 
 @dataclass
@@ -63,6 +69,9 @@ class VoicePipeline:
         settings: VoiceSettings | None = None,
         vad: VadModel | None = None,
         on_utterance: UtteranceHandler | None = None,
+        stt: STTProvider | None = None,
+        context: Callable[[], SttContext] | None = None,
+        on_transcript: TranscriptHandler | None = None,
     ) -> None:
         self.outbox = outbox
         self.clock = clock
@@ -70,6 +79,11 @@ class VoicePipeline:
         self.vad = StreamingVAD(vad or make_vad(self.settings.vad))
         self.endpointer = Endpointer(self.settings.endpoint_config())
         self.on_utterance = on_utterance
+        self.stt = stt
+        self.context = context or (lambda: SttContext.for_step(None))
+        self.on_transcript = on_transcript
+        self._queue: asyncio.Queue[tuple[Utterance, int]] = asyncio.Queue()
+        self._worker: asyncio.Task[None] | None = None
         self.records: list[UtteranceRecord] = []
         self._utt = 0
         self._speaking = False
@@ -117,6 +131,47 @@ class VoicePipeline:
         )
         if self.on_utterance is not None:
             await self.on_utterance(ev, self._utt)
+        if self.stt is not None:
+            if self._worker is None or self._worker.done():
+                self._worker = asyncio.create_task(self._stt_worker())
+            self._queue.put_nowait((ev, self._utt))
+
+    async def _stt_worker(self) -> None:
+        """Transcribe utterances in order, off the audio path."""
+        assert self.stt is not None
+        while True:
+            utt, n = await self._queue.get()
+            try:
+                tr = await self.stt.transcribe(utt.audio, self.context())
+            except Exception:
+                log.exception("STT failed for utterance %d", n)
+                continue
+            finally:
+                self._queue.task_done()
+            if tr.rejected is None:
+                # Text-level filter for every provider (stat-based checks are provider-specific).
+                tr = dataclasses.replace(tr, rejected=garbage_reason(tr.text))
+            rec = next((r for r in self.records if r.utt == n), None)
+            if rec is not None:
+                rec.extra.update(stt_ms=tr.stt_ms, text=tr.text, rejected=tr.rejected)
+            await self.outbox.json(
+                server_message(
+                    "transcript",
+                    utt=n,
+                    text=tr.text,
+                    final=True,
+                    confidence=tr.confidence,
+                    stt_ms=tr.stt_ms,
+                    rejected=tr.rejected,
+                )
+            )
+            await self.outbox.json(server_message("metrics", name="stt", ms=tr.stt_ms, utt=n))
+            if tr.usable and self.on_transcript is not None:
+                await self.on_transcript(tr, n, utt.timing)
+
+    async def drain(self) -> None:
+        """Wait until all queued utterances are transcribed (tests, offline runs)."""
+        await self._queue.join()
 
     async def on_message(self, msg: ClientMessage) -> None:
         """Control messages are handled by later stages."""
@@ -127,4 +182,8 @@ class VoicePipeline:
         self.endpointer.reset()
 
     async def close(self) -> None:
-        """Nothing to release yet."""
+        """Stop the STT worker."""
+        if self._worker is not None:
+            self._worker.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._worker

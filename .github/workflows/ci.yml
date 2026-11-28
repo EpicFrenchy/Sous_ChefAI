@@ -42,3 +42,24 @@ jobs:
         run: cd backend && uv sync --locked && uv run playwright install --with-deps chromium
       - name: Browser tests (fake microphone)
         run: cd backend && uv run pytest tests/browser -m browser
+
+  voice-models:
+    # Tests that need downloaded STT/TTS models (pytest -m models). Models are cached.
+    runs-on: ubuntu-latest
+    env:
+      SOUS_CHEF_MODELS: ${{ github.workspace }}/.models
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: cd backend && uv sync --locked
+      - uses: actions/cache@v4
+        with:
+          path: .models
+          key: voice-models-${{ hashFiles('scripts/fetch_models.py', 'backend/app/voice/models.py') }}
+      - name: Download models
+        run: make models
+      - name: Model-backed tests
+        run: cd backend && uv run pytest -m models

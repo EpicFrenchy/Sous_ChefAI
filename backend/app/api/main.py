@@ -11,6 +11,7 @@ from app.api.ws import router as ws_router
 from app.events.clock import RealClock
 from app.voice.config import VoiceSettings
 from app.voice.pipeline import VoicePipeline
+from app.voice.stt.factory import LazySTT
 from app.voice.transport import VoiceSessionRegistry
 
 FRONTEND_DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
@@ -23,9 +24,12 @@ def create_app(
     app = FastAPI(title="Sous Chef AI")
     clock = RealClock()
     settings = VoiceSettings.from_env()
-    app.state.voice_registry = registry or VoiceSessionRegistry(
-        clock, lambda outbox, _sid: VoicePipeline(outbox, clock, settings)
-    )
+    if registry is None:
+        stt = LazySTT(settings)  # loaded on first use, shared by sessions (calls serialized)
+        registry = VoiceSessionRegistry(
+            clock, lambda outbox, _sid: VoicePipeline(outbox, clock, settings, stt=stt)
+        )
+    app.state.voice_registry = registry
 
     @app.get("/health")
     def health() -> dict[str, str]:
