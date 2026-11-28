@@ -1,5 +1,6 @@
 .PHONY: setup test lint format typecheck dev console demo scenarios schemas validate-recipes golden ci \
-	fe-setup fe-test fe-lint fe-typecheck fe-build fe-ci test-browser voice-dev models audio-fixtures voice-report
+	fe-setup fe-test fe-lint fe-typecheck fe-build fe-ci test-browser voice-dev models audio-fixtures voice-report \
+	fw-test fw-build
 
 BACKEND := backend
 UV := cd $(BACKEND) && uv run
@@ -87,3 +88,17 @@ audio-fixtures:
 # Noise robustness + latency report -> docs/voice_report.md (needs `make models`; several minutes).
 voice-report:
 	$(UV) python ../scripts/noise_harness.py
+
+# --- firmware (ESP32 scale) ---
+FW_BUILD := firmware/.pio/native
+
+# Native unit tests of the hardware-free core (plain g++, no PlatformIO needed).
+fw-test:
+	mkdir -p $(FW_BUILD)
+	g++ -std=c++11 -Wall -Wextra -Werror -Ifirmware/lib/scale_core \
+		firmware/test/test_scale_core.cpp -o $(FW_BUILD)/test_scale_core
+	$(FW_BUILD)/test_scale_core
+
+# Compile for the ESP32 (both sample-rate variants). Needs PlatformIO.
+fw-build:
+	pio run -d firmware

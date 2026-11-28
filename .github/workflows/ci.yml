@@ -63,3 +63,19 @@ jobs:
         run: make models
       - name: Model-backed tests
         run: cd backend && uv run pytest -m models
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native tests of the scale core
+        run: make fw-test
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ hashFiles('firmware/platformio.ini') }}
+      - uses: astral-sh/setup-uv@v6
+      - name: Install PlatformIO
+        run: uv tool install platformio
+      - name: Build ESP32 firmware
+        run: make fw-build

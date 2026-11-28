@@ -10,3 +10,4 @@ __pycache__/
 sessions/
 node_modules/
 dist/
+firmware/.pio/

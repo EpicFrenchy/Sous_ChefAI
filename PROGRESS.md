@@ -95,11 +95,26 @@ Plan: browser capture with AEC/NS/AGC, 16 kHz PCM over WebSocket, VAD, STT, inte
     - The connection-options change never landed in the handler.
     - The self-test chirp queued behind the session's opening speech; the self-test now silences speech first.
 
+## Real sensors (H1–H8)
+Plan: replace the simulated sensors with real ones, in order of reliability (scale, tagged containers, optional packaged items, heuristic mixing), then fuse them into engine events. Simulators stay the default and every test runs without hardware. No parts were on hand while this was written.
+
+- **H1 Scale firmware and hardware docs** (done)
+  - `firmware/` is a PlatformIO project for an ESP32-WROOM-32 DevKitC, an HX711 breakout and a 5 kg load cell (`bogde/HX711`). There are two environments: 10 SPS (the common board) and 80 SPS (averaged to 20 lines/s).
+  - All logic is in `lib/scale_core/scale_core.h`, with no Arduino dependency:
+    - command parser (`TARE`, `CAL:<g>`, `GET_CAL`, `RESET_CAL`, `PING`), acks and error codes;
+    - one- and two-point calibration with sanity checks (range, minimum count change, plausible counts per gram, stability);
+    - saturation and implausible-load flags;
+    - a stability window;
+    - JSON output.
+  - `src/main.cpp` covers the HX711 ready timeout (it reports `HX711_NOT_FOUND` once per outage and never streams zeros), the task watchdog, Preferences storage and Serial.
+  - Verified here: `make fw-test` (75 native checks with g++) and `make fw-build` (`pio run` compiles both ESP32 environments; this needed the PlatformIO registry hosts added to the environment). CI gets a `firmware` job that does both.
+  - Not verified: anything on a real board.
+  - Docs: `docs/scale_protocol.md` (messages, acks, error codes, rates) and `docs/hardware.md` (parts, wiring, 3.3 V notes, mechanical build, calibration steps, limitations).
+
 ## In progress
-- Nothing.
+- H2 Python scale driver.
 
 ## Next (later prompts)
-- Real adapters behind the existing interfaces: HX711 serial scale, OpenCV ArUco and mixing features.
 - React cooking UI on top of `frontend/src/voice/` (the debug page exists).
 - LLM recipe parsing, an ambiguous-intent fallback implementation (the `IntentFallback` hook exists), post-session notes.
 - Real-time console mode. The console runs on simulated time and advances with `:wait`. This differs from the plan, which mentioned `--realtime`.
