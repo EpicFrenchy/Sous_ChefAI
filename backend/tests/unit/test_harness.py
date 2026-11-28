@@ -4,7 +4,16 @@ import numpy as np
 import pytest
 
 from app.voice.audio import dbfs
-from app.voice.harness import NOISES, Sample, make_noise, mix, percentile, run_sample, speech_bounds, wer
+from app.voice.harness import (
+    NOISES,
+    Sample,
+    make_noise,
+    mix,
+    percentile,
+    run_sample,
+    speech_bounds,
+    wer,
+)
 from app.voice.models import have_piper, have_whisper
 
 
@@ -35,7 +44,9 @@ def test_mix_hits_target_snr() -> None:
         clip, s0, s1 = mix(speech, noise, snr, lead_s=0.5, tail_s=0.5)
         active = clip[int(s0 * 16000) : int(s1 * 16000)]
         noise_part = clip[: int(0.45 * 16000)]
-        measured = 10 * np.log10((np.mean(active**2) - np.mean(noise_part**2)) / np.mean(noise_part**2))
+        measured = 10 * np.log10(
+            (np.mean(active**2) - np.mean(noise_part**2)) / np.mean(noise_part**2)
+        )
         assert measured == pytest.approx(snr, abs=1.0)
     clean, s0, s1 = mix(speech, None, None, lead_s=0.5, tail_s=0.5)
     assert speech_bounds(clean) == pytest.approx((0.5, 1.5), abs=0.02)
@@ -49,7 +60,9 @@ def test_wer() -> None:
 
 
 @pytest.mark.models
-@pytest.mark.skipif(not (have_whisper() and have_piper("en_US-ryan-medium")), reason="run `make models`")
+@pytest.mark.skipif(
+    not (have_whisper() and have_piper("en_US-ryan-medium")), reason="run `make models`"
+)
 def test_harness_smoke_real_models() -> None:
     from app.voice.harness import UserVoice
     from app.voice.stt.base import SttContext
@@ -60,6 +73,10 @@ def test_harness_smoke_real_models() -> None:
     speech = voice.say("repeat that")
     assert np.array_equal(speech, voice.say("repeat that"))  # deterministic test voice
     clip, s0, s1 = mix(speech, make_noise("stand_mixer", 10.0), 20.0)
-    r = run_sample(Sample("repeat that", "repeat", None, "stand_mixer", 20.0, clip, s0, s1), stt.transcribe_sync, SttContext.for_step(None))
+    r = run_sample(
+        Sample("repeat that", "repeat", None, "stand_mixer", 20.0, clip, s0, s1),
+        stt.transcribe_sync,
+        SttContext.for_step(None),
+    )
     assert r.utterances == 1 and r.intent_ok, r.text
     assert r.endpoint_delay_ms is not None and 450 < r.endpoint_delay_ms < 700

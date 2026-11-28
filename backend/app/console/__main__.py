@@ -15,7 +15,7 @@ import shlex
 import sys
 from collections.abc import Callable
 from pathlib import Path
-from typing import TextIO
+from typing import Any, TextIO
 
 from app.domain.actions import (
     Action,
@@ -59,6 +59,7 @@ class Console:
         self.expected_tag: int | None = None
         self.target: float | None = None
         self.ended = False
+        self.audio: Any = None  # UserVoice when --audio is on
         sim.runtime.on_action = self._on_action
 
     def _print(self, text: str) -> None:
@@ -96,11 +97,30 @@ class Console:
                 return ing.container_tag_id
         return None
 
+    async def _audio_line(self, line: str) -> bool:
+        """Voice-only input: speech into the simulated mic, through VAD/STT/intent."""
+        assert self.audio is not None and self.sim.voice_audio is not None
+        if line.startswith("@"):
+            from app.voice.audio import read_wav, resample
+
+            x, rate = read_wav(Path(line[1:].strip()))
+            x = resample(x, rate, 16000)
+        else:
+            x = self.audio.say(line[4:].strip())
+        n = len(self.sim.voice_audio.transcripts)
+        self.sim.voice_audio.mic.add(self.sim.now + 0.1, x)
+        await self.wait(len(x) / 16000 + 1.2)  # speech + endpointing silence
+        for heard in self.sim.voice_audio.transcripts[n:]:
+            self._print(f"   🎙 heard: {heard!r}")
+        return True
+
     async def handle(self, line: str) -> bool:
         """Process one input line. Returns False to quit."""
         line = line.strip()
         if not line or line.startswith("#"):
             return True
+        if self.audio is not None and (line.lower().startswith("say:") or line.startswith("@")):
+            return await self._audio_line(line)
         if not line.startswith(":"):
             await self.sim.post_now(to_command(line))
             # Speaking takes time; this also keeps consecutive commands outside the engine's
@@ -194,12 +214,19 @@ async def run_console(
     log: TextIO | None = None,
     seed: int = 0,
     read_line: Callable[[], str] | None = None,
+    audio: bool = False,
 ) -> Console:
     """Run a console session. ``lines`` = scripted input; otherwise read interactively."""
     config = EngineConfig()
     recorder = SessionLogWriter(log, recipe, config, meta={"source": "console"}) if log else None
     sim = Simulation(recipe, seed=seed, config=config, recorder=recorder)
     con = Console(sim, out)
+    if audio:
+        from app.scenarios.runner import _whisper
+        from app.voice.harness import UserVoice
+
+        sim.enable_audio_voice(_whisper().transcribe_sync)
+        con.audio = UserVoice()
     async with sim:
         con._print(f"🍳 {recipe.title}: {len(recipe.steps)} steps. Type :help for commands.")
         await sim.post_now(SessionStarted(source="user", recipe_id=recipe.id))
@@ -228,12 +255,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--script", type=Path, help="run commands from a file instead of stdin")
     ap.add_argument("--log", type=Path, help="write a JSONL session log here")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument(
+        "--audio",
+        action="store_true",
+        help="voice-only: 'say: text' lines (TTS test voice) and '@file.wav' lines go through "
+        "the real VAD/STT/intent pipeline (needs `make models`)",
+    )
     args = ap.parse_args(argv)
     recipe = load_recipe(find_recipe(args.recipe))
     lines = args.script.read_text().splitlines() if args.script else None
     log = args.log.open("w") if args.log else None
     try:
-        con = asyncio.run(run_console(recipe, lines, log=log, seed=args.seed))
+        con = asyncio.run(run_console(recipe, lines, log=log, seed=args.seed, audio=args.audio))
     finally:
         if log:
             log.close()

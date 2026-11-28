@@ -10,13 +10,13 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.ws import router as ws_router
 from app.events.clock import RealClock
+from app.recipes.loader import find_recipe, load_recipe
 from app.voice.config import VoiceSettings
 from app.voice.llm_fallback import ClaudeIntentFallback, credentials_available
-from app.recipes.loader import find_recipe, load_recipe
 from app.voice.session import VoiceSession
 from app.voice.stt.factory import LazySTT
-from app.voice.tts.factory import make_tts
 from app.voice.transport import Outbox, VoiceSessionRegistry
+from app.voice.tts.factory import make_tts
 
 FRONTEND_DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
 DEFAULT_RECIPE = "chocolate_chip_cookies"

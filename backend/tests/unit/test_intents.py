@@ -121,7 +121,9 @@ def test_command_confidence_is_min_of_intent_and_stt() -> None:
 
 def test_found_by_noise_harness() -> None:
     """Real Whisper outputs from docs/voice_report.md that the parser got wrong."""
-    assert parse_intent("That's what I'm talking about.").intent is Intent.UNKNOWN  # not an override
+    assert (
+        parse_intent("That's what I'm talking about.").intent is Intent.UNKNOWN
+    )  # not an override
     assert parse_intent("Now,").intent is Intent.UNKNOWN  # "yeah" misheard; must not become "no"
     assert parse_intent("no").intent is Intent.CONFIRM_NO  # exact still works
     assert parse_intent("No, this is flour.").slot == "flour"

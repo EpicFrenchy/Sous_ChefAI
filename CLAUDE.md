@@ -21,9 +21,9 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/events` | Async typed event bus, Clock abstraction (real + fake) |
 | `backend/app/sensors` | Scale interface, SimulatedScale, WeightTracker (raw readings → weight events) |
 | `backend/app/vision` | Container / mixing detector interfaces and simulators |
-| `backend/app/voice` | Voice pipeline: WS protocol + transport (`protocol.py`, `transport.py`), PCM helpers, intent parser, speech simulators. Later: VAD, STT, TTS, speech queue, turn-taking |
+| `backend/app/voice` | Voice pipeline. `protocol.py`/`transport.py` (WebSocket), `vad.py`/`endpointer.py`, `stt/` (faster-whisper, Deepgram, fake), `intents.py` (rules) + `llm_fallback.py` (Claude, optional) + `intent_router.py` (self-hearing, barge-in), `tts/` (Piper, Deepgram, cache), `normalize.py`, `speech_queue.py`, `turns.py`, `selftest.py`, `pipeline.py`, `session.py` (wires it all to the engine), `harness.py` (noise/latency benchmark) |
 | `backend/app/runtime.py` | Edge runtime: wires bus + engine, executes actions (timers, tracking) |
-| `backend/app/scenarios` | `Simulation` harness (FakeClock + all simulators), YAML scenario DSL and runner |
+| `backend/app/scenarios` | `Simulation` harness (FakeClock + all simulators), YAML scenario DSL and runner; `voice_input.py` = simulated mic through the real VAD/STT/intent stages (`say_audio:` / `audio:` inputs) |
 | `backend/app/storage` | JSONL session log and replayer |
 | `backend/app/recipes` | Recipe loading and validator CLI |
 | `backend/app/console` | Terminal dev console (text as the voice channel) |
@@ -31,7 +31,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/tests` | `unit/`, `property/` (hypothesis), `scenarios/` (YAML + console e2e), `golden/` (replay), `browser/` (real Chromium, fake mic; marker `browser`) |
 | `scripts/` | `export_schemas.py`, `make_golden.py` |
 | `data/` | `densities.json`, `recipes/`, `scenarios/` (YAML), `golden/` (replay logs), `console/` (console demo scripts) |
-| `docs/` | `architecture.md`, `engine_rules.md`, JSON schemas, density and recipe TODOs |
+| `docs/` | `architecture.md`, `engine_rules.md`, JSON schemas, density and recipe TODOs; voice: `voice_protocol.md`, `voice_choices.md`, `voice_report.md` (generated), `voice_privacy.md`, `dev_https.md` |
 | `frontend/` | Vite + TypeScript. `src/voice/` is the framework-agnostic browser voice module (capture, resampler, framer, protocol, connection, player); `debug.html` is the voice debug page |
 | `firmware/` | Placeholder |
 
@@ -45,6 +45,9 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 - `make validate-recipes`, `make golden` (regenerate replay golden files after an intended behavior change)
 - `cd backend && uv run python -m app.storage.replay LOG.jsonl`: replay a session log
 - Frontend: `make fe-ci` (typecheck, lint, vitest, build), `make test-browser` (Chromium with fake mic), `make voice-dev` (serve the debug page at http://localhost:8000/debug.html)
+- Voice: `make models` (download Whisper + Piper into `~/.cache/sous_chef/models`), `make voice-report` (noise + latency benchmark → `docs/voice_report.md`), `make audio-fixtures`
+- Voice-only console: `cd backend && uv run python -m app.console --recipe pancakes --audio --script ../data/console/pancakes_voice.txt`
+- Tests needing models are marked `models`; real-browser tests `browser`. Both skip cleanly when their prerequisites are missing.
 
 ## Coding conventions
 - Type hints everywhere; `mypy --strict` for `app.engine`, `app.domain`, `app.units`.

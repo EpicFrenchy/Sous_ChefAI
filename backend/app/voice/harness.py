@@ -108,11 +108,15 @@ class Sample:
     voice: str = ""
 
 
-def mix(speech: F32, noise: F32 | None, snr_db: float | None, lead_s: float = 0.6, tail_s: float = 1.2) -> tuple[F32, float, float]:
+def mix(
+    speech: F32, noise: F32 | None, snr_db: float | None, lead_s: float = 0.6, tail_s: float = 1.2
+) -> tuple[F32, float, float]:
     """Pad speech with lead/tail silence and add noise at ``snr_db`` (speech-active power)."""
     s0, s1 = speech_bounds(speech)
     active = speech[int(s0 * RATE) : int(s1 * RATE)]
-    clip = np.concatenate([np.zeros(int(lead_s * RATE)), speech, np.zeros(int(tail_s * RATE))]).astype(np.float32)
+    clip = np.concatenate(
+        [np.zeros(int(lead_s * RATE)), speech, np.zeros(int(tail_s * RATE))]
+    ).astype(np.float32)
     start, end = lead_s + s0, lead_s + s1
     if noise is None or snr_db is None:
         return clip, start, end
@@ -234,7 +238,11 @@ def run_sample(
     res = SampleResult(sample, vad_ms=(time.perf_counter() - t0) * 1000)
 
     def overlap(u: Utterance) -> float:
-        return max(0.0, min(u.timing.speech_end_s, sample.speech_end_s) - max(u.timing.speech_start_s, sample.speech_start_s))
+        return max(
+            0.0,
+            min(u.timing.speech_end_s, sample.speech_end_s)
+            - max(u.timing.speech_start_s, sample.speech_start_s),
+        )
 
     hits = [u for u in utts if overlap(u) > 0]
     res.utterances = len(hits)
@@ -256,7 +264,9 @@ def run_sample(
     return res
 
 
-def noise_only_triggers(kind: str, seconds: float, level_dbfs: float, transcribe: Transcriber, context: SttContext) -> dict[str, float]:
+def noise_only_triggers(
+    kind: str, seconds: float, level_dbfs: float, transcribe: Transcriber, context: SttContext
+) -> dict[str, float]:
     """Run noise alone: how many utterances, and how many would become commands."""
     x = make_noise(kind, seconds, seed=99)
     x = (x * 10 ** ((level_dbfs - dbfs(x)) / 20)).astype(np.float32)

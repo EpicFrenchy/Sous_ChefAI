@@ -39,7 +39,16 @@ async def make(texts: list[str] | None = None, **kw: Any) -> tuple[VoiceSession,
     out = Outbox()
     out.attach(wire.send_json, wire.send_bytes)
     clock = FakeClock()
-    s = VoiceSession(out, "sid", load_recipe(find_recipe("chocolate_chip_cookies")), clock, FakeSTT(texts or []), FakeTTS(), VoiceSettings(), **kw)
+    s = VoiceSession(
+        out,
+        "sid",
+        load_recipe(find_recipe("chocolate_chip_cookies")),
+        clock,
+        FakeSTT(texts or []),
+        FakeTTS(),
+        VoiceSettings(),
+        **kw,
+    )
     await s.on_attach(False)
     await settle(s)
     return s, wire, clock
@@ -99,7 +108,9 @@ async def test_audio_commands_via_stt() -> None:
     assert s.runtime.state.step.id == "butter"
 
 
-async def test_no_audio_written_without_session_recording(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_no_audio_written_without_session_recording(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import wave
 
     def no_write(*a: Any, **k: Any) -> Any:

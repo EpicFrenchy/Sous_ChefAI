@@ -108,3 +108,38 @@ def test_echo_selftest_runs_in_browser(tmp_path: Path, live_server, browser_fact
     assert result["recommended"] == "full"
     playback = page.evaluate("window.__voiceDebug.playback")
     assert f"started:{4_000_000_000}" in playback and f"ended:{4_000_000_000}" in playback
+
+
+@pytest.mark.models
+def test_cookie_session_by_voice_through_the_browser(
+    tmp_path: Path, live_server, browser_factory
+) -> None:  # type: ignore[no-untyped-def]
+    """Spoken commands (fake mic) -> real VAD/Whisper/intent -> engine -> Piper TTS -> browser
+    playback, with playback reports driving turn-taking. Fake mic: no acoustic echo path."""
+    from app.voice.harness import UserVoice
+    from app.voice.models import have_piper, have_whisper
+
+    if not (have_whisper() and have_piper() and have_piper("en_US-ryan-medium")):
+        pytest.skip("run `make models`")
+    voice = UserVoice()
+    track = np.zeros(16000 * 36, dtype=np.float32)
+    for at, text in ((13.0, "done"), (21.0, "repeat that"), (28.0, "how much time is left")):
+        x = voice.say(text)
+        track[int(at * 16000) : int(at * 16000) + len(x)] += x
+    wav = tmp_path / "commands.wav"
+    write_wav(wav, track, 16000)
+    browser = browser_factory(Path(f"{wav}%noloop"))
+    page = browser.new_page()
+    page.goto(f"{live_server.url}/debug.html?autostart&recipe=chocolate_chip_cookies")
+    page.wait_for_function("window.__voiceDebug.conn === 'open'", timeout=15_000)
+    page.wait_for_function(
+        "window.__voiceDebug.spoken.some(t => t.startsWith('Oven preheat:'))", timeout=60_000
+    )
+    spoken = page.evaluate("window.__voiceDebug.spoken")
+    intents = page.evaluate("window.__voiceDebug.intents")
+    assert spoken[0].startswith("Let's start by preheating the oven")
+    assert spoken.count("Put the bowl on the scale.") == 2, spoken  # step text, then repeat
+    assert {"done", "repeat", "time_left"} <= set(intents)
+    playback = page.evaluate("window.__voiceDebug.playback")
+    assert any(p.startswith("ended:") for p in playback)
+    assert "first_audio" in page.evaluate("window.__voiceDebug.metrics")

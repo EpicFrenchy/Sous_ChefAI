@@ -17,12 +17,12 @@ from app.engine.config import EngineConfig
 from app.events.bus import EventBus
 from app.events.clock import FakeClock
 from app.runtime import Recorder, SessionRuntime
+from app.scenarios.voice_input import OfflineVoice, Transcriber
 from app.sensors.sim_scale import SimulatedScale
 from app.sensors.weight_tracker import TrackerParams, WeightTracker
 from app.vision.aruco import ArucoContainerDetector, ContainerRegistry
 from app.vision.mixing import HeuristicMixingDetector, MixingParams
 from app.vision.sim_camera import SimulatedCamera
-from app.scenarios.voice_input import OfflineVoice, Transcriber
 from app.voice.intents import to_command
 from app.voice.sim import RecordingSpeech, SimulatedVoice
 

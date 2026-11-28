@@ -42,7 +42,7 @@ from app.voice.llm_fallback import ClaudeIntentFallback
 from app.voice.pipeline import VoicePipeline
 from app.voice.protocol import ClientMessage, server_message
 from app.voice.speech_queue import SpeechQueue
-from app.voice.stt.base import STTProvider, SttContext
+from app.voice.stt.base import SttContext, STTProvider
 from app.voice.transport import Outbox
 from app.voice.tts.base import TTSProvider
 
@@ -81,11 +81,17 @@ class VoiceSession:
         if log_dir is not None:
             log_dir.mkdir(parents=True, exist_ok=True)
             self._log_file = (log_dir / f"{session_id}.jsonl").open("w")
-            recorder = SessionLogWriter(self._log_file, recipe, config, meta={"session": session_id, "source": "voice"})
+            recorder = SessionLogWriter(
+                self._log_file, recipe, config, meta={"session": session_id, "source": "voice"}
+            )
         self.bus = EventBus(clock)
-        self.runtime = SessionRuntime(recipe, clock, self.bus, config=config, recorder=recorder, on_action=self._on_action)
+        self.runtime = SessionRuntime(
+            recipe, clock, self.bus, config=config, recorder=recorder, on_action=self._on_action
+        )
         self.runtime.auto_pump = True
-        self.speech = SpeechQueue(tts, outbox, clock, self.settings.voice, rate=self.settings.rate, on_metric=self._metric)
+        self.speech = SpeechQueue(
+            tts, outbox, clock, self.settings.voice, rate=self.settings.rate, on_metric=self._metric
+        )
         self.router = IntentRouter(llm=llm, context=self._context)
         self.recording_dir = recording_dir if self.settings.session_recording else None
         self.pipeline = VoicePipeline(
@@ -110,7 +116,9 @@ class VoiceSession:
 
     def _metric(self, name: str, ms: float) -> None:
         self.metrics.append((name, ms))
-        task = asyncio.ensure_future(self.outbox.json(server_message("metrics", name=name, ms=round(ms, 1))))
+        task = asyncio.ensure_future(
+            self.outbox.json(server_message("metrics", name=name, ms=round(ms, 1)))
+        )
         self.pipeline._bg.add(task)
         task.add_done_callback(self.pipeline._bg.discard)
 
@@ -184,12 +192,22 @@ class VoiceSession:
         await self.pipeline.on_attach(resumed)
         await self.outbox.json(
             server_message(
-                "state", turn=self.pipeline.turns.state.value, duplex=self.pipeline.turns.duplex, ptt=self.pipeline.turns.ptt
+                "state",
+                turn=self.pipeline.turns.state.value,
+                duplex=self.pipeline.turns.duplex,
+                ptt=self.pipeline.turns.ptt,
             )
         )
         if resumed and self.started:
             s = self.runtime.state
-            await self.outbox.json(server_message("step", order=s.step.order, total=len(self.recipe.steps), text=s.step.instruction_text))
+            await self.outbox.json(
+                server_message(
+                    "step",
+                    order=s.step.order,
+                    total=len(self.recipe.steps),
+                    text=s.step.instruction_text,
+                )
+            )
         await self._ensure_started()
 
     async def close(self) -> None:

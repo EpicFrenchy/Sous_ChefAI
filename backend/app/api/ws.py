@@ -26,7 +26,16 @@ async def voice_ws(ws: WebSocket) -> None:
     options = dict(ws.query_params)
     check = getattr(ws.app.state, "recipe_check", None)
     if check is not None and "recipe" in options and not check(options["recipe"]):
-        await ws.send_text(dumps({"type": "error", "code": "unknown_recipe", "message": options["recipe"], "fatal": True}))
+        await ws.send_text(
+            dumps(
+                {
+                    "type": "error",
+                    "code": "unknown_recipe",
+                    "message": options["recipe"],
+                    "fatal": True,
+                }
+            )
+        )
         await ws.close(code=4000)
         return
 

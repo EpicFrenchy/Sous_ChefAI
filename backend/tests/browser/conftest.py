@@ -77,6 +77,7 @@ def browser_factory() -> Iterator[object]:
                 "--autoplay-policy=no-user-gesture-required",
             ]
             if fake_audio is not None:
+                # A path ending in "%noloop" plays once instead of looping.
                 args.append(f"--use-file-for-fake-audio-capture={fake_audio}")
             try:
                 b = pw.chromium.launch(executable_path=chromium_path(), args=args)
