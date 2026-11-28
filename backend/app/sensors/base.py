@@ -1,4 +1,9 @@
-"""Scale interface. Real hardware (HX711-class load cell over serial) will implement ``Scale``."""
+"""Scale interfaces.
+
+``Scale`` is the synchronous, clock-sampled interface the simulation harness uses. Real-time
+sources (serial hardware, recorded logs, a paced simulator) implement ``ScaleSource`` in
+``app/sensors/source.py``.
+"""
 
 from __future__ import annotations
 
@@ -8,11 +13,20 @@ from typing import Protocol
 
 @dataclass(frozen=True)
 class ScaleReading:
-    """One raw sample. ``grams`` is gross weight on the platform; None if no data arrived."""
+    """One sample. ``grams`` is gross weight on the platform; None if no data arrived.
+
+    ``t`` is the host clock time the reading arrived. ``raw`` (ADC counts) and ``device_t``
+    (firmware milliseconds) are kept for the session log when a real scale sends them.
+    ``fault`` names a reading the scale flagged as unusable (``"implausible"``,
+    ``"uncalibrated"``); the tracker discards those without treating them as a disconnect.
+    """
 
     t: float
     grams: float | None
     saturated: bool = False
+    raw: int | None = None
+    device_t: int | None = None
+    fault: str | None = None
 
     @property
     def connected(self) -> bool:

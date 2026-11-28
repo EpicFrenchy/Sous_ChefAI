@@ -1,0 +1,16 @@
+{"hello":"sous-chef-scale","fw":"0.1.0","proto":1,"sps":10,"cal":false}
+{"t":100,"g":null,"raw":84000,"stable":false,"uncal":true}
+{"ack":"TARE","ok":false,"err":"NOT_STABLE"}
+{"ack":"TARE","ok":true,"offset":84000}
+{"ack":"CAL","ok":true,"scale":420.0000,"offset":84000,"points":1}
+{"t":2800,"g":500.0,"raw":294000,"stable":true}
+{"t":2900,"g":250.0,"raw":189000,"stable":false}
+{"t":3000,"g":null,"raw":8388607,"stable":false,"sat":true}
+{"t":3100,"g":8000.0,"raw":3444000,"stable":false,"implausible":true}
+{"err":"HX711_NOT_FOUND"}
+{"t":3700,"g":0.0,"raw":84000,"stable":false,"recovered":true}
+{"ack":"GET_CAL","ok":true,"offset":84000,"scale":420.0000,"points":1,"valid":true}
+{"ack":"PING","ok":true,"fw":"0.1.0","proto":1,"sps":10,"cal":true}
+{"ack":"CAL","ok":false,"err":"BAD_ARGUMENT"}
+{"ack":"NONE","ok":false,"err":"UNKNOWN_COMMAND"}
+{"ack":"RESET_CAL","ok":true}

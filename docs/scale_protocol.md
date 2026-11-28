@@ -56,7 +56,12 @@ Failures carry `err`:
 {"ack":"PING","ok":true,"fw":"0.1.0","proto":1,"sps":10,"cal":true}
 ```
 Readings keep streaming while a command is processed, so the host matches replies by `ack`, not
-by position.
+by position. A line that is not a known command is answered with `"ack":"NONE"` and
+`UNKNOWN_COMMAND` (or `BAD_ARGUMENT` for a malformed `CAL:`).
+
+`data/fixtures/scale/firmware_lines.txt` is a test vector of every line kind, printed by the real
+C++ core (`make fw-vector`). `make fw-test` fails if the core's output drifts from it, and the
+Python parser tests read the same file.
 
 ## Host → firmware
 

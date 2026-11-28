@@ -103,6 +103,10 @@ class PourProgress(EventBase):
     type: Literal["pour_progress"] = "pour_progress"
     grams: float
     target_grams: float
+    #: Pour rate in g/s (telemetry; the engine does not use it).
+    rate_g_s: float | None = None
+    #: Seconds until the target at the current rate, if pouring (telemetry).
+    eta_s: float | None = None
 
 
 class TargetReached(EventBase):

@@ -111,8 +111,32 @@ Plan: replace the simulated sensors with real ones, in order of reliability (sca
   - Not verified: anything on a real board.
   - Docs: `docs/scale_protocol.md` (messages, acks, error codes, rates) and `docs/hardware.md` (parts, wiring, 3.3 V notes, mechanical build, calibration steps, limitations).
 
+- **H2 Python scale driver** (done)
+  - `protocol.py`: a pure parser for the firmware's lines. It never raises; boot noise counts as garbage. It reads the shared C++ test vector `data/fixtures/scale/firmware_lines.txt`, which `make fw-test` keeps in sync with the core.
+  - `source.py`: the `ScaleSource` interface, with `SimulatedScaleSource`, `RecordedScaleSource` (replays `{"t","line"}` logs), a `BleScale` stub and `feed_tracker`.
+  - `serial_scale.py`, `SerialScale` (pyserial-asyncio):
+    - auto-detect by USB VID:PID (CP210x, CH340/CH9102, FTDI, Espressif), then by port name;
+    - a `PING`/banner handshake that tolerates the ESP32's reset-on-open noise;
+    - `grams=None` heartbeats while there's no data, so the tracker emits `ScaleDisconnected`;
+    - reconnect with backoff;
+    - commands matched to acks by name.
+  - `emulator.py`: a firmware stand-in (protocol-level, over `SimulatedScale`) with reset noise, unplugging and a missing HX711. Tests and `cli --sim` use it.
+  - `processing.py` + `pour.py`: `WeightTracker` is now a pipeline:
+    - median, then adaptive EMA;
+    - stability by rolling std and range;
+    - drift compensation, comparing the means of 5 s stable windows (absorbs under about 0.02 g/s plus noise);
+    - bump detection (a jump of 15 g or more that returns within 1 s is never a pour);
+    - lift and replace with re-baseline;
+    - `PourTracker` with rate (least-squares over 1 s) and ETA.
+  - `TrackerParams.for_hx711()` holds the real scale's tuning (10 lines/s, 1.5 s disconnect).
+  - Fixtures: `scripts/make_scale_fixtures.py` writes **simulated** recordings (pour, drift, bump, lift, USB disconnect mid-pour, missing HX711 plus a saturation spike) in the same format `cli monitor --record` writes from a real scale.
+  - CLI: `python -m app.sensors.cli ports|monitor|tare|calibrate|info [--port] [--sim] [--record]`.
+  - Below-resolution, ml and counted items: no change needed. The engine's plan already routes them by voice. The cookie end-to-end scenario passes with the HX711 tuning (scenario DSL `tracker: hx711`).
+  - Domain change (additive): `PourProgress` gained optional `rate_g_s` and `eta_s` (telemetry; the engine ignores them). Schemas and golden logs were regenerated. The new filter changes a few spoken amounts by 0.1–1 g (for example "118" instead of "119" for the 118.3 g water), all within tolerance.
+  - Verified with 29 new tests (recorded fixtures, serial driver against the emulator in real time, CLI). Not verified: real serial hardware.
+
 ## In progress
-- H2 Python scale driver.
+- H3 Camera pipeline.
 
 ## Next (later prompts)
 - React cooking UI on top of `frontend/src/voice/` (the debug page exists).

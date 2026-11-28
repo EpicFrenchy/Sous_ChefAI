@@ -1,6 +1,6 @@
 .PHONY: setup test lint format typecheck dev console demo scenarios schemas validate-recipes golden ci \
 	fe-setup fe-test fe-lint fe-typecheck fe-build fe-ci test-browser voice-dev models audio-fixtures voice-report \
-	fw-test fw-build
+	fw-test fw-build fw-vector
 
 BACKEND := backend
 UV := cd $(BACKEND) && uv run
@@ -98,6 +98,15 @@ fw-test:
 	g++ -std=c++11 -Wall -Wextra -Werror -Ifirmware/lib/scale_core \
 		firmware/test/test_scale_core.cpp -o $(FW_BUILD)/test_scale_core
 	$(FW_BUILD)/test_scale_core
+	$(FW_BUILD)/test_scale_core --vector | diff - data/fixtures/scale/firmware_lines.txt \
+		|| (echo "protocol test vector changed: run make fw-vector and review"; exit 1)
+
+# Regenerate the shared firmware/Python protocol test vector.
+fw-vector:
+	mkdir -p $(FW_BUILD) data/fixtures/scale
+	g++ -std=c++11 -Wall -Wextra -Werror -Ifirmware/lib/scale_core \
+		firmware/test/test_scale_core.cpp -o $(FW_BUILD)/test_scale_core
+	$(FW_BUILD)/test_scale_core --vector > data/fixtures/scale/firmware_lines.txt
 
 # Compile for the ESP32 (both sample-rate variants). Needs PlatformIO.
 fw-build:

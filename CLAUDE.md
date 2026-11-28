@@ -19,7 +19,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/units` | Quantity parsing, unit conversion, density lookup (`grams_for`) |
 | `backend/app/engine` | **Pure** dialogue state machine `step(state, event, now)`. No I/O. |
 | `backend/app/events` | Async typed event bus, Clock abstraction (real + fake) |
-| `backend/app/sensors` | Scale interface, SimulatedScale, WeightTracker (raw readings → weight events) |
+| `backend/app/sensors` | `base.py` (Scale, ScaleReading), `sim_scale.py`, `processing.py` (median+EMA, stability, drift, bump), `pour.py` (rate/ETA, target events), `weight_tracker.py` (readings → weight events), `protocol.py` (firmware NDJSON parser), `source.py` (ScaleSource: simulated, recorded, BLE stub), `serial_scale.py` (USB serial, auto-detect, reconnect), `emulator.py` (firmware stand-in), `cli.py` |
 | `backend/app/vision` | Container / mixing detector interfaces and simulators |
 | `backend/app/voice` | Voice pipeline. `protocol.py`/`transport.py` (WebSocket), `vad.py`/`endpointer.py`, `stt/` (faster-whisper, Deepgram, fake), `intents.py` (rules) + `llm_fallback.py` (Claude, optional) + `intent_router.py` (self-hearing, barge-in), `tts/` (Piper, Deepgram, cache), `normalize.py`, `speech_queue.py`, `turns.py`, `selftest.py`, `pipeline.py`, `session.py` (wires it all to the engine), `harness.py` (noise/latency benchmark) |
 | `backend/app/runtime.py` | Edge runtime: wires bus + engine, executes actions (timers, tracking) |
@@ -30,10 +30,10 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/api` | FastAPI app: `/health`, voice WebSocket `/ws/voice` (`ws.py`), serves `frontend/dist` |
 | `backend/tests` | `unit/`, `property/` (hypothesis), `scenarios/` (YAML + console e2e), `golden/` (replay), `browser/` (real Chromium, fake mic; marker `browser`) |
 | `scripts/` | `export_schemas.py`, `make_golden.py` |
-| `data/` | `densities.json`, `recipes/`, `scenarios/` (YAML), `golden/` (replay logs), `console/` (console demo scripts) |
+| `data/` | `densities.json`, `recipes/`, `scenarios/` (YAML), `golden/` (replay logs), `console/` (console demo scripts), `fixtures/scale/` (recorded-format scale logs + the firmware protocol test vector) |
 | `docs/` | `architecture.md`, `engine_rules.md`, JSON schemas, density and recipe TODOs; voice: `voice_protocol.md`, `voice_choices.md`, `voice_report.md` (generated), `voice_privacy.md`, `dev_https.md` |
 | `frontend/` | Vite + TypeScript. `src/voice/` is the framework-agnostic browser voice module (capture, resampler, framer, protocol, connection, player); `debug.html` is the voice debug page |
-| `firmware/` | Placeholder |
+| `firmware/` | ESP32 + HX711 scale firmware (PlatformIO). `lib/scale_core/scale_core.h` holds all logic (native g++ tests in `test/`); `src/main.cpp` is hardware glue |
 
 ## Commands (run from repo root)
 - `make setup`: install deps (uv) and pre-commit hook
@@ -47,6 +47,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 - Frontend: `make fe-ci` (typecheck, lint, vitest, build), `make test-browser` (Chromium with fake mic), `make voice-dev` (serve the debug page at http://localhost:8000/debug.html)
 - Voice: `make models` (download Whisper + Piper into `~/.cache/sous_chef/models`), `make voice-report` (noise + latency benchmark → `docs/voice_report.md`), `make audio-fixtures`
 - Voice-only console: `cd backend && uv run python -m app.console --recipe pancakes --audio --script ../data/console/pancakes_voice.txt`
+- Scale: `make fw-test` (native firmware tests + protocol vector), `make fw-build` (PlatformIO), `make fw-vector`; `cd backend && uv run python -m app.sensors.cli monitor|tare|calibrate|ports [--sim]`; fixtures: `uv run python ../scripts/make_scale_fixtures.py`
 - Tests needing models are marked `models`; real-browser tests `browser`. Both skip cleanly when their prerequisites are missing.
 
 ## Coding conventions
@@ -57,6 +58,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 - Pydantic models are frozen; the engine returns new state with `model_copy(update=...)`.
 - Spoken text comes only from `app/engine/templates.py`.
 - Mark heuristics as heuristics in docstrings (mixing detection, pour-progress smoothing, VAD).
+- Scale protocol changes go in `docs/scale_protocol.md`, `scale_core.h` (+ its tests and `make fw-vector`) and `app/sensors/protocol.py`.
 - Voice protocol changes go in `docs/voice_protocol.md` and both codecs (`app/voice/protocol.py`, `frontend/src/voice/protocol.ts`), which share a test vector.
 - Raw user audio is never written to disk unless session recording is enabled.
 - Densities and recipe numbers must be cited; unsure values carry `needs_verification` and go into `docs/density_todo.md` / `docs/recipe_todo.md`.

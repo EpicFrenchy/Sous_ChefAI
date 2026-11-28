@@ -9,14 +9,14 @@ with no hardware.
 ```mermaid
 flowchart LR
     subgraph Inputs["Inputs (real or simulated)"]
-        SCALE["Load cell<br/>Scale / SimulatedScale"]
+        SCALE["Load cell<br/>SerialScale (ESP32+HX711)<br/>/ SimulatedScale"]
         CAM["Camera<br/>Camera / SimulatedCamera"]
         MIC["Speech-to-text<br/>VoiceInput / SimulatedVoice"]
         CLOCK["Clock<br/>RealClock / FakeClock"]
     end
 
     subgraph Perception["Edge perception (heuristics live here)"]
-        WT["WeightTracker<br/>median filter, stability,<br/>overshoot hold, lift/disconnect"]
+        WT["WeightTracker<br/>median+EMA, stability, drift,<br/>bumps, lift, pour rate/ETA"]
         AR["ArucoContainerDetector<br/>tag debounce + registry"]
         MX["HeuristicMixingDetector<br/>motion + texture plateau<br/>(HEURISTIC)"]
         IP["Intent parser<br/>deterministic rules<br/>(+ optional LLM fallback)"]
@@ -117,6 +117,13 @@ flowchart LR
 LLMs never produce instruction speech: the optional Claude fallback only classifies intents and answers
 side questions, which the engine speaks as `QuestionAnswered` without changing state.
 
+## Scale
+ESP32 + HX711 firmware (`firmware/`) streams NDJSON over USB serial (`docs/scale_protocol.md`).
+`SerialScale` auto-detects the port, reconnects, and yields `ScaleReading`s with `grams=None`
+heartbeats during outages; `WeightTracker` turns them into weight events. Hardware and
+calibration: `docs/hardware.md`. Without hardware, `SimulatedScale` (harness) or the firmware
+emulator (`app/sensors/emulator.py`, `cli --sim`) stand in.
+
 ## Not built yet
-Real hardware drivers (HX711 firmware, OpenCV ArUco), the React cooking UI (the voice debug page exists),
+OpenCV camera drivers, the React cooking UI (the voice debug page exists),
 and LLM-based recipe parsing and post-session notes. Each slots in behind an existing interface.

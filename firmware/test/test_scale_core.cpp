@@ -240,7 +240,38 @@ static void test_output_fits_and_is_compact() {
   CHECK_HAS(out, "\"g\":0.0");  // never "-0.0"
 }
 
-int main() {
+// Prints the shared protocol test vector (data/fixtures/scale/firmware_lines.txt): every kind of
+// line the firmware can send, produced by the real core. The Python parser test reads it.
+static void print_vector() {
+  MemStore st;
+  ScaleCore s(&st, 5000, 10);
+  auto p = [](int n) { if (n > 0) printf("%s\n", out); };
+  p(s.hello(out, sizeof(out)));
+  p(s.on_sample(84000, 100, out, sizeof(out)));                       // uncalibrated
+  p(s.on_command("TARE", out, sizeof(out)));                         // NOT_STABLE
+  for (int i = 0; i < 8; i++) s.on_sample(84000 + (i % 2), 200 + i * 100, out, sizeof(out));
+  p(s.on_command("TARE", out, sizeof(out)));
+  for (int i = 0; i < 8; i++) s.on_sample(84000 + 210000, 1000 + i * 100, out, sizeof(out));
+  p(s.on_command("CAL:500", out, sizeof(out)));
+  for (int i = 0; i < 8; i++) s.on_sample(84000 + 210000, 2000 + i * 100, out, sizeof(out));
+  p(s.on_sample(84000 + 210000, 2800, out, sizeof(out)));              // stable 500 g
+  p(s.on_sample(84000 + 105000, 2900, out, sizeof(out)));              // moving
+  p(s.on_sample(RAW_MAX, 3000, out, sizeof(out)));                    // saturated
+  p(s.on_sample(84000 + 420 * 8000, 3100, out, sizeof(out)));          // implausible
+  p(s.on_missing(out, sizeof(out)));
+  p(s.on_sample(84000, 3700, out, sizeof(out)));                       // recovered
+  p(s.on_command("GET_CAL", out, sizeof(out)));
+  p(s.on_command("PING", out, sizeof(out)));
+  p(s.on_command("CAL:abc", out, sizeof(out)));
+  p(s.on_command("FROB", out, sizeof(out)));
+  p(s.on_command("RESET_CAL", out, sizeof(out)));
+}
+
+int main(int argc, char** argv) {
+  if (argc > 1 && std::string(argv[1]) == "--vector") {
+    print_vector();
+    return 0;
+  }
   test_parser();
   test_line_reader();
   test_uncalibrated_reports_null();

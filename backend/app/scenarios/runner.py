@@ -15,6 +15,7 @@ from app.recipes.loader import find_recipe, load_recipe
 from app.runtime import Recorder, TraceItem
 from app.scenarios.dsl import Expectation, Scenario, load_scenario
 from app.scenarios.simulation import Simulation
+from app.sensors.weight_tracker import TrackerParams
 from app.voice.audio import read_wav, resample
 
 if TYPE_CHECKING:
@@ -59,6 +60,7 @@ def build_simulation(sc: Scenario, recorder: Recorder | None = None) -> Simulati
         scale=sc.scale,
         containers=sc.containers,
         recorder=recorder,
+        tracker_params=TrackerParams.for_hx711() if sc.tracker == "hx711" else None,
     )
     if any(e.say_audio or e.audio for e in sc.timeline):
         from app.voice.harness import UserVoice

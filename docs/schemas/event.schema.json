@@ -358,9 +358,33 @@
       "additionalProperties": false,
       "description": "Periodic progress during a tracked pour (high rate, may be dropped).",
       "properties": {
+        "eta_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eta S"
+        },
         "grams": {
           "title": "Grams",
           "type": "number"
+        },
+        "rate_g_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rate G S"
         },
         "source": {
           "default": "system",

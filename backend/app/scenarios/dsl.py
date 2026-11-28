@@ -33,7 +33,7 @@ expectations: ``no_speak`` (substring never spoken), ``count`` ({speak, n}: exac
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -145,6 +145,8 @@ class Scenario(_M):
     seed: int = 0
     duration: float = Field(gt=0)
     tick: float = Field(default=0.1, gt=0)
+    #: Weight-tracker tuning: the simulator defaults, or the real HX711 scale's.
+    tracker: Literal["sim", "hx711"] = "sim"
     config: dict[str, Any] = Field(default_factory=dict)
     scale: dict[str, Any] = Field(default_factory=dict)
     containers: dict[int, str] = Field(default_factory=dict)

@@ -5,33 +5,31 @@
 {"actions":[],"kind":"actions","seq":2}
 {"event":{"label":"all-purpose flour","source":"vision","tag_id":1,"ts_mono":2.2,"ts_wall":1700000002.2,"type":"container_presented"},"kind":"event","seq":3}
 {"actions":[{"key":"pour","priority":30,"text":"Got the all-purpose flour. Pour it into the bowl.","type":"speak"},{"type":"tare"},{"target_grams":120.0,"tolerance_g":3.5999999999999996,"type":"start_weight_tracking"}],"kind":"actions","seq":3}
-{"event":{"grams":0.4,"source":"scale","target_grams":120.0,"ts_mono":2.3,"ts_wall":1700000002.3,"type":"pour_progress"},"kind":"event","seq":4}
+{"event":{"eta_s":null,"grams":0.2,"rate_g_s":0.0,"source":"scale","target_grams":120.0,"ts_mono":2.3,"ts_wall":1700000002.3,"type":"pour_progress"},"kind":"event","seq":4}
 {"actions":[],"kind":"actions","seq":4}
-{"event":{"grams":-0.2,"source":"scale","target_grams":120.0,"ts_mono":3.1,"ts_wall":1700000003.1,"type":"pour_progress"},"kind":"event","seq":5}
+{"event":{"eta_s":74.6,"grams":3.2,"rate_g_s":1.6,"source":"scale","target_grams":120.0,"ts_mono":3.8,"ts_wall":1700000003.8,"type":"pour_progress"},"kind":"event","seq":5}
 {"actions":[],"kind":"actions","seq":5}
-{"event":{"grams":0.7,"source":"scale","target_grams":120.0,"ts_mono":3.7,"ts_wall":1700000003.7,"type":"pour_progress"},"kind":"event","seq":6}
+{"event":{"eta_s":9.8,"grams":12.4,"rate_g_s":11.0,"source":"scale","target_grams":120.0,"ts_mono":4.1,"ts_wall":1700000004.1,"type":"pour_progress"},"kind":"event","seq":6}
 {"actions":[],"kind":"actions","seq":6}
-{"event":{"grams":8.9,"source":"scale","target_grams":120.0,"ts_mono":4.0,"ts_wall":1700000004.0,"type":"pour_progress"},"kind":"event","seq":7}
+{"event":{"eta_s":3.9,"grams":21.2,"rate_g_s":25.4,"source":"scale","target_grams":120.0,"ts_mono":4.4,"ts_wall":1700000004.4,"type":"pour_progress"},"kind":"event","seq":7}
 {"actions":[],"kind":"actions","seq":7}
-{"event":{"grams":18.5,"source":"scale","target_grams":120.0,"ts_mono":4.3,"ts_wall":1700000004.3,"type":"pour_progress"},"kind":"event","seq":8}
+{"event":{"eta_s":3.0,"grams":29.9,"rate_g_s":29.8,"source":"scale","target_grams":120.0,"ts_mono":4.7,"ts_wall":1700000004.7,"type":"pour_progress"},"kind":"event","seq":8}
 {"actions":[],"kind":"actions","seq":8}
-{"event":{"grams":27.0,"source":"scale","target_grams":120.0,"ts_mono":4.6,"ts_wall":1700000004.6,"type":"pour_progress"},"kind":"event","seq":9}
+{"event":{"eta_s":2.6,"grams":39.5,"rate_g_s":30.4,"source":"scale","target_grams":120.0,"ts_mono":5.0,"ts_wall":1700000005.0,"type":"pour_progress"},"kind":"event","seq":9}
 {"actions":[],"kind":"actions","seq":9}
-{"event":{"grams":36.3,"source":"scale","target_grams":120.0,"ts_mono":4.9,"ts_wall":1700000004.9,"type":"pour_progress"},"kind":"event","seq":10}
+{"event":{"eta_s":2.4,"grams":48.3,"rate_g_s":30.3,"source":"scale","target_grams":120.0,"ts_mono":5.3,"ts_wall":1700000005.3,"type":"pour_progress"},"kind":"event","seq":10}
 {"actions":[],"kind":"actions","seq":10}
-{"event":{"grams":46.0,"source":"scale","target_grams":120.0,"ts_mono":5.2,"ts_wall":1700000005.2,"type":"pour_progress"},"kind":"event","seq":11}
+{"event":{"eta_s":2.8,"grams":50.0,"rate_g_s":24.9,"source":"scale","target_grams":120.0,"ts_mono":5.6,"ts_wall":1700000005.6,"type":"pour_progress"},"kind":"event","seq":11}
 {"actions":[],"kind":"actions","seq":11}
-{"event":{"grams":49.9,"source":"scale","target_grams":120.0,"ts_mono":5.5,"ts_wall":1700000005.5,"type":"pour_progress"},"kind":"event","seq":12}
+{"event":{"grams":50.2,"source":"scale","ts_mono":5.9,"ts_wall":1700000005.9,"type":"weight_stable"},"kind":"event","seq":12}
 {"actions":[],"kind":"actions","seq":12}
-{"event":{"grams":50.1,"source":"scale","ts_mono":5.9,"ts_wall":1700000005.9,"type":"weight_stable"},"kind":"event","seq":13}
-{"actions":[],"kind":"actions","seq":13}
-{"event":{"source":"scale","ts_mono":6.4,"ts_wall":1700000006.4,"type":"scale_disconnected"},"kind":"event","seq":14}
-{"actions":[{"code":"scale_disconnected","data":{"step_id":"flour"},"message":"Scale stopped reporting","type":"log_note"},{"key":"scale_lost","priority":40,"text":"I've lost the scale. Check its connection, or say done once the all-purpose flour is in.","type":"speak"}],"kind":"actions","seq":14}
-{"event":{"confidence":0.872,"intent":"done","slot":null,"source":"voice","text":"done, it's all in","ts_mono":9.0,"ts_wall":1700000009.0,"type":"voice_command","value":null},"kind":"event","seq":15}
-{"actions":[{"type":"stop_weight_tracking"},{"code":"user_confirmed_weight","data":{"phase":"pouring","poured_g":49.9,"target_g":120.0},"message":"User accepted the amount without the scale reaching target","type":"log_note"},{"key":"user_confirmed_weight","priority":20,"text":"Okay, I'll take your word for it.","type":"speak"},{"instruction_text":"Add 1/2 cup (99 g) sugar.","order":2,"step_id":"sugar","total_steps":8,"type":"show_step"},{"key":"step","priority":30,"text":"Next, 99 grams of granulated sugar. I can't weigh this one because the scale isn't connected, so just say done when it's in.","type":"speak"}],"kind":"actions","seq":15}
-{"event":{"source":"scale","ts_mono":16.0,"ts_wall":1700000016.0,"type":"scale_reconnected"},"kind":"event","seq":16}
-{"actions":[{"code":"scale_reconnected","data":{},"message":"Scale reporting again","type":"log_note"},{"key":"scale_back","priority":20,"text":"The scale is back.","type":"speak"}],"kind":"actions","seq":16}
-{"event":{"grams":50.0,"source":"scale","ts_mono":16.5,"ts_wall":1700000016.5,"type":"weight_stable"},"kind":"event","seq":17}
-{"actions":[],"kind":"actions","seq":17}
-{"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"finished","ts_mono":18.0,"ts_wall":1700000018.0,"type":"voice_command","value":null},"kind":"event","seq":18}
-{"actions":[{"instruction_text":"Add 1/4 teaspoon table salt.","order":3,"step_id":"salt","total_steps":8,"type":"show_step"},{"key":"step","priority":30,"text":"Add 1/4 teaspoon of table salt. I can't weigh this one because 1.5 grams is below what the scale can measure reliably, so just say done when it's in.","type":"speak"}],"kind":"actions","seq":18}
+{"event":{"source":"scale","ts_mono":6.4,"ts_wall":1700000006.4,"type":"scale_disconnected"},"kind":"event","seq":13}
+{"actions":[{"code":"scale_disconnected","data":{"step_id":"flour"},"message":"Scale stopped reporting","type":"log_note"},{"key":"scale_lost","priority":40,"text":"I've lost the scale. Check its connection, or say done once the all-purpose flour is in.","type":"speak"}],"kind":"actions","seq":13}
+{"event":{"confidence":0.872,"intent":"done","slot":null,"source":"voice","text":"done, it's all in","ts_mono":9.0,"ts_wall":1700000009.0,"type":"voice_command","value":null},"kind":"event","seq":14}
+{"actions":[{"type":"stop_weight_tracking"},{"code":"user_confirmed_weight","data":{"phase":"pouring","poured_g":50.0,"target_g":120.0},"message":"User accepted the amount without the scale reaching target","type":"log_note"},{"key":"user_confirmed_weight","priority":20,"text":"Okay, I'll take your word for it.","type":"speak"},{"instruction_text":"Add 1/2 cup (99 g) sugar.","order":2,"step_id":"sugar","total_steps":8,"type":"show_step"},{"key":"step","priority":30,"text":"Next, 99 grams of granulated sugar. I can't weigh this one because the scale isn't connected, so just say done when it's in.","type":"speak"}],"kind":"actions","seq":14}
+{"event":{"source":"scale","ts_mono":16.0,"ts_wall":1700000016.0,"type":"scale_reconnected"},"kind":"event","seq":15}
+{"actions":[{"code":"scale_reconnected","data":{},"message":"Scale reporting again","type":"log_note"},{"key":"scale_back","priority":20,"text":"The scale is back.","type":"speak"}],"kind":"actions","seq":15}
+{"event":{"grams":50.0,"source":"scale","ts_mono":16.5,"ts_wall":1700000016.5,"type":"weight_stable"},"kind":"event","seq":16}
+{"actions":[],"kind":"actions","seq":16}
+{"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"finished","ts_mono":18.0,"ts_wall":1700000018.0,"type":"voice_command","value":null},"kind":"event","seq":17}
+{"actions":[{"instruction_text":"Add 1/4 teaspoon table salt.","order":3,"step_id":"salt","total_steps":8,"type":"show_step"},{"key":"step","priority":30,"text":"Add 1/4 teaspoon of table salt. I can't weigh this one because 1.5 grams is below what the scale can measure reliably, so just say done when it's in.","type":"speak"}],"kind":"actions","seq":17}
