@@ -61,7 +61,7 @@ def make() -> tuple[FakeClock, VoiceSessionRegistry, dict[str, RecordingConsumer
     clock = FakeClock()
     consumers: dict[str, RecordingConsumer] = {}
 
-    def factory(outbox: Outbox, sid: str) -> RecordingConsumer:
+    def factory(outbox: Outbox, sid: str, options: dict[str, str]) -> RecordingConsumer:
         consumers[sid] = RecordingConsumer(outbox)
         return consumers[sid]
 

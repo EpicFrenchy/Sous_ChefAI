@@ -72,8 +72,25 @@ Plan: browser capture with AEC/NS/AGC, 16 kHz PCM over WebSocket, VAD, STT, inte
     - 16 unit and integration tests: full duplex ignores "skip" while speaking but honors "stop"; half duplex hears nothing during playback; echoed assistant text is dropped; push-to-talk; self-test for leaky and clean mics.
     - A browser self-test plumbing test. Fake mic only: real AEC can't be tested headless.
 
-## In progress
-- V7 Noise harness and V7b latency
+## In progress: RESUME HERE (paused for usage limits)
+Branch `wip/voice-v7-v8` holds drafts that are **not yet verified**. `main` stops at V6 (green).
+
+- **V7/V7b (drafted, run started):** `backend/app/voice/harness.py`, `scripts/noise_harness.py`, `backend/tests/unit/test_harness.py`, `make voice-report`.
+  - The test user voice is now deterministic (Piper noise scales zeroed). This was found because the same clips gave different accuracy across runs.
+  - A full run (48 phrases × 17 conditions, plus tuning experiments) was started in the background. When it finishes, `docs/voice_report.md` is regenerated. If it isn't there, rerun `make voice-report`.
+  - Next: read the report, fill the "Noise / latency" section of `docs/voice_choices.md` with the real numbers, and tune if latency p50 ≥ 1.5 s (end silence 500→400 is the first lever).
+- **V8 (partly drafted):**
+  - Done: `backend/app/voice/session.py` (`VoiceSession`: pipeline → bus → engine → speech queue; ordered action pump; optional recording).
+  - Done: transport `ConsumerFactory` now takes connection options (`?recipe=`); `ws.py` rejects unknown recipes; `main.py` builds a `VoiceSession` per connection.
+  - Still to do:
+    1. Fix the import order in `app/api/main.py` (ruff).
+    2. Write tests for `VoiceSession` (fake STT/TTS) and the privacy test (no audio files unless `SESSION_RECORDING=true`).
+    3. Add `say_audio:`/`audio:` timeline inputs to the scenario DSL, plus an offline voice path in `Simulation`.
+    4. Add console `--audio-script`.
+    5. Add a cookie end-to-end scenario driven by TTS audio (marker `models`).
+    6. Add a browser e2e test with fake-mic WAV commands (`--use-file-for-fake-audio-capture=...%noloop`).
+    7. Write `docs/voice_privacy.md` and `docs/dev_https.md`.
+    8. Update CLAUDE.md, then `make ci` and `make fe-ci`, and merge to `main`.
 
 ## Next (later prompts)
 - Real adapters behind the existing interfaces: HX711 serial scale, OpenCV ArUco and mixing features, STT/TTS.

@@ -23,6 +23,12 @@ async def voice_ws(ws: WebSocket) -> None:
     """One browser tab's voice connection."""
     await ws.accept()
     registry = get_registry(ws)
+    options = dict(ws.query_params)
+    check = getattr(ws.app.state, "recipe_check", None)
+    if check is not None and "recipe" in options and not check(options["recipe"]):
+        await ws.send_text(dumps({"type": "error", "code": "unknown_recipe", "message": options["recipe"], "fatal": True}))
+        await ws.close(code=4000)
+        return
 
     async def send_json(msg: dict[str, object]) -> None:
         await ws.send_text(dumps(msg))
@@ -30,7 +36,7 @@ async def voice_ws(ws: WebSocket) -> None:
     async def send_bytes(data: bytes) -> None:
         await ws.send_bytes(data)
 
-    handler = VoiceConnectionHandler(registry, send_json, send_bytes)
+    handler = VoiceConnectionHandler(registry, send_json, send_bytes, options)
 
     async def close() -> None:
         with contextlib.suppress(Exception):
