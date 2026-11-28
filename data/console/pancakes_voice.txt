@@ -10,13 +10,13 @@ say: done
 :fill
 :show
 :fill
-:mix 20
+:mix 30
 say: done
 :fill
 say: repeat that
 say: done
 :fill
-:mix 25
+:mix 30
 say: how much time is left
 :wait 300
 :wait 120

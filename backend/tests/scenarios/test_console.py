@@ -86,4 +86,6 @@ def test_console_voice_only_pancakes() -> None:
     con = asyncio.run(run_console(load_recipe(find_recipe("pancakes")), lines, out=out, audio=True))
     text = out.getvalue()
     assert con.ended, text
-    assert "🎙 heard: 'How much time is left?'" in text
+    # Whisper's punctuation varies ("left?" / "left," / "left."): check the words and the answer.
+    assert "🎙 heard: 'How much time is left" in text
+    assert "seconds left" in text or "minutes left" in text or "minute left" in text
