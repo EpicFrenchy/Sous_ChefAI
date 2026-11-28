@@ -173,8 +173,29 @@ Plan: replace the simulated sensors with real ones, in order of reliability (sca
   - Engine interface (additive): `ContainerRemoved(tag_id)`, which the engine ignores. It's logged only, and `last_wrong` is kept so a later "no, this is X" override still logs what was detected. **Deviation from the plan, which said it would clear `last_wrong`**: clearing it would lose that log context. `ContainerPresented` gains an optional `confidence` (the window fraction).
   - Verified with 31 tests on synthetic images, video and the PDF. A recorded-video test skips with a message until `data/fixtures/vision/*.mp4` exists. Not verified: real webcam footage and printed markers.
 
+- **H5 Packaged items and "what is this?"** (done; optional, off by default)
+  - `app/vision/packaged.py` (`VISION_PACKAGED_ITEMS` + `VISION_PACKAGED_MODEL`):
+    - YOLOv8 ONNX inference with letterbox and NMS;
+    - N-of-M smoothing (4 of 6 frames at ≥ 0.5);
+    - persistent-low-confidence detection (3 s);
+    - a pipeline processor.
+  - `app/vision/identify.py`, `ItemIdentifier`, answers "what is this?" from, in order:
+    1. the presented marker;
+    2. the detector;
+    3. an on-demand Claude vision fallback, which sends one centre crop. It's cached by dHash and rate-limited to one call per 10 s and 30 per session; persistent low confidence only prefetches. Its model is `claude-opus-5-5` at low effort, with server-side refusal fallbacks.
+
+    Answers come from new templates (`WHAT_IS_THIS_*`) and become a `QuestionAnswered` event, so the engine is unchanged.
+  - Voice: a tight `WHAT_IS_THIS` rule ("what is this flour for" stays a cooking question). `IntentRouter(identifier=...)` routes it without the LLM intent classifier.
+  - `tools/dataset/`:
+    - `capture.py` (variety prompts, negatives);
+    - `LABELING.md` (CVAT/Roboflow, YOLO export, split by session);
+    - `train.py` (Ultralytics, an optional install, with augmentation and ONNX export);
+    - `evaluate.py`, built on `app/vision/packaged_eval.py` (per-class P/R at IoU 0.5 plus a confusion matrix, written to `docs/packaged_eval.md`).
+  - `docs/licenses.md` (Ultralytics is AGPL-3.0; YOLOX and RT-DETR are Apache-2.0) and `docs/packaged_items.md`.
+  - Verified with 15 tests using fakes. **Not done: no dataset, no trained model, and no real API call** (no key).
+
 ## In progress
-- H5 Packaged item detection (optional).
+- H6 Mixing-done detector.
 
 ## Next (later prompts)
 - React cooking UI on top of `frontend/src/voice/` (the debug page exists).

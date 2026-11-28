@@ -197,3 +197,13 @@ def render_template(
         if grams is not None:
             values["grams"] = fmt_grams(grams)
     return template.format_map(values)
+
+
+# "What is this?" answers (spoken via QuestionAnswered; the label comes from the container
+# registry, the packaged-item detector, or a short LLM noun phrase).
+WHAT_IS_THIS_MARKER = "That's the {label} container."
+WHAT_IS_THIS_PACKAGED = "That looks like {label}."
+WHAT_IS_THIS_GUESS = "I think that's {label}, but I can't be sure."
+WHAT_IS_THIS_UNKNOWN = (
+    "I can't tell what that is. Hold it up closer to the camera, or just tell me what it is."
+)

@@ -265,6 +265,16 @@ _QUESTION = [
 ]
 
 
+#: "What is this?" is answered from the camera (``app/vision/identify.py``), not by the engine.
+WHAT_IS_THIS = re.compile(
+    r"^(?:(?:hey |so )?what(?:s| is) (?:this|that|it)(?: (?:thing|one|container|package|item))?"
+    r"(?: (?:here|i am holding|im holding))?|what am i holding(?: up)?|what do you see|"
+    r"can you (?:see|tell) what (?:this|that) is|do you know what (?:this|that) is)"
+    r"(?: please)?$"
+)
+IDENTIFY_SLOT = "identify"
+
+
 _LEADING_FILLER = re.compile(r"^(?:(?:um+|uh+|er+|erm|so|well|okay|oh|hmm+)\s+)+")
 
 
@@ -299,6 +309,10 @@ def _structured(norm: str) -> ParsedIntent | None:
     if m:
         label = (m.group("label") or "").strip() or None
         return ParsedIntent(Intent.CANCEL_TIMER, slot=label, matched="cancel timer")
+    if WHAT_IS_THIS.search(norm):
+        return ParsedIntent(
+            Intent.OTHER_QUESTION, slot=IDENTIFY_SLOT, confidence=0.9, matched="what is this"
+        )
     for q in _QUESTION:
         if q.search(norm):
             return ParsedIntent(Intent.OTHER_QUESTION, confidence=0.9, matched=q.pattern)

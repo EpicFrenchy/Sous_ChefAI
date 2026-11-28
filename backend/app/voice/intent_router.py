@@ -19,13 +19,23 @@ import logging
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from rapidfuzz import fuzz
 
 from app.domain.events import EventBase, Intent, QuestionAnswered
 from app.domain.recipe import Recipe, Step
-from app.voice.intents import ParsedIntent, command_from, normalize, parse_intent
+from app.voice.intents import (
+    IDENTIFY_SLOT,
+    ParsedIntent,
+    command_from,
+    normalize,
+    parse_intent,
+)
 from app.voice.llm_fallback import ClaudeIntentFallback
+
+if TYPE_CHECKING:
+    from app.vision.identify import ItemIdentifier
 
 log = logging.getLogger(__name__)
 
@@ -102,8 +112,11 @@ class IntentRouter:
         llm: ClaudeIntentFallback | None = None,
         context: Context | None = None,
         echo: SelfHearingFilter | None = None,
+        identifier: ItemIdentifier | None = None,
     ) -> None:
         self.llm = llm
+        #: Answers "what is this?" from the camera (optional).
+        self.identifier = identifier
         self.context = context or (lambda: (None, None))
         self.echo = echo or SelfHearingFilter()
 
@@ -116,6 +129,14 @@ class IntentRouter:
             return RouteResult(p, [], False, "self_hearing")
         parsed = parse_intent(text)
         llm_ms = None
+        if parsed.slot == IDENTIFY_SLOT and parsed.intent is Intent.OTHER_QUESTION:
+            if assistant_speaking:
+                return RouteResult(parsed, [], False, "assistant_speaking")
+            if self.identifier is not None:
+                answer = await self.identifier.answer(text)
+                return RouteResult(parsed, [answer], True, "identified")
+            # No camera: the engine's deterministic reply for questions it cannot answer.
+            return RouteResult(parsed, [command_from(parsed, text, stt_confidence)], True, "ok")
         if parsed.intent in (Intent.UNKNOWN, Intent.OTHER_QUESTION) and self.llm is not None:
             recipe, step = self.context()
             res = await self.llm.classify(text, recipe, step)

@@ -20,7 +20,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/engine` | **Pure** dialogue state machine `step(state, event, now)`. No I/O. |
 | `backend/app/events` | Async typed event bus, Clock abstraction (real + fake) |
 | `backend/app/sensors` | `base.py` (Scale, ScaleReading), `sim_scale.py`, `processing.py` (median+EMA, stability, drift, bump), `pour.py` (rate/ETA, target events), `weight_tracker.py` (readings → weight events), `protocol.py` (firmware NDJSON parser), `source.py` (ScaleSource: simulated, recorded, BLE stub), `serial_scale.py` (USB serial, auto-detect, reconnect), `emulator.py` (firmware stand-in), `cli.py` |
-| `backend/app/vision` | `camera.py` (CameraSource: webcam, video file, browser stream), `camera_protocol.py` (`/ws/camera` codec), `pipeline.py` (off-loop processing, motion gate, adaptive fps, latency), `markers.py` (ArUco detector, ContainerRecognizer, registry), `markers_cli.py`, `synthetic.py` (rendered test frames), mixing detector, simulators |
+| `backend/app/vision` | `camera.py` (CameraSource: webcam, video file, browser stream), `camera_protocol.py` (`/ws/camera` codec), `pipeline.py` (off-loop processing, motion gate, adaptive fps, latency), `markers.py` (ArUco detector, ContainerRecognizer, registry), `markers_cli.py`, `synthetic.py` (rendered test frames), `packaged.py` + `packaged_eval.py` (optional YOLO ONNX detector, off by default), `identify.py` ("what is this?": marker → detector → on-demand Claude vision), mixing detector, simulators |
 | `backend/app/voice` | Voice pipeline. `protocol.py`/`transport.py` (WebSocket), `vad.py`/`endpointer.py`, `stt/` (faster-whisper, Deepgram, fake), `intents.py` (rules) + `llm_fallback.py` (Claude, optional) + `intent_router.py` (self-hearing, barge-in), `tts/` (Piper, Deepgram, cache), `normalize.py`, `speech_queue.py`, `turns.py`, `selftest.py`, `pipeline.py`, `session.py` (wires it all to the engine), `harness.py` (noise/latency benchmark) |
 | `backend/app/runtime.py` | Edge runtime: wires bus + engine, executes actions (timers, tracking) |
 | `backend/app/scenarios` | `Simulation` harness (FakeClock + all simulators), YAML scenario DSL and runner; `voice_input.py` = simulated mic through the real VAD/STT/intent stages (`say_audio:` / `audio:` inputs) |
@@ -29,7 +29,8 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/console` | Terminal dev console (text as the voice channel) |
 | `backend/app/api` | FastAPI app: `/health`, voice WebSocket `/ws/voice` (`ws.py`), camera WebSocket `/ws/camera` (`camera_ws.py`), serves `frontend/dist` |
 | `backend/tests` | `unit/`, `property/` (hypothesis), `scenarios/` (YAML + console e2e), `golden/` (replay), `browser/` (real Chromium, fake mic; marker `browser`) |
-| `scripts/` | `export_schemas.py`, `make_golden.py` |
+| `scripts/` | `export_schemas.py`, `make_golden.py`, `make_scale_fixtures.py`, `make_markers.py`, `marker_sweep.py` |
+| `tools/dataset/` | Optional packaged-item dataset capture, labeling guide, training (Ultralytics, not a dependency), evaluation |
 | `data/` | `densities.json`, `recipes/`, `scenarios/` (YAML), `golden/` (replay logs), `console/` (console demo scripts), `fixtures/scale/` (recorded-format scale logs + the firmware protocol test vector), `containers.json` (marker id → container) |
 | `docs/` | `architecture.md`, `engine_rules.md`, JSON schemas, density and recipe TODOs; voice: `voice_protocol.md`, `voice_choices.md`, `voice_report.md` (generated), `voice_privacy.md`, `dev_https.md` |
 | `frontend/` | Vite + TypeScript. `src/voice/` is the framework-agnostic browser voice module (capture, resampler, framer, protocol, connection, player); `debug.html` is the voice debug page |
@@ -63,6 +64,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 - Camera protocol changes go in `docs/camera_protocol.md`, `app/vision/camera_protocol.py` and `frontend/src/camera/protocol.ts` (shared vector `data/fixtures/camera_frame_vector.json`).
 - Voice protocol changes go in `docs/voice_protocol.md` and both codecs (`app/voice/protocol.py`, `frontend/src/voice/protocol.ts`), which share a test vector.
 - Raw user audio and camera frames are never written to disk unless session recording is enabled.
+- LLMs (vision included) are never called continuously: on demand, cached, rate-limited, behind credentials.
 - Densities and recipe numbers must be cited; unsure values carry `needs_verification` and go into `docs/density_todo.md` / `docs/recipe_todo.md`.
 
 ## Milestone workflow
