@@ -256,10 +256,58 @@ Plan: replace the simulated sensors with real ones, in order of reliability (sca
   - Verified with 19 fusion tests plus 5 scenarios.
   - CI note: H5's run failed in `voice-models` (the voice-only demo's timing after H4's slower container confirmation). Fixed in H6, which is green.
 
+- **H8 Integration tests and the sensor dashboard** (done)
+  - `app/dashboard/live.py`, `LiveSession`, is the hardware integration on the real clock: scale source → fusion; camera → `VisionPipeline` [recognizer, mixing] → fusion → runtime/engine. A session log is written with signals. Commands come as text or from the dashboard's buttons.
+  - Tested end to end with the firmware emulator over the fake serial port and a paced synthetic camera: the container is recognized, the pour is weighed, "Stop.", and the next step begins.
+  - `/ws/sensors` (`mode=sim|live`) plus `frontend/sensors.html`:
+    - weight (raw, filtered, net) chart with the target line;
+    - progress bar with rate and ETA;
+    - camera preview with markers and the bowl ROI;
+    - mixing features chart;
+    - engine state;
+    - speech log;
+    - live-mode command buttons.
+  - `make sensors-dev SIM=1|0`.
+  - End-to-end tests:
+    - the full cookie recipe on simulators through fusion (completes, replays identically, `--signals` re-derives every weight and container event);
+    - a recorded-hardware test that skips with instructions until `data/fixtures/e2e/session.json` exists;
+    - a Playwright test of the dashboard (renders, updates, preview arrives, no page errors).
+  - The docs' manual hardware checklist is in `docs/hardware.md` (16 steps).
+  - Verified: 561 backend tests, 35 vitest, 8 browser tests, and `make fw-test`.
+
+### Sensor milestones: what's verified where
+- **Verified in this container (simulators, emulator, synthetic data)**:
+  - firmware logic: 75 native checks plus the protocol vector; the ESP32 build compiles both environments;
+  - serial driver against the emulator: auto-detect, reset noise, commands, unplug/replug, missing HX711;
+  - filtering, drift, bump, lift and disconnect on recorded-format fixtures;
+  - ArUco on rendered frames: rotation, 60° tilt, blur, noise, partial glare and occlusion, PDF re-detection;
+  - container timing (about 0.8 s), debounce and switching;
+  - camera pipeline mechanics: dropping, gating, adaptive rate, loss;
+  - mixing heuristic, tuner and labeling page on synthetic videos;
+  - "what is this?" routing and the vision fallback with fakes;
+  - all five race rules as scenarios;
+  - session log v3 and signal re-derivation;
+  - the live session end to end with the emulator and a synthetic camera;
+  - the dashboard in Chromium.
+- **Only verifiable with hardware or real footage**:
+  - HX711 noise, drift and creep, and the real calibration factor;
+  - watchdog behavior;
+  - USB VID:PID detection on your OS;
+  - webcam capture and auto-exposure;
+  - real marker distances and glare;
+  - mixing accuracy on real batters (**not tuned on real videos**);
+  - packaged-item detection (no dataset or model);
+  - the Claude vision fallback (no key);
+  - the recorded end-to-end test (no fixtures).
+
+  The checklist in `docs/hardware.md` covers each of these.
+
 ## In progress
-- H8 Integration tests and the sensor dashboard.
+- Nothing.
 
 ## Next (later prompts)
+- Run the manual hardware checklist (`docs/hardware.md`) once parts arrive; tune mixing on real videos; record `data/fixtures/e2e/` for the recorded end-to-end test.
+- One session for voice and sensors: `/ws/voice` and `LiveSession` each run their own engine today; merge them so voice commands and real sensors drive the same session.
 - React cooking UI on top of `frontend/src/voice/` (the debug page exists).
 - LLM recipe parsing, an ambiguous-intent fallback implementation (the `IntentFallback` hook exists), post-session notes.
 - Real-time console mode. The console runs on simulated time and advances with `:wait`. This differs from the plan, which mentioned `--realtime`.

@@ -7,7 +7,7 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
-      input: { index: "index.html", debug: "debug.html" },
+      input: { index: "index.html", debug: "debug.html", sensors: "sensors.html" },
     },
   },
   test: { environment: "node", include: ["src/**/*.test.ts"] },

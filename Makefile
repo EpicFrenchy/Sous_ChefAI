@@ -1,6 +1,6 @@
 .PHONY: setup test lint format typecheck dev console demo scenarios schemas validate-recipes golden ci \
 	fe-setup fe-test fe-lint fe-typecheck fe-build fe-ci test-browser voice-dev models audio-fixtures voice-report \
-	fw-test fw-build fw-vector
+	fw-test fw-build fw-vector sensors-dev
 
 BACKEND := backend
 UV := cd $(BACKEND) && uv run
@@ -111,3 +111,11 @@ fw-vector:
 # Compile for the ESP32 (both sample-rate variants). Needs PlatformIO.
 fw-build:
 	pio run -d firmware
+
+# --- sensor dashboard ---
+# http://localhost:8000/sensors.html  (SIM=1: the cookie recipe on simulators; otherwise live
+# hardware: SOUS_CHEF_SCALE_PORT=/dev/ttyUSB0|emulator, SOUS_CHEF_CAMERA=0|browser|none)
+SIM ?= 1
+sensors-dev: fe-build
+	cd $(BACKEND) && SOUS_CHEF_SENSORS=$(if $(filter 1,$(SIM)),sim,live) \
+		uv run uvicorn app.api.main:app --host 127.0.0.1 --port 8000

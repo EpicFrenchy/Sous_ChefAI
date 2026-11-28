@@ -122,4 +122,35 @@ you sent the command, the wiring is wrong, or the bar is touching something.
 - **Not food-safe by itself**: put the bowl on the platform; don't pour onto it directly.
 
 ## Manual hardware checklist
-See the checklist in `PROGRESS.md` (filled in at the end of the sensor milestones).
+None of these steps has been run yet: no hardware was available while the code was written.
+Each says what to check and what result to expect.
+
+**Scale**
+1. **Build and flash**: `pio run -d firmware -e esp32dev -t upload`, then `pio device monitor -d firmware`. Expect a `hello` line, then `"uncal":true` readings at 10 per second.
+2. **Missing chip**: unplug the HX711's DT wire. Expect exactly one `{"err":"HX711_NOT_FOUND"}` and no zero readings. Reconnect it: expect a reading with `"recovered":true`.
+3. **Port detection**: `cd backend && uv run python -m app.sensors.cli ports` lists the board (CP210x 10C4:EA60 or CH340 1A86:7523). `... cli info` connects without `--port`.
+4. **Calibration**: after 10–15 minutes of warm-up, run `... cli calibrate`. Zero the empty platform, add a known 500 g, then optionally 2000 g. `GET_CAL` should show `points: 2` and a scale factor in the hundreds of counts per gram.
+5. **Accuracy and stability**: run `... cli monitor`. A known weight should read within about 1–2 g, and "STABLE" should appear within about a second of setting it down. Leave it for 10 minutes and note the drift; compensation should keep net within about 1 g.
+6. **Bump and lift**: press the bowl briefly; no pour events should appear. Lift the bowl and put it back; expect `BowlLifted` then `BowlReplaced`.
+7. **Unplug USB mid-stream**: within 1.5 s expect "no data", then reconnection with backoff when it's plugged back in. `info` shows `reconnects: 1`.
+8. **Pour to target (acceptance)**:
+   1. Run `make sensors-dev SIM=0` with `SOUS_CHEF_CAMERA=0`, open http://localhost:8000/sensors.html and press Start.
+   2. Hold up the flour container, then pour.
+   3. Expect progress, a falling ETA and "Stop." within the step's tolerance. Note how many grams you overshoot after hearing "Stop".
+
+**Camera and markers**
+
+9. Print `scripts/make_markers.py --size-mm 50` at 100% and measure the black square: 50 mm.
+10. **Recognition (acceptance)**: run `uv run python -m app.vision.markers_cli --camera 0`. Hold the flour container where you cook. It should be presented within 1–2 s, and the reported size should be at least 50 px. Show sugar while flour is expected; the dashboard should say "That's granulated sugar. Please get the all-purpose flour." once.
+11. **Glare and angle**: try under the hood light, tilted 45°, and moving. Note any failures (`docs/markers.md` expects full glare to fail).
+12. **Camera loss**: cover or unplug the camera during a container step. Expect "I can't see the camera..." once; "continue" then starts a weighed pour.
+
+**Mixing (heuristic)**
+
+13. Record at least 5 videos of one mixing step from the real camera position into `data/mixing_videos/`. Label them with `python -m app.vision.tune_mixing serve`, then run `tune --recipe ... --step ... --write`. Report the leave-one-out error from `docs/mixing_tuning_report.md`.
+14. Mix with the tuned parameters on the dashboard. Note when "well mixed" is said compared with your own judgement, and try a lighting change mid-mix.
+
+**Whole session and logs**
+
+15. Run a full cookie session with `SESSION_LOG_DIR` set, or a live session with a log. Then run `python -m app.storage.replay --signals <log>`; expect "SIGNALS: OK" and "replayed identically".
+16. Save one scale recording (`cli monitor --record`) and one container video as `data/fixtures/e2e/` (see `tests/scenarios/test_e2e_sensors.py`) to turn on the recorded end-to-end test.

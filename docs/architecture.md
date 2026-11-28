@@ -124,6 +124,17 @@ heartbeats during outages; `WeightTracker` turns them into weight events. Hardwa
 calibration: `docs/hardware.md`. Without hardware, `SimulatedScale` (harness) or the firmware
 emulator (`app/sensors/emulator.py`, `cli --sim`) stand in.
 
+## Sensors end to end
+`SensorFusion` (`app/fusion/hub.py`) is the only path from sensors to the engine, in simulation
+and on hardware. `LiveSession` (`app/dashboard/live.py`) wires the hardware path on the real
+clock:
+- `SerialScale` (or the firmware emulator) feeds the fusion layer;
+- the webcam feeds `VisionPipeline` with `ContainerRecognizer` and `CameraMixingDetector`;
+- fusion feeds the runtime and the engine.
+
+`/ws/sensors` streams it, or a simulated cookie session, to `frontend/sensors.html`
+(`make sensors-dev SIM=1|0`). Race rules and log signal rates: `docs/engine_rules.md` §8.
+
 ## Not built yet
-OpenCV camera drivers, the React cooking UI (the voice debug page exists),
+The React cooking UI (the voice and sensor debug pages exist),
 and LLM-based recipe parsing and post-session notes. Each slots in behind an existing interface.

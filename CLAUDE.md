@@ -23,18 +23,19 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/vision` | `camera.py` (CameraSource: webcam, video file, browser stream), `camera_protocol.py` (`/ws/camera` codec), `pipeline.py` (off-loop processing, motion gate, adaptive fps, latency), `markers.py` (ArUco detector, ContainerRecognizer, registry), `markers_cli.py`, `synthetic.py` (rendered test frames), `packaged.py` + `packaged_eval.py` (optional YOLO ONNX detector, off by default), `identify.py` ("what is this?": marker → detector → on-demand Claude vision), `mixing_features.py` + `mixing.py` (MixingCore heuristic, sim and camera adapters), `mixing_synth.py`, `tune_mixing.py` (per-recipe tuning + labeling page), simulators |
 | `backend/app/voice` | Voice pipeline. `protocol.py`/`transport.py` (WebSocket), `vad.py`/`endpointer.py`, `stt/` (faster-whisper, Deepgram, fake), `intents.py` (rules) + `llm_fallback.py` (Claude, optional) + `intent_router.py` (self-hearing, barge-in), `tts/` (Piper, Deepgram, cache), `normalize.py`, `speech_queue.py`, `turns.py`, `selftest.py`, `pipeline.py`, `session.py` (wires it all to the engine), `harness.py` (noise/latency benchmark) |
 | `backend/app/fusion` | `hub.py` (`SensorFusion`: the only path from sensors to the engine; race rules), `signals.py` (log v3 signal rates), `rederive.py` (`replay --signals`) |
+| `backend/app/dashboard` | `feed.py` (dashboard snapshots), `sim.py` (simulated session + synthetic preview), `live.py` (`LiveSession`: real scale + camera → fusion → engine) |
 | `backend/app/runtime.py` | Edge runtime: wires bus + engine, executes actions (timers, tracking) |
 | `backend/app/scenarios` | `Simulation` harness (FakeClock + all simulators), YAML scenario DSL and runner; `voice_input.py` = simulated mic through the real VAD/STT/intent stages (`say_audio:` / `audio:` inputs) |
 | `backend/app/storage` | JSONL session log and replayer |
 | `backend/app/recipes` | Recipe loading and validator CLI |
 | `backend/app/console` | Terminal dev console (text as the voice channel) |
-| `backend/app/api` | FastAPI app: `/health`, voice WebSocket `/ws/voice` (`ws.py`), camera WebSocket `/ws/camera` (`camera_ws.py`), serves `frontend/dist` |
+| `backend/app/api` | FastAPI app: `/health`, voice WebSocket `/ws/voice` (`ws.py`), camera WebSocket `/ws/camera` (`camera_ws.py`), sensor dashboard `/ws/sensors` (`sensors_ws.py`), serves `frontend/dist` |
 | `backend/tests` | `unit/`, `property/` (hypothesis), `scenarios/` (YAML + console e2e), `golden/` (replay), `browser/` (real Chromium, fake mic; marker `browser`) |
 | `scripts/` | `export_schemas.py`, `make_golden.py`, `make_scale_fixtures.py`, `make_markers.py`, `marker_sweep.py` |
 | `tools/dataset/` | Optional packaged-item dataset capture, labeling guide, training (Ultralytics, not a dependency), evaluation |
 | `data/` | `densities.json`, `recipes/`, `scenarios/` (YAML), `golden/` (replay logs), `console/` (console demo scripts), `fixtures/scale/` (recorded-format scale logs + the firmware protocol test vector), `containers.json` (marker id → container) |
-| `docs/` | `architecture.md`, `engine_rules.md`, JSON schemas, density and recipe TODOs; voice: `voice_protocol.md`, `voice_choices.md`, `voice_report.md` (generated), `voice_privacy.md`, `dev_https.md` |
-| `frontend/` | Vite + TypeScript. `src/voice/` is the framework-agnostic browser voice module (capture, resampler, framer, protocol, connection, player); `debug.html` is the voice debug page |
+| `docs/` | `architecture.md`, `engine_rules.md`, JSON schemas, density and recipe TODOs; sensors: `hardware.md` (+ manual checklist), `scale_protocol.md`, `camera_protocol.md`, `markers.md`, `marker_sweep.md`, `mixing_detector.md`, `mixing_tuning_report.md`, `packaged_items.md`, `licenses.md`; voice: `voice_protocol.md`, `voice_choices.md`, `voice_report.md` (generated), `voice_privacy.md`, `dev_https.md` |
+| `frontend/` | Vite + TypeScript. `src/voice/` is the framework-agnostic browser voice module (capture, resampler, framer, protocol, connection, player); `debug.html` is the voice debug page; `sensors.html` + `src/sensors.ts` the sensor dashboard; `src/camera/` the browser camera stream |
 | `firmware/` | ESP32 + HX711 scale firmware (PlatformIO). `lib/scale_core/scale_core.h` holds all logic (native g++ tests in `test/`); `src/main.cpp` is hardware glue |
 
 ## Commands (run from repo root)
@@ -49,6 +50,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 - Frontend: `make fe-ci` (typecheck, lint, vitest, build), `make test-browser` (Chromium with fake mic), `make voice-dev` (serve the debug page at http://localhost:8000/debug.html)
 - Voice: `make models` (download Whisper + Piper into `~/.cache/sous_chef/models`), `make voice-report` (noise + latency benchmark → `docs/voice_report.md`), `make audio-fixtures`
 - Voice-only console: `cd backend && uv run python -m app.console --recipe pancakes --audio --script ../data/console/pancakes_voice.txt`
+- Sensor dashboard: `make sensors-dev SIM=1` (simulated) or `SIM=0` with `SOUS_CHEF_SCALE_PORT`/`SOUS_CHEF_CAMERA` → http://localhost:8000/sensors.html
 - Mixing: `uv run python -m app.vision.tune_mixing serve` (label videos in `data/mixing_videos/`), `... tune [--recipe R --step S --write]` (→ `docs/mixing_tuning_report.md`)
 - Markers: `uv run python ../scripts/make_markers.py --size-mm 50` (printable PDF), `../scripts/marker_sweep.py` (→ `docs/marker_sweep.md`), `python -m app.vision.markers_cli --camera 0`
 - Scale: `make fw-test` (native firmware tests + protocol vector), `make fw-build` (PlatformIO), `make fw-vector`; `cd backend && uv run python -m app.sensors.cli monitor|tare|calibrate|ports [--sim]`; fixtures: `uv run python ../scripts/make_scale_fixtures.py`

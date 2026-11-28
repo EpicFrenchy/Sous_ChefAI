@@ -265,20 +265,39 @@ class VideoFileSource:
 
 
 class ArraySource:
-    """Frames from memory at a fixed rate, timestamps ``i / fps`` (tests, synthetic video)."""
+    """Frames from memory at a fixed rate, timestamps ``i / fps`` (tests, synthetic video).
 
-    def __init__(self, images: Iterable[Image], fps: float = 10.0, t0: float = 0.0) -> None:
+    With a ``clock`` the frames are paced in real time and stamped with the clock, like a
+    camera; ``delay_s`` waits before the first one.
+    """
+
+    def __init__(
+        self,
+        images: Iterable[Image],
+        fps: float = 10.0,
+        t0: float = 0.0,
+        clock: Clock | None = None,
+        delay_s: float = 0.0,
+    ) -> None:
         self.images = images
         self.fps = fps
         self.t0 = t0
+        self.clock = clock
+        self.delay_s = delay_s
 
     def set_fps(self, fps: float) -> None:
         """Ignored: synthetic frames are fixed-rate."""
 
     async def frames(self) -> AsyncIterator[ImageFrame | None]:
-        """All frames, as fast as possible."""
+        """All frames (as fast as possible without a clock)."""
+        if self.clock is not None and self.delay_s:
+            await self.clock.sleep(self.delay_s)
         for i, img in enumerate(self.images):
-            yield ImageFrame(self.t0 + i / self.fps, i + 1, img, "array")
+            if self.clock is not None:
+                yield ImageFrame(self.clock.monotonic(), i + 1, img, "array")
+                await self.clock.sleep(1.0 / self.fps)
+            else:
+                yield ImageFrame(self.t0 + i / self.fps, i + 1, img, "array")
 
     async def close(self) -> None:
         """Nothing to release."""

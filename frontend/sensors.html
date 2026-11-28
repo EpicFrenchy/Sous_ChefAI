@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensor Dashboard</title>
+<style>
+  :root { --bg: #f7f6f2; --panel: #ffffff; --ink: #1f2328; --muted: #646a73; --line: #d9d7cf;
+          --accent: #2f6fb3; --warn: #b5541c; --ok: #2b8a3e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181b; --panel: #1f2226; --ink: #e8e6e1; --muted: #9aa0a6; --line: #33373c;
+            --accent: #6aa5e6; --warn: #e3894d; --ok: #63c27a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 12px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+  .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+  .big { font-size: 28px; font-variant-numeric: tabular-nums; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); }
+  .row b { color: var(--ink); font-weight: 600; }
+  canvas { width: 100%; height: 160px; display: block; }
+  img#preview { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #000; border-radius: 4px; }
+  .bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin: 8px 0; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .bar.over > div { background: var(--warn); }
+  ul#speech { list-style: none; margin: 0; padding: 0; }
+  ul#speech li { padding: 4px 0; border-bottom: 1px solid var(--line); }
+  ul#speech li small { color: var(--muted); margin-right: 6px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); font-size: 12px; }
+  .pill.bad { color: var(--warn); border-color: var(--warn); }
+  .pill.good { color: var(--ok); border-color: var(--ok); }
+  #controls button { font: inherit; padding: 6px 12px; margin: 2px; border-radius: 6px; border: 1px solid var(--line);
+                     background: var(--panel); color: var(--ink); cursor: pointer; }
+  #controls { display: none; }
+  #status { color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>Sous Chef sensors <span id="status">connecting…</span></h1>
+<div class="grid">
+  <section class="panel" id="weight-panel">
+    <h2>Scale</h2>
+    <div class="big"><span id="net">–</span> g <small id="target-label"></small></div>
+    <div class="bar" id="bar"><div></div></div>
+    <div class="row">
+      <span>gross <b id="filtered">–</b></span><span>raw <b id="raw">–</b></span>
+      <span>rate <b id="rate">–</b></span><span>ETA <b id="eta">–</b></span>
+      <span id="stable" class="pill">–</span><span id="scale-conn" class="pill">–</span>
+    </div>
+    <canvas id="wchart" width="600" height="160"></canvas>
+  </section>
+  <section class="panel">
+    <h2>Camera</h2>
+    <img id="preview" alt="camera preview with detected markers and bowl region">
+    <div class="row"><span>markers <b id="markers">–</b></span><span>presented <b id="presented">–</b></span>
+      <span id="cam" class="pill">–</span></div>
+  </section>
+  <section class="panel">
+    <h2>Mixing (heuristic)</h2>
+    <div class="row"><span>uniformity <b id="uni">–</b></span><span>flow <b id="flow">–</b></span>
+      <span>reference <b id="base">–</b></span><span>slope <b id="slope">–</b></span>
+      <span id="plateau" class="pill">–</span></div>
+    <canvas id="mchart" width="600" height="160"></canvas>
+  </section>
+  <section class="panel">
+    <h2>Engine</h2>
+    <div class="big" id="step">–</div>
+    <div id="steptext"></div>
+    <div class="row"><span>weight <b id="wphase">–</b></span><span>mix <b id="mphase">–</b></span>
+      <span>hold <b id="hold">–</b></span></div>
+    <div id="controls"><button data-c="start">Start</button><button data-c="done">Done</button>
+      <button data-c="continue">Continue</button><button data-c="wait">Wait</button>
+      <button data-c="skip">Skip</button><button data-c="repeat">Repeat</button></div>
+    <h2 style="margin-top:12px">Speech</h2>
+    <ul id="speech"></ul>
+  </section>
+</div>
+<script type="module" src="/src/sensors.ts"></script>
+</body>
+</html>

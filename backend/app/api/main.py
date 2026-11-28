@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.api.camera_ws import router as camera_router
+from app.api.sensors_ws import router as sensors_router
 from app.api.ws import router as ws_router
 from app.events.clock import RealClock
 from app.recipes.loader import find_recipe, load_recipe
@@ -69,6 +70,7 @@ def create_app(
 
     app.include_router(ws_router)
     app.include_router(camera_router)
+    app.include_router(sensors_router)
     if serve_frontend and FRONTEND_DIST.exists():
         app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")
     return app
