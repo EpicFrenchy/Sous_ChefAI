@@ -64,8 +64,16 @@ Plan: browser capture with AEC/NS/AGC, 16 kHz PCM over WebSocket, VAD, STT, inte
   - **`SpeechQueue`:** per-sentence playback units with browser playback reports (timeout fallback), the preemption, resume and stale rules, barge-in, rate and volume adjustment, speech listeners and metrics.
   - Rule refinement found by a test: an instruction arriving behind a queued cue no longer drops it ("Skipping this step." still plays before the next step).
 
+- **V6 Turn-taking and echo (done)**:
+  - `TurnManager` with full duplex, half duplex (gates mic during playback plus a 300 ms tail) and push-to-talk (release flushes the endpointer).
+  - Barge-in stops playback at once; only stop/wait, pause and repeat are honored while the assistant speaks. Speech-queue listeners feed turn state and the self-hearing filter.
+  - Echo self-test: chirp, mic recording in memory, cross-correlation and energy rise, then a mode recommendation. Settings messages switch modes.
+  - Tests:
+    - 16 unit and integration tests: full duplex ignores "skip" while speaking but honors "stop"; half duplex hears nothing during playback; echoed assistant text is dropped; push-to-talk; self-test for leaky and clean mics.
+    - A browser self-test plumbing test. Fake mic only: real AEC can't be tested headless.
+
 ## In progress
-- V6 Turn-taking and echo handling
+- V7 Noise harness and V7b latency
 
 ## Next (later prompts)
 - Real adapters behind the existing interfaces: HX711 serial scale, OpenCV ArUco and mixing features, STT/TTS.

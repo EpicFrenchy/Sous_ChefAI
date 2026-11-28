@@ -87,3 +87,24 @@ def test_transcript_through_the_browser(live_server, browser_factory) -> None:  
     texts = " ".join(page.evaluate("window.__voiceDebug.transcripts")).lower()
     assert "skip" in texts and "go back" in texts
     assert "stt" in page.evaluate("window.__voiceDebug.metrics")
+
+
+def test_echo_selftest_runs_in_browser(tmp_path: Path, live_server, browser_factory) -> None:  # type: ignore[no-untyped-def]
+    """Self-test tone is played by the browser player, playback is reported, a result shows.
+
+    Chromium's fake mic has no acoustic path from the speaker, so 'full' is the right answer.
+    """
+    rate = 48000
+    noise = 0.003 * np.random.default_rng(0).standard_normal(rate * 8)
+    wav = tmp_path / "quiet.wav"
+    write_wav(wav, noise.astype(np.float32), rate)
+    page = browser_factory(wav).new_page()
+    page.goto(f"{live_server.url}/debug.html?autostart")
+    page.wait_for_function("window.__voiceDebug.conn === 'open'", timeout=10_000)
+    page.wait_for_timeout(1200)  # baseline audio
+    page.click("#selftest")
+    page.wait_for_function("window.__voiceDebug.selftest !== null", timeout=15_000)
+    result = page.evaluate("window.__voiceDebug.selftest")
+    assert result["recommended"] == "full"
+    playback = page.evaluate("window.__voiceDebug.playback")
+    assert f"started:{4_000_000_000}" in playback and f"ended:{4_000_000_000}" in playback

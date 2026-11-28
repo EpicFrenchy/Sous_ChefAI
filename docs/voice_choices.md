@@ -111,3 +111,22 @@ optimistic. The noise harness (`docs/voice_report.md`) measures accuracy on real
   - a cue waits only until the current sentence ends;
   - a new step announcement cancels a stale one;
   - barge-in clears everything except safety alerts.
+
+## Turn-taking and echo (V6)
+States: listening → user speaking → processing → assistant speaking (`app/voice/turns.py`). Changes are sent
+to the browser as `state` messages.
+
+| Mode | How the assistant avoids hearing itself | Tradeoff |
+|---|---|---|
+| **Full duplex** (default) | (1) The browser's acoustic echo cancellation (`echoCancellation: true`). (2) The self-hearing filter drops transcripts matching recent assistant speech. (3) While the assistant speaks, only barge-in commands are acted on: stop/wait, pause, repeat. A barge-in stops playback immediately. | You can interrupt. It relies on AEC working on your device. |
+| **Half duplex** | The server ignores mic audio while TTS plays and for 300 ms after (`half_duplex_tail_ms`). Any partial utterance is discarded, and the browser also flags those frames as muted. | It can't hear itself at all, but you can't interrupt; wait for the assistant to finish. |
+| **Push-to-talk** (combines with either) | Audio counts only while the button is held, plus 300 ms. Release endpoints the utterance immediately, with no 500 ms silence wait. | Hands-busy kitchens make holding a button awkward. |
+
+**Echo self-test** (debug page, "Run echo self-test"):
+1. The browser plays a 1 s chirp (400 → 3200 Hz).
+2. The server records the mic during playback, in memory only, and compares it with the second before. It measures normalized cross-correlation over lags of 0–1 s, and the energy rise.
+3. It recommends **half** duplex if correlation ≥ 0.25, or if the energy rises by ≥ 10 dB with correlation ≥ 0.1.
+
+Honest limits:
+- The thresholds are a heuristic tuned on synthetic leaks: 0.05 amplitude is detected; 0.005 (about −40 dB, typical of working AEC) is not.
+- In CI, Chromium's fake microphone has no acoustic path from the speaker, so the browser test only checks the plumbing (result: full). **Run it on your own laptop and speakers.**
