@@ -30,6 +30,15 @@ BOWL_REPLACED = "Got it, {grams} grams so far. Keep going."
 SCALE_LOST = "I've lost the scale. Check its connection, or say done once the {ingredient} is in."
 SCALE_LOST_NOTE = "I've lost the scale connection. I'll ask you to confirm amounts until it's back."
 SCALE_BACK = "The scale is back."
+SCALE_LOST_PAUSED = (
+    "I've lost the scale, so I've paused this step. Check its cable. If the {ingredient} is all "
+    "in, say continue and I'll take your word for it."
+)
+SCALE_BACK_PAUSED = "The scale is back. Say continue to carry on."
+CAMERA_LOST_CONTAINER = (
+    "I can't see the camera. Say continue when you're holding the {ingredient}, then pour. "
+    "I'll still weigh it."
+)
 MIX_STOP = "That looks well mixed. You can stop."
 MIX_KEEP_GOING = "Keep mixing for about {seconds} more."
 MIX_FALLBACK = (

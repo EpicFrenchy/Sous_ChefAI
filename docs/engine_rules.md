@@ -69,8 +69,32 @@ told, and `done` accepts the amount (logged as `user_confirmed_weight`).
 | **done** said twice within `voice_debounce_s` (1 s) | First | Duplicate ignored, so a double "done" cannot skip two steps |
 | **Overshoot** then **TargetReached** after spooning out | Weight | Accept ("That's right now.") |
 | Vision **MixingDone** before `min_seconds` | Min time | Wait for the min window |
-| Scale **disconnects** mid-pour | User | Fall back to "say done"; logged |
+| Scale **disconnects** mid-pour | User | **Pause the step** (`hold=paused`): *"I've lost the scale, so I've paused this step... say continue and I'll take your word for it."* **continue**/**done** accepts the amount (logged `user_confirmed_weight`). If the scale returns first: *"The scale is back. Say continue to carry on."*, then **continue** resumes weighing. Waiting for a container: *"...say done once the X is in"* (unchanged) |
+| **Marker** seen while a pour is being weighed | Pour | Fusion drops it (`fusion: marker_during_pour`); no wrong-container correction. When the next step expects a container, the one still in view is re-announced |
+| **Bowl lifted** during mixing | Mixing pauses | Fusion suspends the mixing detector; on replace it restarts its plateau window |
+| **Camera lost** while a container is expected | User | Said once: *"I can't see the camera. Say continue when you're holding the X, then pour. I'll still weigh it."* **continue**/**done** starts the pour (logged `container_unverified`); weighing is unchanged. Entering such a step with the camera out says the same |
+| **Camera lost** on a mixing step (or entering one without a camera) | Time | Same as `MixingInconclusive` with reason `vision_lost`: time cue |
 | Events after the session ended | None | Ignored, except a late `TimerFired`, which is logged |
+
+### Sensor fusion (`app/fusion/`)
+All sensor input reaches the engine through `SensorFusion`, in simulation and on real hardware
+alike. It owns the race rules above that are about sensors, emits `CameraLost`/`CameraRestored`
+once per outage (2 s without frames), and writes v3 `signal` lines to the session log:
+
+| Signal | Rate |
+|---|---|
+| `scale_raw` | every reading (full precision) |
+| `scale_filtered` | 5 Hz |
+| `scale_status`, `camera` | on change |
+| `marker_frame` | every processed frame while a container is expected |
+| `markers` | on change, plus 1 Hz while any are visible |
+| `mixing` | 2 Hz while armed |
+| `fusion` | each time a rule fires |
+
+`python -m app.storage.replay --signals log.jsonl` re-runs the tracker and recognizer on
+`scale_raw` and `marker_frame` and checks that they re-derive the weight and container events the
+engine consumed (all simulator scenarios do). Mixing signals are for inspection; frames are never
+logged.
 
 ## 9. Speech priorities and preemption
 `SAFETY (50) > CORRECTION (40) > INSTRUCTION (30) > CUE (20) > CHATTER (10)`

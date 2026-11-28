@@ -238,8 +238,26 @@ Plan: replace the simulated sensors with real ones, in order of reliability (sca
     - new scenario 18 (`MixingInconclusive` time cue).
   - Verified with 16 tests (features on synthetic video, relative plateau, min time, no-flow, ingredient added, inconclusive, max, pipeline, tuning, recipe write-back reaching `arm()`, labeling server).
 
+- **H7 Sensor fusion** (done)
+  - `app/fusion/hub.py`, `SensorFusion`, is the only path from sensors to the engine. The simulation harness now routes its scale and camera through it too. It feeds the tracker, recognizer and mixing detector, observes engine actions (adaptive-rate demand, pour state), and posts events.
+  - Race rules (documented in `docs/engine_rules.md` §8, each with a scenario, 19–23):
+    1. Target reached vs. "wait" (engine: stop and hold).
+    2. A marker during a pour is dropped and logged. A container still in view when the next step starts is re-announced. **This was found by a test**: without it, holding the next container through the end of a pour left the step waiting forever.
+    3. Bowl lifted while mixing: the detector is suspended, then its window restarts.
+    4. Camera lost: said once; "continue" or "done" starts the pour, which is still weighed (`container_unverified`); mixing gets the time cue.
+    5. Scale lost mid-pour: the step pauses; "continue" accepts and logs the amount, or resumes weighing if the scale came back.
+  - Engine interface changes (announced in the plan):
+    - `CameraLost`/`CameraRestored` events;
+    - `scale_paused` and `camera_ok` state;
+    - new templates;
+    - `on_scale_disconnected` now pauses mid-pour (scenario 05's spoken line changed accordingly).
+  - Session log **schema v3**: `signal` lines (rates in `app/fusion/signals.py`); v2 logs are rejected with a hint. `replay --signals` re-derives the weight and container events from `scale_raw` and `marker_frame`, and every simulator scenario matches exactly. It first missed one target because raw grams were logged rounded; they're now full precision. `--log` in the console records signals.
+  - Scenario DSL: `camera_lost: <secs>`.
+  - Verified with 19 fusion tests plus 5 scenarios.
+  - CI note: H5's run failed in `voice-models` (the voice-only demo's timing after H4's slower container confirmation). Fixed in H6, which is green.
+
 ## In progress
-- H7 Sensor fusion.
+- H8 Integration tests and the sensor dashboard.
 
 ## Next (later prompts)
 - React cooking UI on top of `frontend/src/voice/` (the debug page exists).

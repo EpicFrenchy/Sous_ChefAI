@@ -39,6 +39,7 @@ class SimulatedCamera:
     seed: int = 0
     tags: list[TagShow] = field(default_factory=list)
     mixes: list[MixSession] = field(default_factory=list)
+    outages: list[tuple[float, float]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self._rng = random.Random(self.seed)
@@ -46,6 +47,14 @@ class SimulatedCamera:
     def show(self, tag_id: int, start: float, duration: float = 1.0) -> None:
         """Hold a tagged container up to the camera."""
         self.tags.append(TagShow(tag_id, start, duration))
+
+    def lose(self, start: float, duration: float) -> None:
+        """No frames between ``start`` and ``start + duration`` (unplugged, covered)."""
+        self.outages.append((start, start + duration))
+
+    def available(self, t: float) -> bool:
+        """Whether a frame arrives at ``t``."""
+        return not any(a <= t < b for a, b in self.outages)
 
     def mix(self, start: float, duration: float, converge_tau: float | None = 5.0) -> None:
         """Script a mixing session."""

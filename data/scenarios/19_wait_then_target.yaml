@@ -1,0 +1,15 @@
+name: race_target_reached_while_waiting
+description: Race rule 1. The cook says "wait" mid-pour and the target is reached anyway. The engine says stop without moving on, and continues only on "continue".
+recipe: test_mini
+duration: 20
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 1, show_tag: 1}
+  - {at: 2.5, pour: {grams: 120, rate: 20}}
+  - {at: 4, voice: "wait"}
+  - {at: 12, voice: "continue"}
+expect:
+  - speak: "I'll wait"
+  - speak: "Stop, that's enough. I'll wait until you say continue."
+  - speak: "Okay, let's go on."
+  - step: sugar

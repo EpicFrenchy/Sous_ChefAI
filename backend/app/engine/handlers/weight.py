@@ -10,6 +10,8 @@ from app.domain.actions import SpeechPriority, StopWeightTracking
 from app.domain.events import (
     BowlLifted,
     BowlReplaced,
+    CameraLost,
+    CameraRestored,
     ContainerPresented,
     Overshoot,
     PourProgress,
@@ -163,6 +165,8 @@ def accept_weight(tx: Txn, how: str) -> bool:
         phase=s.weight_phase.value,
     )
     tx.set(weight_phase=WeightPhase.DONE)
+    if s.scale_paused:
+        tx.set(scale_paused=False, hold=None)
     text = T.CLOSE_ENOUGH if how == "close_enough" else T.WEIGHT_CONFIRMED_BY_USER
     tx.say(text, P.CUE, how)
     mark_satisfied(tx, "weight_reached")
@@ -200,13 +204,14 @@ def on_scale_disconnected(tx: Txn, _: ScaleDisconnected) -> None:
     tx.note("scale_disconnected", "Scale stopped reporting", step_id=s.step.id)
     if not _running(tx):
         return
-    if s.weight_phase in (WeightPhase.AWAIT_CONTAINER, *ACTIVE):
-        ing = current_plan(s).ingredient
-        tx.say(
-            T.SCALE_LOST.format(ingredient=ing.name if ing else "ingredient"),
-            P.CORRECTION,
-            "scale_lost",
-        )
+    ing = current_plan(s).ingredient
+    name = ing.name if ing else "ingredient"
+    if s.weight_phase in ACTIVE:
+        # Race rule: scale lost mid-pour -> pause the step and ask to continue by voice.
+        tx.set(hold="paused", scale_paused=True)
+        tx.say(T.SCALE_LOST_PAUSED.format(ingredient=name), P.CORRECTION, "scale_lost")
+    elif s.weight_phase is WeightPhase.AWAIT_CONTAINER:
+        tx.say(T.SCALE_LOST.format(ingredient=name), P.CORRECTION, "scale_lost")
     else:
         tx.say(T.SCALE_LOST_NOTE, P.CUE, "scale_lost")
 
@@ -218,4 +223,62 @@ def on_scale_reconnected(tx: Txn, _: ScaleReconnected) -> None:
     tx.set(scale_connected=True)
     tx.note("scale_reconnected", "Scale reporting again")
     if _running(tx):
-        tx.say(T.SCALE_BACK, P.CUE, "scale_back")
+        text = T.SCALE_BACK_PAUSED if tx.state.scale_paused else T.SCALE_BACK
+        tx.say(text, P.CUE, "scale_back")
+
+
+def continue_without_camera(tx: Txn, how: str) -> bool:
+    """Camera lost while waiting for a container: the user vouches for it; still weigh the pour."""
+    s = tx.state
+    if not _running(tx) or s.camera_ok or s.weight_phase is not WeightPhase.AWAIT_CONTAINER:
+        return False
+    plan = current_plan(s)
+    ing = plan.ingredient
+    assert ing is not None
+    tx.note(
+        "container_unverified",
+        "Camera unavailable; user confirmed the container",
+        how=how,
+        expected=ing.name,
+    )
+    tx.say(T.POUR_NO_CONTAINER.format(ingredient=ing.name), P.INSTRUCTION, "pour")
+    begin_pour(tx, plan)
+    return True
+
+
+def resume_after_scale_pause(tx: Txn) -> bool:
+    """ "Continue" after the scale dropped mid-pour. Returns True if handled."""
+    s = tx.state
+    if not s.scale_paused:
+        return False
+    tx.set(scale_paused=False, hold=None)
+    if s.scale_connected:
+        tx.say(f"{tx.pick('resumed')} {s.last_instruction}".strip(), P.CUE, "resumed")
+        return True
+    return accept_weight(tx, "user_confirmed_weight")
+
+
+def on_camera_lost(tx: Txn, _: CameraLost) -> None:
+    """Race rule: camera lost mid-step. Say so once; containers fall back to voice."""
+    s = tx.state
+    if not s.camera_ok:
+        return
+    tx.set(camera_ok=False)
+    tx.note("camera_lost", "Camera stopped delivering frames", step_id=s.step.id)
+    if not _running(tx):
+        return
+    if s.weight_phase is WeightPhase.AWAIT_CONTAINER:
+        ing = current_plan(s).ingredient
+        tx.say(
+            T.CAMERA_LOST_CONTAINER.format(ingredient=ing.name if ing else "ingredient"),
+            P.CORRECTION,
+            "camera_lost",
+        )
+
+
+def on_camera_restored(tx: Txn, _: CameraRestored) -> None:
+    """Camera back: recognition resumes silently."""
+    if tx.state.camera_ok:
+        return
+    tx.set(camera_ok=True)
+    tx.note("camera_restored", "Camera frames arriving again")

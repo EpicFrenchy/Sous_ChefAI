@@ -22,6 +22,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/sensors` | `base.py` (Scale, ScaleReading), `sim_scale.py`, `processing.py` (median+EMA, stability, drift, bump), `pour.py` (rate/ETA, target events), `weight_tracker.py` (readings → weight events), `protocol.py` (firmware NDJSON parser), `source.py` (ScaleSource: simulated, recorded, BLE stub), `serial_scale.py` (USB serial, auto-detect, reconnect), `emulator.py` (firmware stand-in), `cli.py` |
 | `backend/app/vision` | `camera.py` (CameraSource: webcam, video file, browser stream), `camera_protocol.py` (`/ws/camera` codec), `pipeline.py` (off-loop processing, motion gate, adaptive fps, latency), `markers.py` (ArUco detector, ContainerRecognizer, registry), `markers_cli.py`, `synthetic.py` (rendered test frames), `packaged.py` + `packaged_eval.py` (optional YOLO ONNX detector, off by default), `identify.py` ("what is this?": marker → detector → on-demand Claude vision), `mixing_features.py` + `mixing.py` (MixingCore heuristic, sim and camera adapters), `mixing_synth.py`, `tune_mixing.py` (per-recipe tuning + labeling page), simulators |
 | `backend/app/voice` | Voice pipeline. `protocol.py`/`transport.py` (WebSocket), `vad.py`/`endpointer.py`, `stt/` (faster-whisper, Deepgram, fake), `intents.py` (rules) + `llm_fallback.py` (Claude, optional) + `intent_router.py` (self-hearing, barge-in), `tts/` (Piper, Deepgram, cache), `normalize.py`, `speech_queue.py`, `turns.py`, `selftest.py`, `pipeline.py`, `session.py` (wires it all to the engine), `harness.py` (noise/latency benchmark) |
+| `backend/app/fusion` | `hub.py` (`SensorFusion`: the only path from sensors to the engine; race rules), `signals.py` (log v3 signal rates), `rederive.py` (`replay --signals`) |
 | `backend/app/runtime.py` | Edge runtime: wires bus + engine, executes actions (timers, tracking) |
 | `backend/app/scenarios` | `Simulation` harness (FakeClock + all simulators), YAML scenario DSL and runner; `voice_input.py` = simulated mic through the real VAD/STT/intent stages (`say_audio:` / `audio:` inputs) |
 | `backend/app/storage` | JSONL session log and replayer |
@@ -44,7 +45,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 - `make scenarios`: run every YAML scenario
 - `make schemas`: regenerate `docs/schemas/*.json`
 - `make validate-recipes`, `make golden` (regenerate replay golden files after an intended behavior change)
-- `cd backend && uv run python -m app.storage.replay LOG.jsonl`: replay a session log
+- `cd backend && uv run python -m app.storage.replay [--signals] LOG.jsonl`: replay a session log (`--signals` re-derives sensor events from signal lines)
 - Frontend: `make fe-ci` (typecheck, lint, vitest, build), `make test-browser` (Chromium with fake mic), `make voice-dev` (serve the debug page at http://localhost:8000/debug.html)
 - Voice: `make models` (download Whisper + Piper into `~/.cache/sous_chef/models`), `make voice-report` (noise + latency benchmark → `docs/voice_report.md`), `make audio-fixtures`
 - Voice-only console: `cd backend && uv run python -m app.console --recipe pancakes --audio --script ../data/console/pancakes_voice.txt`

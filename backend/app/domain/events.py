@@ -160,6 +160,18 @@ class ScaleReconnected(EventBase):
     type: Literal["scale_reconnected"] = "scale_reconnected"
 
 
+class CameraLost(EventBase):
+    """No camera frames for a while (unplugged, covered, browser tab closed)."""
+
+    type: Literal["camera_lost"] = "camera_lost"
+
+
+class CameraRestored(EventBase):
+    """Camera frames are arriving again."""
+
+    type: Literal["camera_restored"] = "camera_restored"
+
+
 class MixingStarted(EventBase):
     """Vision heuristic: mixing motion began."""
 
@@ -247,6 +259,8 @@ Event = Annotated[
     | BowlReplaced
     | ScaleDisconnected
     | ScaleReconnected
+    | CameraLost
+    | CameraRestored
     | MixingStarted
     | MixingPlateau
     | MixingDoneEvent

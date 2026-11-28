@@ -1,0 +1,18 @@
+name: race_scale_disconnected_mid_pour
+description: Race rule 5. The scale drops out mid-pour. The step pauses and asks to continue by voice; the scale comes back first, then "continue" resumes weighing and the target is reached.
+recipe: test_mini
+duration: 30
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 1, show_tag: 1}
+  - {at: 2.5, pour: {grams: 60, rate: 30}}
+  - {at: 5, disconnect: 3}
+  - {at: 10, voice: "continue"}
+  - {at: 11, pour: {grams: 60, rate: 30}}
+expect:
+  - note: scale_disconnected
+  - speak: "so I've paused this step"
+  - note: scale_reconnected
+  - speak: "The scale is back. Say continue to carry on."
+  - speak: "Stop."
+  - step: sugar

@@ -85,6 +85,84 @@
       "title": "BowlReplaced",
       "type": "object"
     },
+    "CameraLost": {
+      "additionalProperties": false,
+      "description": "No camera frames for a while (unplugged, covered, browser tab closed).",
+      "properties": {
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "camera_lost",
+          "default": "camera_lost",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "CameraLost",
+      "type": "object"
+    },
+    "CameraRestored": {
+      "additionalProperties": false,
+      "description": "Camera frames are arriving again.",
+      "properties": {
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "camera_restored",
+          "default": "camera_restored",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "CameraRestored",
+      "type": "object"
+    },
     "ContainerPresented": {
       "additionalProperties": false,
       "description": "An ArUco-tagged container was seen by the camera.",
@@ -1137,6 +1215,8 @@
     "mapping": {
       "bowl_lifted": "#/$defs/BowlLifted",
       "bowl_replaced": "#/$defs/BowlReplaced",
+      "camera_lost": "#/$defs/CameraLost",
+      "camera_restored": "#/$defs/CameraRestored",
       "container_presented": "#/$defs/ContainerPresented",
       "container_removed": "#/$defs/ContainerRemoved",
       "mixing_done": "#/$defs/MixingDoneEvent",
@@ -1196,6 +1276,12 @@
     },
     {
       "$ref": "#/$defs/ScaleReconnected"
+    },
+    {
+      "$ref": "#/$defs/CameraLost"
+    },
+    {
+      "$ref": "#/$defs/CameraRestored"
     },
     {
       "$ref": "#/$defs/MixingStarted"

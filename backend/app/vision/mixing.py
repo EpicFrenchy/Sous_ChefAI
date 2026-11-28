@@ -189,6 +189,12 @@ class MixingCore:
             out.append(MixingDoneEvent(source="vision", confidence=max(0.5, conf)))
         return out
 
+    def interrupt(self) -> None:
+        """Forget the plateau window (the view jumped, e.g. the bowl was moved)."""
+        self._win.clear()
+        self._raw.clear()
+        self.plateau_since = None
+
     def state(self) -> dict[str, Any]:
         """For the dashboard and logs."""
         return {
@@ -209,6 +215,7 @@ class _Armable:
         self.base = params
         self.core = MixingCore(params)
         self.armed = False
+        self.suspended = False
 
     def arm(
         self,
@@ -223,10 +230,22 @@ class _Armable:
             p = replace(p, max_mix_seconds=max_seconds)
         self.core = MixingCore(p)
         self.armed = True
+        self.suspended = False
 
     def disarm(self) -> None:
         """Stop looking."""
         self.armed = False
+        self.suspended = False
+
+    def suspend(self) -> None:
+        """Ignore frames for now (race rule: the bowl was lifted off the scale mid-mix)."""
+        self.suspended = True
+
+    def resume(self) -> None:
+        """Back to watching; the plateau window restarts (the bowl moved)."""
+        if self.suspended:
+            self.suspended = False
+            self.core.interrupt()
 
 
 class HeuristicMixingDetector(_Armable):
@@ -250,7 +269,7 @@ class HeuristicMixingDetector(_Armable):
 
     def process(self, frame: Frame) -> list[EventBase]:
         """Consume one simulated frame."""
-        if not self.armed:
+        if not self.armed or self.suspended:
             return []
         return self.core.update(frame.t, frame.motion, frame.texture_change)
 
@@ -280,7 +299,7 @@ class CameraMixingDetector(_Armable):
 
     def process(self, frame: ImageFrame, moving: bool = True) -> list[EventBase]:
         """Extract features and update the core (worker thread)."""
-        if not self.armed:
+        if not self.armed or self.suspended:
             return []
         f = self.extractor.extract(frame.t, frame.image)
         self.last = f

@@ -140,11 +140,33 @@ def enter_step(tx: Txn, index: int, review_only: bool = False) -> None:
                         ingredient_id=ing.id, ingredient_name=ing.name, tag_id=ing.container_tag_id
                     )
                 )
+                if not tx.state.camera_ok:
+                    tx.say(
+                        T.CAMERA_LOST_CONTAINER.format(ingredient=ing.name),
+                        P.CORRECTION,
+                        "camera_lost",
+                    )
             else:
                 begin_pour(tx, plan)
         elif isinstance(leaf, TimerElapsed):
             label = leaf.label or f"Step {step.order}"
             start_timer(tx, step_timer_id(step.id), label, leaf.seconds, TimerKind.STEP, step.id)
+        elif isinstance(leaf, MixingDone) and not tx.state.camera_ok:
+            # No camera: go straight to the time cue (same rule as MixingInconclusive).
+            tx.set(mix_phase=MixPhase.FALLBACK, mix_started_at=tx.now)
+            tx.note(
+                "vision_inconclusive",
+                "No camera for this mixing step; gave a time cue",
+                step_id=step.id,
+                reason="vision_lost",
+                elapsed_s=0.0,
+            )
+            text = (
+                T.MIX_TIME_CUE.format(seconds=T.fmt_duration(leaf.min_seconds))
+                if leaf.min_seconds > 0
+                else T.MIX_TIME_CUE_NOW
+            )
+            tx.say(text, P.INSTRUCTION, "mix_time_cue")
         elif isinstance(leaf, MixingDone):
             tx.set(mix_phase=MixPhase.MIXING, mix_started_at=tx.now)
             tx.emit(

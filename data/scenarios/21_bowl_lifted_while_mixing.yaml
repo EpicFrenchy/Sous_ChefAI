@@ -1,0 +1,23 @@
+name: race_bowl_lifted_during_mixing
+description: Race rule 3. The bowl is lifted off the scale mid-mix. The mixing detector is suspended while it is off, restarts its window when it is back, and still concludes.
+recipe: test_mini
+duration: 70
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 1, voice: "skip"}
+  - {at: 1.5, voice: "yes"}
+  - {at: 2, voice: "skip"}
+  - {at: 2.5, voice: "yes"}
+  - {at: 3, voice: "skip"}
+  - {at: 3.5, voice: "yes"}
+  - {at: 4, voice: "skip"}
+  - {at: 4.5, voice: "yes"}
+  - {at: 5, pour: {grams: 118.3, rate: 30}}
+  - {at: 12, mix: {duration: 50, converge_tau: 4}}
+  - {at: 16, lift: true}
+  - {at: 20, replace: true}
+expect:
+  - step: mix
+  - action: start_mixing_detection
+  - speak: "well mixed"
+  - step: rest

@@ -48,7 +48,9 @@ class ScenarioResult:
         return not self.failures
 
 
-def build_simulation(sc: Scenario, recorder: Recorder | None = None) -> Simulation:
+def build_simulation(
+    sc: Scenario, recorder: Recorder | None = None, signals: bool = False
+) -> Simulation:
     """Create a Simulation for ``sc`` and load its timeline into the simulators."""
     recipe = load_recipe(find_recipe(sc.recipe))
     config = EngineConfig.model_validate(sc.config)
@@ -61,6 +63,7 @@ def build_simulation(sc: Scenario, recorder: Recorder | None = None) -> Simulati
         containers=sc.containers,
         recorder=recorder,
         tracker_params=TrackerParams.for_hx711() if sc.tracker == "hx711" else None,
+        signals=signals,
     )
     if any(e.say_audio or e.audio for e in sc.timeline):
         from app.voice.harness import UserVoice
@@ -94,6 +97,8 @@ def build_simulation(sc: Scenario, recorder: Recorder | None = None) -> Simulati
             sim.scale.spike(e.at)
         elif e.mix is not None:
             sim.camera.mix(e.at, e.mix.duration, e.mix.converge_tau)
+        elif e.camera_lost is not None:
+            sim.camera.lose(e.at, e.camera_lost)
         elif e.event is not None:
             sim.inject(e.at, EVENT_ADAPTER.validate_python({"source": "sim", **e.event}))
     return sim
@@ -150,19 +155,23 @@ def check(sc: Scenario, trace: list[TraceItem]) -> list[str]:
     return failures
 
 
-async def run_scenario_async(sc: Scenario, recorder: Recorder | None = None) -> ScenarioResult:
-    """Run a scenario to completion."""
-    sim = build_simulation(sc, recorder)
+async def run_scenario_async(
+    sc: Scenario, recorder: Recorder | None = None, signals: bool = False
+) -> ScenarioResult:
+    """Run a scenario to completion (``signals``: also log sensor signals to the recorder)."""
+    sim = build_simulation(sc, recorder, signals)
     async with sim:
         await sim.run_until(sc.duration)
     trace = sim.runtime.trace
     return ScenarioResult(sc.name, check(sc, trace), trace, sim.speech.lines)
 
 
-def run_scenario(sc: Scenario | Path, recorder: Recorder | None = None) -> ScenarioResult:
+def run_scenario(
+    sc: Scenario | Path, recorder: Recorder | None = None, signals: bool = False
+) -> ScenarioResult:
     """Synchronous wrapper."""
     scenario = load_scenario(sc) if isinstance(sc, Path) else sc
-    return asyncio.run(run_scenario_async(scenario, recorder))
+    return asyncio.run(run_scenario_async(scenario, recorder, signals))
 
 
 def format_trace(result: ScenarioResult) -> str:

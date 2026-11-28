@@ -13,6 +13,8 @@ from app.domain.actions import Action, SpeechPriority
 from app.domain.events import (
     BowlLifted,
     BowlReplaced,
+    CameraLost,
+    CameraRestored,
     ContainerPresented,
     ContainerRemoved,
     EventBase,
@@ -67,6 +69,15 @@ def _session_ended(tx: Txn, ev: SessionEnded) -> None:
         end_session(tx, ev.reason)
 
 
+def _camera_lost(tx: Txn, ev: CameraLost) -> None:
+    on_mixing = tx.state.mix_phase is not None and tx.state.camera_ok
+    weight.on_camera_lost(tx, ev)
+    if on_mixing:
+        mixing.on_mixing_inconclusive(
+            tx, MixingInconclusive(reason="vision_lost", ts_mono=ev.ts_mono, source=ev.source)
+        )
+
+
 def _user_done(tx: Txn, ev: UserDone) -> None:
     voice.on_voice(tx, VoiceCommand(intent=Intent.DONE, ts_mono=ev.ts_mono, source="user"))
 
@@ -86,6 +97,8 @@ _HANDLERS: dict[type[EventBase], Callable[[Txn, Any], None]] = {
     BowlReplaced: weight.on_bowl_replaced,
     ScaleDisconnected: weight.on_scale_disconnected,
     ScaleReconnected: weight.on_scale_reconnected,
+    CameraLost: _camera_lost,
+    CameraRestored: weight.on_camera_restored,
     WeightStable: _ignore,
     MixingStarted: mixing.on_mixing_started,
     MixingPlateau: _ignore,

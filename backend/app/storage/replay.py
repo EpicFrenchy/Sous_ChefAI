@@ -5,6 +5,8 @@ TimerFired and sensor event the engine saw, so re-running timers or sensors woul
 A FakeClock is advanced to each event's timestamp; replay fails if timestamps go backwards.
 
 ``python -m app.storage.replay session.jsonl`` prints OK or the first divergence.
+``--signals`` additionally re-derives sensor events from the log's signal lines
+(``app/fusion/rederive.py``).
 """
 
 from __future__ import annotations
@@ -72,8 +74,29 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     ap = argparse.ArgumentParser(description="Replay a JSONL session log")
     ap.add_argument("log", type=Path)
+    ap.add_argument(
+        "--signals",
+        action="store_true",
+        help="also re-derive weight and container events from the logged sensor signals",
+    )
     args = ap.parse_args(argv)
     log = read_log(args.log)
+    if args.signals:
+        from app.fusion.rederive import rederive
+
+        rd = rederive(log)
+        print(
+            f"signals: {rd.signals} lines; {len(rd.logged)} sensor events logged, "
+            f"{len(rd.derived)} re-derived"
+        )
+        for t, k in rd.missing:
+            print(f"  logged but not re-derived: {k} at {t:.2f}s")
+        for t, k in rd.extra:
+            print(f"  re-derived but not logged: {k} at {t:.2f}s")
+        if not rd.ok:
+            print("SIGNALS: MISMATCH" if rd.signals else "SIGNALS: none in this log")
+            return 1
+        print("SIGNALS: OK")
     res = replay(log)
     if res.identical:
         n = sum(len(a) for a in res.actions)

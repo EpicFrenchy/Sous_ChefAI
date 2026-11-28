@@ -1,0 +1,14 @@
+name: race_marker_seen_during_pour
+description: Race rule 2. While flour is being poured, the sugar container is held up early. The fusion layer drops it (no wrong-container correction), the pour finishes, and sugar is then recognized normally.
+recipe: test_mini
+duration: 20
+timeline:
+  - {at: 0.5, voice: "start"}
+  - {at: 1, show_tag: 1}
+  - {at: 2.5, pour: {grams: 120, rate: 20}}
+  - {at: 4, show_tag: 2, show_for: 2}
+  - {at: 11, show_tag: 2}
+expect:
+  - no_speak: "That's granulated sugar. Please get"
+  - step: sugar
+  - speak: "granulated sugar. Pour it"

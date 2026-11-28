@@ -51,6 +51,7 @@ INPUT_KEYS = (
     "bump",
     "spike",
     "mix",
+    "camera_lost",
     "event",
 )
 ORDERED_KEYS = ("speak", "step", "note", "action", "ended")
@@ -93,6 +94,8 @@ class TimelineEntry(_M):
     bump: float | None = None
     spike: bool | None = None
     mix: MixSpec | None = None
+    #: The camera delivers no frames for this many seconds.
+    camera_lost: float | None = None
     event: dict[str, Any] | None = None
 
     @model_validator(mode="after")

@@ -16,6 +16,7 @@ from app.domain.recipe import Recipe
 from app.engine.config import EngineConfig
 from app.events.bus import EventBus
 from app.events.clock import FakeClock
+from app.fusion.hub import SensorFusion
 from app.runtime import Recorder, SessionRuntime
 from app.scenarios.voice_input import OfflineVoice, Transcriber
 from app.sensors.sim_scale import SimulatedScale
@@ -43,6 +44,8 @@ class Simulation:
         mixing_params: MixingParams | None = None,
         recorder: Recorder | None = None,
         echo: bool = False,
+        signals: bool = False,
+        camera_lost_after_s: float = 2.0,
     ) -> None:
         self.recipe = recipe
         self.tick = tick
@@ -65,6 +68,18 @@ class Simulation:
             mixing=self.mixing,
             recorder=recorder,
         )
+        sink = getattr(recorder, "record_signal", None) if signals else None
+        #: All sensor signals pass through the same fusion layer as on real hardware.
+        self.fusion = SensorFusion(
+            self.runtime.post,
+            tracker=self.tracker,
+            sim_containers=self.aruco,
+            mixing=self.mixing,
+            signals=sink,
+        )
+        self.runtime.on_action = self.fusion.on_action
+        self.camera_lost_after_s = camera_lost_after_s
+        self._last_frame_t = 0.0
         self._injected: list[tuple[float, EventBase]] = []
         self.voice_audio: OfflineVoice | None = None  # enabled by enable_audio_voice()
         self._ticks = 0
@@ -123,11 +138,13 @@ class Simulation:
         if self.voice_audio is not None:
             for ev in await self.voice_audio.tick(t):
                 self.runtime.post(ev)
-        for ev in self.tracker.update(self.scale.sample(t)):
-            self.runtime.post(ev)
-        frame = self.camera.frame(t)
-        for ev in [*self.aruco.process(frame), *self.mixing.process(frame)]:
-            self.runtime.post(ev)
+        self.fusion.on_scale_reading(self.scale.sample(t))
+        if self.camera.available(t):
+            self._last_frame_t = t
+            self.fusion.on_camera_status(True, t)
+            self.fusion.on_sim_frame(self.camera.frame(t))
+        elif t - self._last_frame_t >= self.camera_lost_after_s:
+            self.fusion.on_camera_status(False, t)
         self.speech.scheduler.tick(t)
         await self.runtime.pump()
 

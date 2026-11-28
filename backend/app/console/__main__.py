@@ -219,7 +219,7 @@ async def run_console(
     """Run a console session. ``lines`` = scripted input; otherwise read interactively."""
     config = EngineConfig()
     recorder = SessionLogWriter(log, recipe, config, meta={"source": "console"}) if log else None
-    sim = Simulation(recipe, seed=seed, config=config, recorder=recorder)
+    sim = Simulation(recipe, seed=seed, config=config, recorder=recorder, signals=log is not None)
     con = Console(sim, out)
     if audio:
         from app.scenarios.runner import _whisper

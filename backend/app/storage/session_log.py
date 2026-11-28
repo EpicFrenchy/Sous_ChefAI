@@ -7,6 +7,10 @@ Line types, in order:
    recipe files change later.
 2. ``{"kind": "event", "seq": n, "event": {...}}``: every event the engine consumed, in order.
 3. ``{"kind": "actions", "seq": n, "actions": [...]}``: the actions produced for event ``n``.
+4. ``{"kind": "signal", "seq": n, "t": host_seconds, "name": "...", "data": {...}}`` (v3):
+   downsampled raw and derived sensor signals, interleaved; ``seq`` is the last event logged
+   before it. Engine replay ignores them; ``replay --signals`` re-derives sensor events from
+   them (rates and fields: ``app/fusion/signals.py``).
 
 Keys are sorted and floats are written by ``json`` (round-trip exact), so the same session always
 produces byte-identical logs.
@@ -27,7 +31,9 @@ from app.engine.config import EngineConfig
 
 #: v2: phrase variation (V5) changed engine output for the same input, so v1 logs no longer
 #: replay identically and are rejected.
-SCHEMA_VERSION = 2
+#: v3: sensor signal lines, and the H6/H7 engine rules (mixing time cue, camera lost, scale
+#: paused mid-pour) change output, so v2 logs are rejected too.
+SCHEMA_VERSION = 3
 
 
 class LogFormatError(ValueError):
@@ -68,6 +74,10 @@ class SessionLogWriter:
         self._seq += 1
         self._write({"kind": "event", "seq": self._seq, "event": event.model_dump(mode="json")})
 
+    def record_signal(self, t: float, name: str, data: dict[str, Any]) -> None:
+        """Log one sensor signal (see ``app/fusion/signals.py``)."""
+        self._write({"kind": "signal", "seq": self._seq, "t": t, "name": name, "data": data})
+
     def record_actions(self, actions: list[Action]) -> None:
         """Log the actions produced for the last event."""
         dumped = [ACTION_ADAPTER.dump_python(a, mode="json") for a in actions]
@@ -84,6 +94,8 @@ class SessionLog:
     meta: dict[str, Any]
     events: list[Event] = field(default_factory=list)
     actions: list[list[Action]] = field(default_factory=list)
+    #: (after event seq, t, name, data)
+    signals: list[tuple[int, float, str, dict[str, Any]]] = field(default_factory=list)
 
 
 def _lines(text: str) -> Iterator[tuple[int, dict[str, Any]]]:
@@ -106,7 +118,11 @@ def parse_log(text: str) -> SessionLog:
         raise LogFormatError("first line must be the header")
     version = header.get("schema_version")
     if version != SCHEMA_VERSION:
-        hint = " (v1 logs predate phrase variation; re-record them)" if version == 1 else ""
+        hints = {
+            1: " (v1 logs predate phrase variation; re-record them)",
+            2: " (v2 logs predate the sensor rules and signal lines; re-record them)",
+        }
+        hint = hints.get(version, "") if isinstance(version, int) else ""
         raise LogFormatError(
             f"unsupported schema_version {version!r} (expected {SCHEMA_VERSION}){hint}"
         )
@@ -126,6 +142,8 @@ def parse_log(text: str) -> SessionLog:
             if seq != len(log.events) or len(log.actions) != seq - 1:
                 raise LogFormatError(f"line {n}: actions seq {seq} does not follow its event")
             log.actions.append([ACTION_ADAPTER.validate_python(a) for a in obj["actions"]])
+        elif kind == "signal":
+            log.signals.append((int(seq or 0), float(obj["t"]), str(obj["name"]), obj["data"]))
         else:
             raise LogFormatError(f"line {n}: unknown kind {kind!r}")
     if len(log.actions) != len(log.events):

@@ -89,6 +89,9 @@ class EngineState(BaseModel):
     wrong_container_said_at: dict[int, float] = Field(default_factory=dict)
     completed_weight_steps: frozenset[str] = frozenset()
     scale_connected: bool = True
+    #: The current pour was paused because the scale disconnected mid-pour.
+    scale_paused: bool = False
+    camera_ok: bool = True
     bowl_on_scale: bool = True
     last_voice: tuple[str, float] | None = None
     #: Uses per phrase-variant key (drives deterministic rotation).

@@ -1,0 +1,28 @@
+name: race_camera_lost_mid_step
+description: Race rule 4. The camera goes dark while the flour container is expected. The engine says so once, accepts "continue" as the container, and still weighs the pour. On the mixing step the camera is still out, so it gives a time cue.
+recipe: test_mini
+duration: 60
+timeline:
+  - {at: 0.3, camera_lost: 50}
+  - {at: 0.5, voice: "start"}
+  - {at: 4, voice: "continue"}
+  - {at: 5, pour: {grams: 120, rate: 30}}
+  - {at: 12, voice: "skip"}
+  - {at: 12.5, voice: "yes"}
+  - {at: 13, voice: "skip"}
+  - {at: 13.5, voice: "yes"}
+  - {at: 14, voice: "skip"}
+  - {at: 14.5, voice: "yes"}
+  - {at: 15, voice: "skip"}
+  - {at: 15.5, voice: "yes"}
+  - {at: 26, voice: "done"}
+expect:
+  - note: camera_lost
+  - count: {speak: "I can't see the camera", n: 2}
+  - note: container_unverified
+  - action: start_weight_tracking
+  - speak: "Stop."
+  - step: mix
+  - note: vision_inconclusive
+  - speak: "I can't judge the mix from the camera. Keep mixing for about 10 seconds"
+  - note: mixing_user_confirmed
