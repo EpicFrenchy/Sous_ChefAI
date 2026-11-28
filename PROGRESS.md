@@ -72,25 +72,28 @@ Plan: browser capture with AEC/NS/AGC, 16 kHz PCM over WebSocket, VAD, STT, inte
     - 16 unit and integration tests: full duplex ignores "skip" while speaking but honors "stop"; half duplex hears nothing during playback; echoed assistant text is dropped; push-to-talk; self-test for leaky and clean mics.
     - A browser self-test plumbing test. Fake mic only: real AEC can't be tested headless.
 
-## In progress: RESUME HERE (paused for usage limits)
-Branch `wip/voice-v7-v8` holds drafts that are **not yet verified**. `main` stops at V6 (green).
+## In progress: RESUME HERE
+Branch `wip/voice-v7-v8` has all drafts. `main` stops at V6 (green).
 
-- **V7/V7b (drafted, run started):** `backend/app/voice/harness.py`, `scripts/noise_harness.py`, `backend/tests/unit/test_harness.py`, `make voice-report`.
-  - The test user voice is now deterministic (Piper noise scales zeroed). This was found because the same clips gave different accuracy across runs.
-  - A full run (48 phrases × 17 conditions, plus tuning experiments) was started in the background. When it finishes, `docs/voice_report.md` is regenerated. If it isn't there, rerun `make voice-report`.
-  - Next: read the report, fill the "Noise / latency" section of `docs/voice_choices.md` with the real numbers, and tune if latency p50 ≥ 1.5 s (end silence 500→400 is the first lever).
-- **V8 (partly drafted):**
-  - Done: `backend/app/voice/session.py` (`VoiceSession`: pipeline → bus → engine → speech queue; ordered action pump; optional recording).
-  - Done: transport `ConsumerFactory` now takes connection options (`?recipe=`); `ws.py` rejects unknown recipes; `main.py` builds a `VoiceSession` per connection.
-  - Still to do:
-    1. Fix the import order in `app/api/main.py` (ruff).
-    2. Write tests for `VoiceSession` (fake STT/TTS) and the privacy test (no audio files unless `SESSION_RECORDING=true`).
-    3. Add `say_audio:`/`audio:` timeline inputs to the scenario DSL, plus an offline voice path in `Simulation`.
-    4. Add console `--audio-script`.
-    5. Add a cookie end-to-end scenario driven by TTS audio (marker `models`).
-    6. Add a browser e2e test with fake-mic WAV commands (`--use-file-for-fake-audio-capture=...%noloop`).
-    7. Write `docs/voice_privacy.md` and `docs/dev_https.md`.
-    8. Update CLAUDE.md, then `make ci` and `make fe-ci`, and merge to `main`.
+**Findings so far (V7):**
+- In the first run, accuracy was the same at every SNR (about 85%). The failures were short words mispronounced by the synthetic **test voice** ("pause" heard as "test"). Two models (base.en, small.en) failed identically; the `joe` voice was recognized perfectly.
+- The harness now uses two test-only voices (`ryan`, `amy`), rendered naturally and cached on disk, and reports per voice.
+- Two parser bugs found from real STT output are fixed (with tests):
+  - "That's what I'm talking about" was taken as a container override.
+  - "Now," fuzzy-matched "no".
+- Biasing experiments (48 clean + 48 10 dB clips): prompt+hotwords 83%/83%, hotwords only 90%/81%, commands-only prompt 88%/81%, none 88%/81%. The differences are within noise for this sample size.
+- `small.en`: no better on short words, and about 2× slower (937–1301 ms per utterance vs 416–657 ms).
+- Latency from the first run: p50 1042 ms, p95 1270 ms (target < 1500 ms met). With 400 ms end silence: p50 931 ms.
+
+**Status of the remaining steps:**
+1. A full `make voice-report` run (2 voices) was in progress. If `docs/voice_report.md` doesn't show the "By test voice" table with 48 phrases, rerun it (about 35 minutes).
+2. Unverified drafts:
+   - scenario `data/scenarios/17_cookies_by_voice_audio.yaml`;
+   - console `--audio` mode (`data/console/pancakes_voice.txt`);
+   - browser test `test_cookie_session_by_voice_through_the_browser`.
+
+   Run `pytest -m models` and `make test-browser`, then fix the timings.
+3. Then: `make ci`, `make fe-ci`, final docs (the voice_choices noise section, PROGRESS), merge into `main`, check CI, and write the final summary (defaults, latencies, manual mic and speaker tests).
 
 ## Next (later prompts)
 - Real adapters behind the existing interfaces: HX711 serial scale, OpenCV ArUco and mixing features, STT/TTS.
