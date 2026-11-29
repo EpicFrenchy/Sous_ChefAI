@@ -477,8 +477,31 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
     - A commit that loses a race (409) lands on the same view.
   - Verified: 6 Vitest tests (draft helpers, new recipe, strong + variant, ambiguous, race, import error) and a real run against the backend with the local Jemma's Apple Pie page.
 
+- **F4 Record flow** (`pages/record/`, `live/`, `state/media.ts`).
+  - Picker: search plus Dessert / Savory / Can make now chips (server-side filters). Sorted by pantry match %, showing the first missing items and an Edit pantry shortcut.
+  - Overview: have/missing per ingredient (icon plus text, not colour alone), servings, time, step count, source; Back / Continue.
+  - Setup check:
+    - "Simulated sensors" or "Real scale".
+    - Camera preview; mic level meter.
+    - Scale status with Tare (new `POST /api/scale/command`: tare, calibrate, info, through the firmware emulator in simulation; refused while a hardware session holds the port).
+    - Container tag mapping.
+    - Each failure explains the fix. With anything missing the button reads "Continue with reduced capabilities" and lists what changes (no scale → confirm amounts by voice; no camera → name the container and say done; no mic → buttons).
+    - The capabilities go to `POST /api/sessions`.
+  - Live cooking (`/ws/cook/{id}`, reconnecting with backoff):
+    - camera view with detection boxes and labels (a "Simulated sensors" badge in sim);
+    - weight readout (on the scale / target / left to add plus a progress bar);
+    - conversation captions; a big step card; the progress list; a timer strip;
+    - always-visible Pause/Resume, Repeat, Next (keys Space, R, N), with HTTP fallback;
+    - End session / Finish → review.
+    - The mic joins the same engine through `/ws/voice?cook_session=…` (`live/voice.ts` reuses the browser voice module).
+  - `?autopilot=full&speed=N` on the setup URL drives simulated sessions in demos and e2e tests.
+  - Verified:
+    - 5 Vitest tests (picker filters and match %, overview, setup with blocked devices and the start body, live snapshot rendering plus button/keyboard commands, pause, end → review, missing scale);
+    - 2 backend tests for scale commands;
+    - Chromium with a fake camera and mic: a full simulated pancakes session ran start to finish, and at 1.5× the mic attached ("Listening") with live weight against target.
+
 ## In progress
-- F4 Record flow.
+- F5 Recording and playback.
 
 ## Next (later prompts)
 - Run the manual hardware checklist (`docs/hardware.md`) once parts arrive; tune mixing on real videos; record `data/fixtures/e2e/` for the recorded end-to-end test.

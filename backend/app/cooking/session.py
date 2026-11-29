@@ -415,3 +415,10 @@ class SessionRegistry:
         """A session the user owns."""
         s = self.sessions.get(sid)
         return s if s is not None and self.owners.get(sid) == user_id else None
+
+    def has_live_hardware(self, user_id: str) -> bool:
+        """True while one of the user's hardware sessions is running (it holds the scale)."""
+        return any(
+            s.mode == "hardware" and not s.ended and self.owners.get(sid) == user_id
+            for sid, s in self.sessions.items()
+        )

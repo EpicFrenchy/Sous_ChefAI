@@ -18,6 +18,7 @@ from app.api.routes.me_data import router as me_router
 from app.api.routes.recipes import router as recipes_router
 from app.api.routes.recipes_import import router as import_router
 from app.api.routes.recipes_read import router as recipes_read_router
+from app.api.routes.scale import router as scale_router
 from app.api.routes.sessions import router as sessions_router
 from app.api.sensors_ws import router as sensors_router
 from app.api.ws import router as ws_router
@@ -148,6 +149,7 @@ def create_app(
     app.include_router(recipes_read_router)
     app.include_router(admin_router)
     app.include_router(sessions_router)
+    app.include_router(scale_router)
     app.include_router(ws_router)
     app.include_router(camera_router)
     app.include_router(sensors_router)

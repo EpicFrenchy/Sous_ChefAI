@@ -919,6 +919,83 @@
     "title": "ReportOut",
     "type": "object"
    },
+   "ScaleCommand": {
+    "description": "One device command.",
+    "properties": {
+     "command": {
+      "enum": [
+       "tare",
+       "calibrate",
+       "info"
+      ],
+      "title": "Command",
+      "type": "string"
+     },
+     "grams": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 20000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grams"
+     },
+     "sim": {
+      "default": false,
+      "title": "Sim",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "command"
+    ],
+    "title": "ScaleCommand",
+    "type": "object"
+   },
+   "ScaleResult": {
+    "description": "What the device said.",
+    "properties": {
+     "data": {
+      "additionalProperties": true,
+      "title": "Data",
+      "type": "object"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     },
+     "ok": {
+      "title": "Ok",
+      "type": "boolean"
+     },
+     "simulated": {
+      "title": "Simulated",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "ok",
+     "simulated",
+     "message"
+    ],
+    "title": "ScaleResult",
+    "type": "object"
+   },
    "SessionOut": {
     "description": "A session.",
     "properties": {
@@ -2535,6 +2612,48 @@
     "summary": "Report",
     "tags": [
      "recipes"
+    ]
+   }
+  },
+  "/api/scale/command": {
+   "post": {
+    "description": "Tare, calibrate with a known weight, or read the stored calibration.",
+    "operationId": "scale_command_api_scale_command_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScaleCommand"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScaleResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Scale Command",
+    "tags": [
+     "scale"
     ]
    }
   },

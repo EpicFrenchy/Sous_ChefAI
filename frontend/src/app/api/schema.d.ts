@@ -516,6 +516,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/scale/command": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Scale Command
+         * @description Tare, calibrate with a known weight, or read the stored calibration.
+         */
+        post: operations["scale_command_api_scale_command_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sessions": {
         parameters: {
             query?: never;
@@ -1181,6 +1201,42 @@ export interface components {
             recipe_title: string;
             /** Resolved */
             resolved: boolean;
+        };
+        /**
+         * ScaleCommand
+         * @description One device command.
+         */
+        ScaleCommand: {
+            /**
+             * Command
+             * @enum {string}
+             */
+            command: "tare" | "calibrate" | "info";
+            /** Grams */
+            grams?: number | null;
+            /**
+             * Sim
+             * @default false
+             */
+            sim: boolean;
+        };
+        /**
+         * ScaleResult
+         * @description What the device said.
+         */
+        ScaleResult: {
+            /** Data */
+            data?: {
+                [key: string]: unknown;
+            };
+            /** Error */
+            error?: string | null;
+            /** Message */
+            message: string;
+            /** Ok */
+            ok: boolean;
+            /** Simulated */
+            simulated: boolean;
         };
         /**
          * SessionOut
@@ -2255,6 +2311,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scale_command_api_scale_command_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScaleCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScaleResult"];
                 };
             };
             /** @description Validation Error */
