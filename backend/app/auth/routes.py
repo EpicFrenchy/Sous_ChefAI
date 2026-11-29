@@ -199,10 +199,15 @@ class DeleteAccount(BaseModel):
 
 
 @router.post("/delete-account", status_code=204)
-def delete_account(body: DeleteAccount, user: CurrentUser, response: Response, db: DB) -> Response:
+def delete_account(
+    body: DeleteAccount, request: Request, user: CurrentUser, response: Response, db: DB
+) -> Response:
     """Delete the account and all personal data (shared recipes stay, unattributed)."""
     if not verify_password(user.password_hash, body.password):
         raise HTTPException(403, "That password is not right.")
+    from app.api.routes.me_extra import delete_personal_files
+
+    delete_personal_files(get_settings(request), user, db)
     db.add(AuditLog(actor_id=None, action="account_deleted", target_type="user", target_id=user.id))
     db.delete(user)
     response.status_code = 204

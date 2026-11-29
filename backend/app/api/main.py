@@ -15,6 +15,7 @@ from starlette.types import Scope
 from app.api.camera_ws import router as camera_router
 from app.api.routes.admin import router as admin_router
 from app.api.routes.me_data import router as me_router
+from app.api.routes.me_extra import router as me_extra_router
 from app.api.routes.recipes import router as recipes_router
 from app.api.routes.recipes_import import router as import_router
 from app.api.routes.recipes_read import router as recipes_read_router
@@ -120,7 +121,7 @@ def create_app(
                         clock,
                         stt,
                         tts,
-                        voice_settings,
+                        voice_settings.model_copy(update=cs.voice_overrides),
                         llm=llm,
                         runtime=cs.runtime,
                         post_event=cs.post_event,
@@ -150,6 +151,7 @@ def create_app(
     app.include_router(admin_router)
     app.include_router(sessions_router)
     app.include_router(scale_router)
+    app.include_router(me_extra_router)
     app.include_router(ws_router)
     app.include_router(camera_router)
     app.include_router(sensors_router)

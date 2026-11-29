@@ -20,16 +20,18 @@ router = APIRouter(prefix="/api/me", tags=["me"])
 class UserSettings(BaseModel):
     """Preferences (stored in ``users.settings``; staples have their own endpoint)."""
 
-    voice: str = Field(default="en_US-joe-medium", max_length=80)
+    voice: Literal["en_US-joe-medium"] = "en_US-joe-medium"
+    #: Speaking rate (1 = normal); passed to TTS.
     voice_speed: float = Field(default=1.0, ge=0.7, le=1.4)
-    verbosity: Literal["brief", "normal", "detailed"] = "normal"
+    #: How much the assistant says (the engine's template verbosity).
+    verbosity: Literal["terse", "normal", "detailed"] = "normal"
     units: Literal["metric", "us"] = "metric"
     recording_enabled: bool = True
     #: "local": videos stay in this browser; "cloud": a copy is uploaded through signed URLs.
     recording_storage: Literal["local", "cloud"] = "local"
 
 
-def _settings(raw: dict[str, object] | None) -> UserSettings:
+def user_settings(raw: dict[str, object] | None) -> UserSettings:
     known = {k: v for k, v in (raw or {}).items() if k in UserSettings.model_fields}
     try:
         return UserSettings.model_validate(known)
@@ -40,7 +42,7 @@ def _settings(raw: dict[str, object] | None) -> UserSettings:
 @router.get("/settings")
 def get_settings_(user: CurrentUser) -> UserSettings:
     """The user's preferences (defaults filled in)."""
-    return _settings(user.settings)
+    return user_settings(user.settings)
 
 
 @router.put("/settings")

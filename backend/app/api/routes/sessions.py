@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
+from app.api.routes.me_data import user_settings
 from app.auth.deps import ACCESS_COOKIE, DB, CurrentUser, get_settings
 from app.auth.tokens import read_access
 from app.cooking.session import Capabilities, CookingSession, SessionRegistry
@@ -26,6 +27,7 @@ from app.db.models import Recipe as RecipeRow
 from app.domain.actions import ShowStep, Speak, StartTimer, TimerKind
 from app.domain.events import TimerFired
 from app.domain.recipe import Recipe
+from app.engine.config import EngineConfig
 from app.notes.metrics import compute_metrics
 from app.notes.narrative import write_narrative
 from app.storage.session_log import read_log
@@ -134,6 +136,7 @@ async def start_session(body: StartIn, request: Request, user: CurrentUser, db: 
     log_path = get_settings(request).session_log_dir / user.id / f"{row.id}.jsonl"
     row.log_path = str(log_path)
     hw = _hardware(request, recipe) if body.mode == "hardware" else None
+    prefs = user_settings(user.settings)
     cs = CookingSession(
         row.id,
         recipe,
@@ -144,7 +147,14 @@ async def start_session(body: StartIn, request: Request, user: CurrentUser, db: 
         speed=body.speed,
         hardware=hw,
         fast_timers=body.fast_timers,
+        config=EngineConfig(verbosity=prefs.verbosity),
     )
+    # The voice that joins this session speaks with the user's voice and speed.
+    cs.voice_overrides = {
+        "voice": prefs.voice,
+        "rate": prefs.voice_speed,
+        "verbosity": prefs.verbosity,
+    }
     registry(request).add(cs, user.id)
     db.commit()
     await cs.start()

@@ -2,16 +2,17 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../../api/client";
 import type { components } from "../../api/schema";
-import { formatMinutes } from "../../format";
+import { formatMinutes, formatWeight } from "../../format";
+import { useSettings } from "../../state/settings";
 import { Button, IconButton, Spinner } from "../../ui/controls";
 import { Icon } from "../../ui/Icon";
 import { TopBar } from "../../ui/TopBar";
 
 type Detail = components["schemas"]["RecipeDetail"];
 
-function amount(i: { quantity?: number | null; unit?: string | null; grams?: number | null }): string {
+function amount(i: { quantity?: number | null; unit?: string | null; grams?: number | null }, units: "metric" | "us"): string {
   const q = i.quantity != null ? `${+i.quantity.toFixed(2)}${i.unit ? ` ${i.unit}` : ""}` : "";
-  const g = i.grams != null && i.unit !== "g" ? ` (${Math.round(i.grams)} g)` : "";
+  const g = i.grams != null && (i.unit !== "g" || units === "us") ? ` (${formatWeight(i.grams, units)})` : "";
   return q + g;
 }
 
@@ -21,6 +22,7 @@ export function Overview() {
   const nav = useNavigate();
   const [d, setD] = useState<Detail | null>(null);
   const [missing, setMissing] = useState(false);
+  const units = useSettings((s) => s.settings.units);
 
   useEffect(() => {
     void api.GET("/api/recipes/{recipe_id}", { params: { path: { recipe_id: id } } }).then(({ data }) => {
@@ -61,7 +63,7 @@ export function Overview() {
               <li key={k} className={i.have ? "have" : "missing"}>
                 <Icon name={i.have ? "check" : "x"} size={20} />
                 <span className="grow">{i.name}</span>
-                <span className="muted">{amount(i)}</span>
+                <span className="muted">{amount(i, units)}</span>
                 <span className="visually-hidden">{i.have ? "You have this" : "Missing"}</span>
                 {!i.have && <span className="badge warn" aria-hidden="true">Missing</span>}
               </li>

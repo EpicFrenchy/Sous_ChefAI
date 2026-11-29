@@ -1317,7 +1317,7 @@
      "verbosity": {
       "default": "normal",
       "enum": [
-       "brief",
+       "terse",
        "normal",
        "detailed"
       ],
@@ -1325,8 +1325,8 @@
       "type": "string"
      },
      "voice": {
+      "const": "en_US-joe-medium",
       "default": "en_US-joe-medium",
-      "maxLength": 80,
       "title": "Voice",
       "type": "string"
      },
@@ -1751,6 +1751,63 @@
     ]
    }
   },
+  "/api/markers.pdf": {
+   "get": {
+    "description": "Printable markers: your tagged containers (or the given ids), labelled with contents.",
+    "operationId": "markers_pdf_api_markers_pdf_get",
+    "parameters": [
+     {
+      "description": "comma-separated marker ids",
+      "in": "query",
+      "name": "ids",
+      "required": false,
+      "schema": {
+       "default": "",
+       "description": "comma-separated marker ids",
+       "maxLength": 200,
+       "title": "Ids",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size_mm",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 150,
+       "minimum": 15,
+       "title": "Size Mm",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Markers Pdf",
+    "tags": [
+     "me"
+    ]
+   }
+  },
   "/api/me/container-tags": {
    "get": {
     "description": "The user's marker assignments.",
@@ -1859,6 +1916,41 @@
      }
     },
     "summary": "Put Tag",
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/delete-data": {
+   "post": {
+    "description": "Delete all personal data and keep the account (sign-in still works).",
+    "operationId": "delete_data_api_me_delete_data_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Delete Data",
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/export": {
+   "get": {
+    "description": "Everything stored about you, as a zip of JSON files.",
+    "operationId": "export_api_me_export_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Export",
     "tags": [
      "me"
     ]
@@ -2320,6 +2412,35 @@
     "summary": "Put Staples",
     "tags": [
      "recipes"
+    ]
+   }
+  },
+  "/api/me/voices": {
+   "get": {
+    "description": "Voices the assistant can speak with.",
+    "operationId": "voices_api_me_voices_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": {
+           "type": "string"
+          },
+          "type": "object"
+         },
+         "title": "Response Voices Api Me Voices Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Voices",
+    "tags": [
+     "me"
     ]
    }
   },

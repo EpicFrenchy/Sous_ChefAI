@@ -524,8 +524,24 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
     - a settings API test;
     - Chromium with a fake camera: record a simulated session, review (25 markers on an 11 s video), download sidecar and video, save, and see the card with its thumbnail on Home.
 
+- **F6 Settings and profile** (`pages/settings/`).
+  - Settings (one page with section links):
+    - **Voice:** only product-licensed voices are offered (Joe, CC0). Speed 0.7–1.4×; verbosity Brief / Normal / Detailed. The cooking session uses the verbosity in its `EngineConfig`, and the voice that joins it speaks with the user's voice and speed (`CookingSession.voice_overrides`).
+    - **Units:** metric, or US (oz shown beside grams in the overview and live weight). Speech stays in grams.
+    - **Scale calibration wizard:** warm-up note → zero → known weight → done, via `/api/scale/command`, on real hardware or the emulator.
+    - **Container tags:** marker → contents, with validation, and Print markers via the new `GET /api/markers.pdf` (the sheet code moved to `app/vision/marker_sheet.py`, shared with `scripts/make_markers.py`).
+    - **Pantry:** search-or-add, remove, editable staples.
+    - **Recording:** on/off, this device only vs a cloud copy, with plain privacy text.
+    - **Your data:** Export (new `GET /api/me/export`, a zip of JSON plus session logs). Delete all my data (new `POST /api/me/delete-data`, confirmed by typing DELETE) clears server rows and files plus this browser's IndexedDB, OPFS and localStorage, and keeps the account and shared recipes.
+  - Profile: account details, sign out, delete account (password confirmation).
+  - Fix: account deletion now also removes the user's session logs and uploaded recordings on disk. Before, only the database rows went.
+  - Verified:
+    - 5 backend tests (export contents and isolation, delete-data, account deletion file cleanup, marker PDF, voice preferences reaching the session);
+    - 8 Vitest tests (voice, recording privacy + rollback on error, tags, pantry + staples, calibration with an error, delete-data confirmation, profile);
+    - Chromium: settings page, calibration against the emulator, marker PDF and export download.
+
 ## In progress
-- F6 Settings and profile.
+- F7 Accessibility, quality, full e2e.
 
 ## Next (later prompts)
 - Run the manual hardware checklist (`docs/hardware.md`) once parts arrive; tune mixing on real videos; record `data/fixtures/e2e/` for the recorded end-to-end test.

@@ -99,6 +99,8 @@ class CookingSession:
         self.recipe = recipe
         self.mode = mode
         self.caps = capabilities or Capabilities()
+        #: Voice settings for a voice connection joining this session (the user's preferences).
+        self.voice_overrides: dict[str, Any] = {}
         self.autopilot = autopilot if mode == "sim" else "off"
         self.speed = max(0.0, speed)
         #: Skip real-time waiting while the step is only waiting for a timer (demos, tests).

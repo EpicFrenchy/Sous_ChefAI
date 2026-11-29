@@ -3,7 +3,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../../api/client";
 import { CookSocket, type CookStatus, type Detection, type Snapshot, type TimerLine } from "../../live/cookSocket";
 import { LiveVoice, type VoiceState } from "../../live/voice";
+import { formatWeight } from "../../format";
 import { useMedia } from "../../state/media";
+import { useSettings } from "../../state/settings";
 import { Button } from "../../ui/controls";
 import { Captions } from "../../ui/feedback";
 import { Icon } from "../../ui/Icon";
@@ -37,15 +39,17 @@ function CameraView({ detections, simulated }: { detections: Detection[]; simula
 
 function WeightReadout({ s }: { s: Snapshot }) {
   const { net, target, connected } = s.weight;
+  const units = useSettings((x) => x.settings.units);
+  const w = (g: number | null | undefined) => (g != null ? formatWeight(g, units) : "—");
   if (!s.capabilities.scale) return <p className="weight muted">No scale: confirm amounts by voice or with Next.</p>;
   if (connected === false) return <p className="weight notice warn" role="status">Scale disconnected. Check the cable.</p>;
   const pct = target && net != null ? Math.max(0, Math.min(100, (net / target) * 100)) : 0;
   return (
     <div className="weight">
       <div className="weight-nums">
-        <div><span className="muted">On the scale</span><strong>{net != null ? `${Math.round(net)} g` : "—"}</strong></div>
-        <div><span className="muted">Target</span><strong>{target ? `${Math.round(target)} g` : "—"}</strong></div>
-        <div><span className="muted">Left to add</span><strong>{s.left_to_add != null ? `${Math.round(s.left_to_add)} g` : "—"}</strong></div>
+        <div><span className="muted">On the scale</span><strong>{w(net)}</strong></div>
+        <div><span className="muted">Target</span><strong>{w(target || null)}</strong></div>
+        <div><span className="muted">Left to add</span><strong>{w(s.left_to_add)}</strong></div>
       </div>
       {target ? (
         <div className="bar" role="progressbar" aria-label="Amount added" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>

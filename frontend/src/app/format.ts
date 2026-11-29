@@ -31,3 +31,9 @@ export function timeAgo(ts: number, now = Date.now()): string {
 export function sentence(s: string): string {
   return s ? s[0]!.toUpperCase() + s.slice(1) : s;
 }
+
+/** "200 g", or "7.1 oz (200 g)" with US units. */
+export function formatWeight(grams: number, units: "metric" | "us" = "metric"): string {
+  const g = `${Math.round(grams)} g`;
+  return units === "us" ? `${(grams / 28.3495).toFixed(1)} oz (${g})` : g;
+}
