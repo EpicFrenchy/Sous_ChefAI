@@ -23,6 +23,7 @@ import asyncio
 import contextlib
 import logging
 from collections import deque
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, TextIO
 
@@ -65,6 +66,9 @@ class VoiceSession:
         log_dir: Path | None = None,
         recording_dir: Path | None = None,
         auto_start: bool = True,
+        runtime: SessionRuntime | None = None,
+        post_event: Callable[[EventBase], None] | None = None,
+        on_heard: Callable[[str], None] | None = None,
     ) -> None:
         self.settings = settings or VoiceSettings()
         self.outbox = outbox
@@ -84,11 +88,26 @@ class VoiceSession:
             recorder = SessionLogWriter(
                 self._log_file, recipe, config, meta={"session": session_id, "source": "voice"}
             )
-        self.bus = EventBus(clock)
-        self.runtime = SessionRuntime(
-            recipe, clock, self.bus, config=config, recorder=recorder, on_action=self._on_action
-        )
-        self.runtime.auto_pump = True
+        #: Joined to a cooking session's runtime (voice + sensors drive one engine), or our own.
+        self._external = runtime is not None
+        self._post_event = post_event
+        self.on_heard = on_heard
+        if runtime is not None:
+            self.auto_start = False
+            self.bus = runtime.bus
+            self.runtime = runtime
+            runtime.listeners.append(self._on_action)
+        else:
+            self.bus = EventBus(clock)
+            self.runtime = SessionRuntime(
+                recipe,
+                clock,
+                self.bus,
+                config=config,
+                recorder=recorder,
+                on_action=self._on_action,
+            )
+            self.runtime.auto_pump = True
         self.speech = SpeechQueue(
             tts, outbox, clock, self.settings.voice, rate=self.settings.rate, on_metric=self._metric
         )
@@ -152,8 +171,15 @@ class VoiceSession:
 
     async def _on_events(self, events: list[EventBase], res: RouteResult, n: int) -> None:
         for ev in events:
-            self.runtime.post(ev)
-        await self.runtime.pump()
+            text = getattr(ev, "text", "") or getattr(ev, "question", "")
+            if self.on_heard and text:
+                self.on_heard(str(text))
+            if self._post_event is not None:
+                self._post_event(ev)  # the cooking session processes it on its own tick
+            else:
+                self.runtime.post(ev)
+        if self._post_event is None:
+            await self.runtime.pump()
 
     async def _record_utterance(self, utt: Utterance, n: int) -> None:
         """Only when session recording is enabled."""
@@ -163,7 +189,7 @@ class VoiceSession:
         write_wav(d / f"utt_{n:04d}.wav", utt.audio, 16000)
 
     async def _ensure_started(self) -> None:
-        if not self._bus_started:
+        if not self._bus_started and not self._external:
             await self.bus.start()
             self._bus_started = True
         if self.auto_start and not self.started:
@@ -212,6 +238,8 @@ class VoiceSession:
 
     async def close(self) -> None:
         """Session expired or ended."""
+        if self._external and self._on_action in self.runtime.listeners:
+            self.runtime.listeners.remove(self._on_action)
         await self.speech.close()
         await self.pipeline.close()
         if self._bus_started:

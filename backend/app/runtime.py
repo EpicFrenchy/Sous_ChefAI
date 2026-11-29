@@ -82,6 +82,8 @@ class SessionRuntime:
         self.mixing = mixing
         self.recorder = recorder
         self.on_action = on_action
+        #: Extra action observers (voice, autopilot, UI feeds); called after ``on_action``.
+        self.listeners: list[Callable[[float, Action], None]] = []
         self.trace: list[TraceItem] = []
         self.ended = False
         self._timers: dict[str, TimerHandle] = {}
@@ -123,6 +125,8 @@ class SessionRuntime:
         self.trace.append(TraceItem(t, a))
         if self.on_action:
             self.on_action(t, a)
+        for fn in self.listeners:
+            fn(t, a)
         if isinstance(a, Speak):
             if self.speech:
                 self.speech.say(a, t)

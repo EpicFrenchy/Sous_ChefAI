@@ -15,11 +15,13 @@ from app.api.routes.me_data import router as me_router
 from app.api.routes.recipes import router as recipes_router
 from app.api.routes.recipes_import import router as import_router
 from app.api.routes.recipes_read import router as recipes_read_router
+from app.api.routes.sessions import router as sessions_router
 from app.api.sensors_ws import router as sensors_router
 from app.api.ws import router as ws_router
 from app.auth.ratelimit import RateLimiter
 from app.auth.routes import router as auth_router
 from app.config import APP_NAME, Settings
+from app.cooking.session import SessionRegistry
 from app.db.engine import make_engine, migrate, session_factory
 from app.events.clock import RealClock
 from app.recipes.loader import find_recipe, load_recipe
@@ -61,6 +63,8 @@ def create_app(
         with app.state.db_factory() as db:
             seed(db)
     app.state.limiter = RateLimiter()
+    app.state.cooking = SessionRegistry()
+    app.state.bg_tasks = set()
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
@@ -86,6 +90,24 @@ def create_app(
         rec_dir = Path(os.environ.get("SESSION_RECORDING_DIR", "sessions/recordings"))
 
         def factory(outbox: Outbox, sid: str, options: dict[str, str]) -> VoiceSession:
+            cook_id = options.get("cook_session")
+            if cook_id:
+                cs = app.state.cooking.get(cook_id, options.get("_user", ""))
+                if cs is not None:
+                    # Voice joins the cooking session's engine: one session for voice + sensors.
+                    return VoiceSession(
+                        outbox,
+                        sid,
+                        cs.recipe,
+                        clock,
+                        stt,
+                        tts,
+                        voice_settings,
+                        llm=llm,
+                        runtime=cs.runtime,
+                        post_event=cs.post_event,
+                        on_heard=cs.on_heard,
+                    )
             recipe = load_recipe(find_recipe(options.get("recipe", DEFAULT_RECIPE)))
             return VoiceSession(
                 outbox, sid, recipe, clock, stt, tts, voice_settings, llm=llm,
@@ -108,6 +130,7 @@ def create_app(
     app.include_router(recipes_router)
     app.include_router(recipes_read_router)
     app.include_router(admin_router)
+    app.include_router(sessions_router)
     app.include_router(ws_router)
     app.include_router(camera_router)
     app.include_router(sensors_router)

@@ -24,6 +24,15 @@ async def voice_ws(ws: WebSocket) -> None:
     await ws.accept()
     registry = get_registry(ws)
     options = dict(ws.query_params)
+    options.pop("_user", None)
+    settings = getattr(ws.app.state, "settings", None)
+    if settings is not None:
+        from app.auth.deps import ACCESS_COOKIE
+        from app.auth.tokens import read_access
+
+        options["_user"] = (
+            read_access(ws.cookies.get(ACCESS_COOKIE) or "", settings.jwt_secret) or ""
+        )
     check = getattr(ws.app.state, "recipe_check", None)
     if check is not None and "recipe" in options and not check(options["recipe"]):
         await ws.send_text(

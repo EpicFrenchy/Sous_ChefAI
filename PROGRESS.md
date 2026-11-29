@@ -425,8 +425,36 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
     - commits are limited to 30/hour per user.
   - Verified with 7 tests: filters and pagination, can-make-now / missing-2 with staples, detail have-flags, **two users syncing by polling** (ETag 304, then the other user's new recipe appears), report → hide → tombstone → restore with audit, report rate limit.
 
+- **B5 Sessions, recordings and notes** (done)
+  - `app/cooking/session.py` `CookingSession`: **one engine for voice, buttons and sensors**.
+    - **sim mode**: the simulation harness on a paced fake clock (`speed`). An **autopilot** plays the cook's hands (holds up the expected container, pours the target, mixes). `full` also confirms steps, for demos and e2e. `fast_timers` skips idle bake/cool waits.
+    - **hardware mode**: wraps `LiveSession` (real scale + webcam).
+    - Reduced capabilities: no scale → `ScaleDisconnected` at start (weight steps by voice, and it says why); no camera → `CameraLost` (containers by voice, mixing by time).
+    - Writes a v3 session log with signals. Snapshots: weight/target/left to add, detections (labelled simulated), steps, timers, captions of both sides, paused.
+  - `VoiceSession` can join an external runtime (`runtime=`, `post_event=`, `on_heard=`). `/ws/voice?cook_session=<id>` attaches the mic to the user's cooking session (the user is checked from the cookie). `SessionRuntime.listeners` was added for this (additive).
+  - API:
+    - `POST /api/sessions` (user's container tags applied to the recipe);
+    - `POST /api/sessions/{id}/command` (next, repeat, pause...);
+    - `POST /api/sessions/{id}/end`, `GET /api/sessions[/{id}]`;
+    - `GET /api/sessions/{id}/log` (JSONL), `GET /api/sessions/{id}/timeline` (review markers);
+    - `/ws/cook/{id}` (owner only; snapshots, commands);
+    - `GET /api/setup/check` (scale ports or simulated, tag mapping vs recipe, fix text).
+  - Notes:
+    - `app/notes/metrics.py` computes from the log only: total time; per-step actual vs estimated time; idle gaps; wrong-container, overshoot, repeat, skip and pause counts; mixing time.
+    - `narrative.py` uses the LLM only with credentials. The schema requires metric keys per tip, and `validate` rejects any number not in the metrics or unknown keys, falling back to the template.
+    - Generated in the background (`POST/GET /api/sessions/{id}/notes`).
+  - Recordings: metadata only by default. Opt-in cloud copy uses 10-minute HMAC-signed PUT/GET URLs to the server's upload dir (an `ObjectStore`-style seam for S3 later), checked per user, and a PUT link can't read.
+  - Verified with 9 tests:
+    - a full simulated session over `/ws/cook` (weights, detections, captions, ended);
+    - buttons advance and pause;
+    - no scale + no camera still completes by voice;
+    - isolation (REST and WebSocket);
+    - notes end to end, metrics on golden logs, invented facts rejected (fake LLM);
+    - signed uploads;
+    - voice joining the same engine.
+
 ## In progress
-- B5 Sessions, recordings and notes.
+- F1 Frontend foundations.
 
 ## Next (later prompts)
 - Run the manual hardware checklist (`docs/hardware.md`) once parts arrive; tune mixing on real videos; record `data/fixtures/e2e/` for the recorded end-to-end test.
