@@ -5,6 +5,8 @@ import { AddRecipeSheet } from "./pages/add/AddRecipeSheet";
 import { Home } from "./pages/home/Home";
 import { Placeholder } from "./pages/Placeholder";
 import { RecordRoutes } from "./pages/record/RecordRoutes";
+import { Review } from "./pages/review/Review";
+import { RecorderSlot } from "./live/RecorderSlot";
 import { useAuth } from "./state/auth";
 import { ErrorBoundary, OfflineBanner, Toasts } from "./ui/feedback";
 import { Spinner } from "./ui/controls";
@@ -24,8 +26,8 @@ export function AppRoutes({ pages }: { pages?: Partial<Record<string, ReactNode>
       <Route path="/signin" element={<AuthPage mode="signin" />} />
       <Route path="/signup" element={<AuthPage mode="signup" />} />
       <Route path="/" element={<RequireAuth>{p.home ?? <Home addSheet={(open, close) => <AddRecipeSheet open={open} onClose={close} />} />}</RequireAuth>} />
-      <Route path="/record/*" element={<RequireAuth>{p.record ?? <RecordRoutes />}</RequireAuth>} />
-      <Route path="/review/:sessionId" element={<RequireAuth>{p.review ?? <Placeholder title="Review" />}</RequireAuth>} />
+      <Route path="/record/*" element={<RequireAuth>{p.record ?? <RecordRoutes liveSlots={{ recorder: (sid, snap) => <RecorderSlot sessionId={sid} snap={snap} /> }} />}</RequireAuth>} />
+      <Route path="/review/:sessionId" element={<RequireAuth>{p.review ?? <Review />}</RequireAuth>} />
       <Route path="/settings" element={<RequireAuth>{p.settings ?? <Placeholder title="Settings" />}</RequireAuth>} />
       <Route path="/profile" element={<RequireAuth>{p.profile ?? <Placeholder title="Profile" />}</RequireAuth>} />
       <Route path="*" element={<RequireAuth><Placeholder title="Not found" /></RequireAuth>} />

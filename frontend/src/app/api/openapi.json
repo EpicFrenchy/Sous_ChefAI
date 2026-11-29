@@ -1288,6 +1288,59 @@
     "title": "UserOut",
     "type": "object"
    },
+   "UserSettings": {
+    "description": "Preferences (stored in ``users.settings``; staples have their own endpoint).",
+    "properties": {
+     "recording_enabled": {
+      "default": true,
+      "title": "Recording Enabled",
+      "type": "boolean"
+     },
+     "recording_storage": {
+      "default": "local",
+      "enum": [
+       "local",
+       "cloud"
+      ],
+      "title": "Recording Storage",
+      "type": "string"
+     },
+     "units": {
+      "default": "metric",
+      "enum": [
+       "metric",
+       "us"
+      ],
+      "title": "Units",
+      "type": "string"
+     },
+     "verbosity": {
+      "default": "normal",
+      "enum": [
+       "brief",
+       "normal",
+       "detailed"
+      ],
+      "title": "Verbosity",
+      "type": "string"
+     },
+     "voice": {
+      "default": "en_US-joe-medium",
+      "maxLength": 80,
+      "title": "Voice",
+      "type": "string"
+     },
+     "voice_speed": {
+      "default": 1.0,
+      "maximum": 1.4,
+      "minimum": 0.7,
+      "title": "Voice Speed",
+      "type": "number"
+     }
+    },
+    "title": "UserSettings",
+    "type": "object"
+   },
    "ValidationError": {
     "properties": {
      "ctx": {
@@ -2143,6 +2196,68 @@
     "summary": "Upload Url",
     "tags": [
      "sessions"
+    ]
+   }
+  },
+  "/api/me/settings": {
+   "get": {
+    "description": "The user's preferences (defaults filled in).",
+    "operationId": "get_settings__api_me_settings_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserSettings"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Settings ",
+    "tags": [
+     "me"
+    ]
+   },
+   "put": {
+    "description": "Replace the preferences (other keys in ``users.settings``, like staples, are kept).",
+    "operationId": "put_settings_api_me_settings_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserSettings"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserSettings"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Settings",
+    "tags": [
+     "me"
     ]
    }
   },

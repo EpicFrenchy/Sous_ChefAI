@@ -238,3 +238,24 @@ def test_migrations_and_auth_on_postgres(pg_url: str, tmp_path: Path) -> None:
     c = new_client(app)
     signup(c, "pg@example.com")
     assert c.get("/api/auth/me").json()["email"] == "pg@example.com"
+
+
+def test_settings_round_trip_and_validation(tmp_path: Path) -> None:
+    with new_client(create_app(serve_frontend=False, settings=make_settings(tmp_path))) as c:
+        signup(c)
+        assert c.get("/api/me/settings").json()["recording_storage"] == "local"
+        r = c.put(
+            "/api/me/settings",
+            json={"recording_storage": "cloud", "units": "us", "voice_speed": 1.2},
+            headers=csrf(c),
+        )
+        assert r.status_code == 200, r.text
+        got = c.get("/api/me/settings").json()
+        assert got["recording_storage"] == "cloud" and got["units"] == "us"
+        assert got["verbosity"] == "normal"
+        bad = c.put("/api/me/settings", json={"voice_speed": 5}, headers=csrf(c))
+        assert bad.status_code == 422
+        # Staples live in the same JSON column and survive a settings write.
+        c.put("/api/me/staples", json={"staples": ["water"]}, headers=csrf(c))
+        c.put("/api/me/settings", json={"units": "metric"}, headers=csrf(c))
+        assert c.get("/api/me/staples").json()["staples"] == ["water"]

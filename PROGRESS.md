@@ -500,8 +500,32 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
     - 2 backend tests for scale commands;
     - Chromium with a fake camera and mic: a full simulated pancakes session ran start to finish, and at 1.5× the mic attached ("Listening") with live weight against target.
 
+- **F5 Recording and playback** (`media/`, `state/recorder.ts`, `pages/review/`).
+  - Recording starts with the session when a camera is available and recording is on (Settings).
+    - MIME is picked at runtime: webm vp9/opus → vp8/opus → webm → mp4 avc1/mp4a → mp4.
+    - The camera's video track is combined with the mic's audio track; `navigator.storage.estimate()` must show at least 400 MB free, or a plain message says so and cooking continues without video.
+    - 1 s chunks are written as they arrive: OPFS, else IndexedDB, else memory.
+    - On hide or pagehide the recorder flushes and is marked interrupted. Home lists interrupted or unsaved recordings with Recover/Review or Discard.
+    - A screen wake lock is held while cooking.
+  - Sync points (video seconds ↔ session seconds, about every second) map engine events onto the video, so simulated sessions at N× speed still line up.
+  - Review:
+    - video with a marker rail (steps, wrong container, overshoot, timers) and a clickable timeline;
+    - performance notes: summary, tips, and the metrics beside them (totals, counts, per-step time vs estimate); notes are requested on first view and polled;
+    - name + Save / Discard; Download video, Download timeline (sidecar JSON `sous-chef-session-timeline/1` with the markers' video times), session log.
+  - Saving posts metadata (`/api/me/recordings`) and moves the blob and thumbnail to the recording id. With cloud copies on, it uploads through the signed URL.
+  - New `GET/PUT /api/me/settings`: voice, voice speed, verbosity, units, recording on/off, local/cloud. Validated, and staples are kept.
+  - Fixes found by running it in Chromium:
+    - a Blob built from OPFS file handles broke once the chunk files were deleted (now copied into memory);
+    - MediaRecorder WebM has no duration (seek-to-end trick);
+    - a double AudioContext close;
+    - "came up 1 times" in the notes template (now once / twice / N times).
+  - Verified:
+    - 8 Vitest tests (MIME order, sync interpolation, quota message, recorder chunks + sync + backgrounding with a fake MediaRecorder, review with notes polling, metrics, timeline, save, sidecar);
+    - a settings API test;
+    - Chromium with a fake camera: record a simulated session, review (25 markers on an 11 s video), download sidecar and video, save, and see the card with its thumbnail on Home.
+
 ## In progress
-- F5 Recording and playback.
+- F6 Settings and profile.
 
 ## Next (later prompts)
 - Run the manual hardware checklist (`docs/hardware.md`) once parts arrive; tune mixing on real videos; record `data/fixtures/e2e/` for the recorded end-to-end test.

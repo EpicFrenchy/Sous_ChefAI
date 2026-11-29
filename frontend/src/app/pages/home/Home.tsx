@@ -6,6 +6,7 @@ import { EmptyState, Spinner } from "../../ui/controls";
 import { Icon } from "../../ui/Icon";
 import { TopBar } from "../../ui/TopBar";
 import { PHONE_QUERY, useMediaQuery } from "../../ui/useMedia";
+import { PendingBanner } from "./PendingBanner";
 import { RecipesPanel } from "./RecipesPanel";
 import { RecordingCard } from "./RecordingCard";
 
@@ -17,6 +18,7 @@ function Recordings() {
   return (
     <section className="recordings" aria-labelledby="rec-h">
       <h2 id="rec-h">Past recordings</h2>
+      <PendingBanner />
       {!loaded && <Spinner />}
       {loaded && items.length === 0 && (
         <EmptyState title="No recordings yet">Press Record, pick a recipe and cook. Your sessions show up here.</EmptyState>

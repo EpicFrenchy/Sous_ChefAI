@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { api } from "../api/client";
 import type { components } from "../api/schema";
+import { idbDelete } from "../media/idb";
 import { deleteLocal } from "../media/library";
 
 export type Recording = components["schemas"]["RecordingOut"];
@@ -25,6 +26,7 @@ export const useRecordings = create<RecordingsState>((set, get) => ({
     const { response } = await api.DELETE("/api/me/recordings/{rec_id}", { params: { path: { rec_id: id } } });
     if (!response.ok) return false;
     await deleteLocal(id);
+    await idbDelete("meta", `saved:${id}`).catch(() => {});
     set({ items: get().items.filter((r) => r.id !== id) });
     return true;
   },

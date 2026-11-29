@@ -58,7 +58,11 @@ export class LiveVoice {
     }
   }
 
+  private stopped = false;
+
   stop(): void {
+    if (this.stopped) return;
+    this.stopped = true;
     this.capture?.stop();
     this.conn.close();
     void this.ctx?.close();

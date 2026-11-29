@@ -48,6 +48,10 @@ class Narrative(BaseModel):
     source: str = "template"
 
 
+def _times(n: int) -> str:
+    return "once" if n == 1 else "twice" if n == 2 else f"{n} times"
+
+
 def _fmt_min(s: float) -> str:
     m, sec = divmod(round(s), 60)
     return f"{m} min {sec} s" if m else f"{sec} s"
@@ -113,7 +117,7 @@ def template_narrative(m: dict[str, Any]) -> Narrative:
     if m["wrong_container"]:
         tips.append(
             Tip(
-                text=f"The wrong container came up {m['wrong_container']} times; line "
+                text=f"The wrong container came up {_times(m['wrong_container'])}; line "
                 "up the tagged containers in recipe order first.",
                 metric_keys=["wrong_container"],
             )
@@ -121,7 +125,7 @@ def template_narrative(m: dict[str, Any]) -> Narrative:
     if m["overshoots"]:
         tips.append(
             Tip(
-                text=f"You poured past the target {m['overshoots']} times; slow down "
+                text=f"You poured past the target {_times(m['overshoots'])}; slow down "
                 "when you hear “almost there”.",
                 metric_keys=["overshoots"],
             )
@@ -129,7 +133,7 @@ def template_narrative(m: dict[str, Any]) -> Narrative:
     if m["repeats"] >= 2:
         tips.append(
             Tip(
-                text=f"You asked for a repeat {m['repeats']} times; try a slower speaking "
+                text=f"You asked for a repeat {_times(m['repeats'])}; try a slower speaking "
                 "speed in settings.",
                 metric_keys=["repeats"],
             )

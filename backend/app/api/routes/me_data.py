@@ -1,9 +1,10 @@
-"""Per-user data: pantry, container tags, recording metadata. Every query is scoped to the
+"""Per-user data: settings, pantry, container tags, recording metadata. Every query is scoped to the
 signed-in user; another user's ids are indistinguishable from missing ones (404)."""
 
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -14,6 +15,40 @@ from app.db.models import ContainerTag, PantryItem, RecordingMetadata
 from app.units.density import normalize_name
 
 router = APIRouter(prefix="/api/me", tags=["me"])
+
+
+class UserSettings(BaseModel):
+    """Preferences (stored in ``users.settings``; staples have their own endpoint)."""
+
+    voice: str = Field(default="en_US-joe-medium", max_length=80)
+    voice_speed: float = Field(default=1.0, ge=0.7, le=1.4)
+    verbosity: Literal["brief", "normal", "detailed"] = "normal"
+    units: Literal["metric", "us"] = "metric"
+    recording_enabled: bool = True
+    #: "local": videos stay in this browser; "cloud": a copy is uploaded through signed URLs.
+    recording_storage: Literal["local", "cloud"] = "local"
+
+
+def _settings(raw: dict[str, object] | None) -> UserSettings:
+    known = {k: v for k, v in (raw or {}).items() if k in UserSettings.model_fields}
+    try:
+        return UserSettings.model_validate(known)
+    except ValueError:
+        return UserSettings()
+
+
+@router.get("/settings")
+def get_settings_(user: CurrentUser) -> UserSettings:
+    """The user's preferences (defaults filled in)."""
+    return _settings(user.settings)
+
+
+@router.put("/settings")
+def put_settings(body: UserSettings, user: CurrentUser, db: DB) -> UserSettings:
+    """Replace the preferences (other keys in ``users.settings``, like staples, are kept)."""
+    user.settings = {**(user.settings or {}), **body.model_dump()}
+    db.commit()
+    return body
 
 
 class PantryIn(BaseModel):

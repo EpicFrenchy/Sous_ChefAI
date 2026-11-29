@@ -362,6 +362,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Settings
+         * @description The user's preferences (defaults filled in).
+         */
+        get: operations["get_settings__api_me_settings_get"];
+        /**
+         * Put Settings
+         * @description Replace the preferences (other keys in ``users.settings``, like staples, are kept).
+         */
+        put: operations["put_settings_api_me_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/staples": {
         parameters: {
             query?: never;
@@ -1385,6 +1409,45 @@ export interface components {
             /** Is Admin */
             is_admin: boolean;
         };
+        /**
+         * UserSettings
+         * @description Preferences (stored in ``users.settings``; staples have their own endpoint).
+         */
+        UserSettings: {
+            /**
+             * Recording Enabled
+             * @default true
+             */
+            recording_enabled: boolean;
+            /**
+             * Recording Storage
+             * @default local
+             * @enum {string}
+             */
+            recording_storage: "local" | "cloud";
+            /**
+             * Units
+             * @default metric
+             * @enum {string}
+             */
+            units: "metric" | "us";
+            /**
+             * Verbosity
+             * @default normal
+             * @enum {string}
+             */
+            verbosity: "brief" | "normal" | "detailed";
+            /**
+             * Voice
+             * @default en_US-joe-medium
+             */
+            voice: string;
+            /**
+             * Voice Speed
+             * @default 1
+             */
+            voice_speed: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -2013,6 +2076,59 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings__api_me_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSettings"];
+                };
+            };
+        };
+    };
+    put_settings_api_me_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserSettings"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSettings"];
                 };
             };
             /** @description Validation Error */
