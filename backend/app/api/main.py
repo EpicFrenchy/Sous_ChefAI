@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.camera_ws import router as camera_router
 from app.api.routes.me_data import router as me_router
+from app.api.routes.recipes import router as recipes_router
 from app.api.routes.recipes_import import router as import_router
 from app.api.sensors_ws import router as sensors_router
 from app.api.ws import router as ws_router
@@ -20,6 +21,7 @@ from app.config import APP_NAME, Settings
 from app.db.engine import make_engine, migrate, session_factory
 from app.events.clock import RealClock
 from app.recipes.loader import find_recipe, load_recipe
+from app.recipes.store import seed
 from app.voice.config import VoiceSettings
 from app.voice.llm_fallback import ClaudeIntentFallback, credentials_available
 from app.voice.session import VoiceSession
@@ -53,6 +55,9 @@ def create_app(
     migrate(engine)
     app.state.db_engine = engine
     app.state.db_factory = session_factory(engine)
+    if settings.seed:
+        with app.state.db_factory() as db:
+            seed(db)
     app.state.limiter = RateLimiter()
     app.add_middleware(
         CORSMiddleware,
@@ -98,6 +103,7 @@ def create_app(
     app.include_router(auth_router)
     app.include_router(me_router)
     app.include_router(import_router)
+    app.include_router(recipes_router)
     app.include_router(ws_router)
     app.include_router(camera_router)
     app.include_router(sensors_router)

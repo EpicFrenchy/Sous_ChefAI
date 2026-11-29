@@ -365,8 +365,48 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
     - endpoints and rate limit.
   - Not verified: real LLM calls (no key), OCR.
 
+- **B3 Canonical naming and duplicates** (done)
+  - `app/recipes/canonical.py`, rule-based:
+    - strips possessive owners, marketing words and noise (recipe, how to make, (video), by …);
+    - keeps dish-changing words (diet, cuisine, form);
+    - the key singularizes (cookies → cookie, with an "-ie" word list).
+
+    The LLM path (with credentials) may only *remove* words; otherwise it falls back to the rules. All required examples hold.
+  - `app/recipes/dedupe.py` combines:
+    - exact key (DB unique);
+    - sorted-name ratio (strong) and subset name score (ambiguous);
+    - embedding cosine over name + ingredients;
+    - a **dish-noun guard**: names with no dish noun in common are never duplicates (pie vs crumble, bread vs muffins).
+
+    Thresholds:
+    - strong: key, or name ≥ 92 and embedding ≥ 0.90;
+    - ambiguous: subset ≥ 85 or embedding ≥ 0.92.
+  - `app/recipes/embeddings.py`: bge-small-en-v1.5 via fastembed (65 MB, `make models`, never fetched at request time), with a hashed character-3-gram fallback.
+  - Eval: `data/dedupe_eval.jsonl` (46 labelled pairs) → `scripts/dedupe_eval.py` → `docs/dedupe_report.md`.
+
+    | Embedder | Accuracy | Flag recall | False duplicates |
+    |---|---|---|---|
+    | Model | 0.96 | 0.91 | 0 |
+    | Fallback | 0.98 | 0.96 | 0 |
+
+    The grid's in-sample optimum was not adopted (it would overfit the one remaining miss). Weak spots documented: slang ("Spag Bol"), unknown head nouns ("Tikka Masala"), regional words.
+  - `app/recipes/store.py`: commit with the unique constraint. A concurrent duplicate becomes `DuplicateRecipe` and a 409 "strong" pointing at the winner. Writes the change log and audit. Seeds pancakes, cookies and a new **Apple Pie** seed (numbers `needs_verification`, added to `docs/recipe_todo.md`).
+  - API:
+    - `POST /api/recipes/check`: canonical name, outcome, matches.
+    - `POST /api/recipes`:
+      - strong → 409;
+      - ambiguous → 409 unless acknowledged;
+      - variant → needs a distinguishing name that survives canonicalization ("Easy Apple Pie" is rejected), stores `variant_of`.
+  - Verified with 24 tests:
+    - names and required distinctions;
+    - acceptance pairs with both embedders;
+    - eval quality floor;
+    - LLM name guard;
+    - duplicate, ambiguous and variant flows;
+    - **races**: 4 threads committing the same dish leave exactly 1 row on SQLite and on real Postgres, and Postgres losers all get the graceful duplicate.
+
 ## In progress
-- B3 Canonical naming and duplicate handling.
+- B4 Recipe API and sync.
 
 ## Next (later prompts)
 - Run the manual hardware checklist (`docs/hardware.md`) once parts arrive; tune mixing on real videos; record `data/fixtures/e2e/` for the recorded end-to-end test.

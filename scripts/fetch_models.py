@@ -65,6 +65,10 @@ def main(argv: list[str] | None = None) -> int:
         fetch_piper(v)
     for s in args.whisper:
         fetch_whisper(s)
+    from app.recipes.embeddings import download
+
+    print("embedding model for duplicate detection (BAAI/bge-small-en-v1.5)")
+    download()
     return 0
 
 

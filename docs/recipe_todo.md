@@ -51,3 +51,15 @@ Proportions follow a widely published basic American pancake recipe, from memory
 - Weight tolerances: 3% or 2 g by default. Tiny leavening and salt steps use 10% or 1 g.
 - `scale_min_reliable_g` = 5 g: vanilla (4 g) is confirmed by voice instead of weighed. If your scale is reliable to 1 g, lower this value.
 - Mixing min/max windows are tuning choices, not recipe facts.
+
+## Apple Pie (`data/recipes/apple_pie.json`, seed for duplicate checks)
+All numbers are from memory of a common double-crust apple pie: **needs_verification**.
+
+| Item | Value | Note |
+|---|---|---|
+| Apples | 900 g (about 6 medium, 6 cups sliced) | Weight per cup of sliced apple varies a lot |
+| Sugar | 3/4 cup | |
+| Flour | 2 tbsp | |
+| Cinnamon / salt | 1 tsp / 1/4 tsp | |
+| Oven | 425°F, 45 min | Many recipes start at 425°F and lower to 375°F |
+| Cooling | 2 h | |
