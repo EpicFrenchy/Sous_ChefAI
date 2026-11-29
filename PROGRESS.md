@@ -467,8 +467,18 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
   - Sync: `state/recipes.ts` pulls `/api/sync/recipes?since=` (paging until done) every 30 s, on focus, on visibility and when the network returns. The list and cursor are cached in localStorage, so it works offline. The indicator reads Synced / Syncing / Offline / Couldn't sync and syncs on click.
   - Verified: 6 new Vitest tests (sync paging with upserts and deletes, filtering, tablet layout, search, phone tabs, empty states) plus screenshots at 1280×800 and 390×844.
 
+- **F3 Add recipe** (`pages/add/`), a sheet opened from Add on Home.
+  - Link or PDF → importing → editable draft → duplicate check → added.
+  - Editor: name, category chips, servings, time; ingredients (amount, unit, name, computed grams; grams are reset and recomputed by the server when an amount changes); steps (text, reorder, remove, "done when": voice / scale / timer with minutes / mixing). Import warnings sit next to the ingredient or step they concern.
+  - Auto conditions carry an "Auto-generated, please check" badge with a "Looks right" button that clears `auto`. Saving is allowed either way; blocking problems (no name, empty step) disable Save with the reason shown.
+  - Duplicate view: the warning explains the canonical name ("we read Jemma's Apple Pie as Apple Pie, we ignored Jemma's") and shows both recipes side by side (ingredients, step count).
+    - Strong: Discard, or "It's genuinely different" plus a required distinguishing name (the server rejects names like "Easy Apple Pie").
+    - Ambiguous: also offers Add anyway.
+    - A commit that loses a race (409) lands on the same view.
+  - Verified: 6 Vitest tests (draft helpers, new recipe, strong + variant, ambiguous, race, import error) and a real run against the backend with the local Jemma's Apple Pie page.
+
 ## In progress
-- F3 Add recipe.
+- F4 Record flow.
 
 ## Next (later prompts)
 - Run the manual hardware checklist (`docs/hardware.md`) once parts arrive; tune mixing on real videos; record `data/fixtures/e2e/` for the recorded end-to-end test.
