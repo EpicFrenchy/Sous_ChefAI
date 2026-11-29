@@ -70,7 +70,7 @@ def browser_factory() -> Iterator[object]:
     with pw_mod.sync_playwright() as pw:
         launched = []
 
-        def launch(fake_audio: Path | None = None):  # type: ignore[no-untyped-def]
+        def launch(fake_audio: Path | None = None, fake_video: Path | None = None):  # type: ignore[no-untyped-def]
             args = [
                 "--use-fake-ui-for-media-stream",
                 "--use-fake-device-for-media-stream",
@@ -79,6 +79,8 @@ def browser_factory() -> Iterator[object]:
             if fake_audio is not None:
                 # A path ending in "%noloop" plays once instead of looping.
                 args.append(f"--use-file-for-fake-audio-capture={fake_audio}")
+            if fake_video is not None:
+                args.append(f"--use-file-for-fake-video-capture={fake_video}")
             try:
                 b = pw.chromium.launch(executable_path=chromium_path(), args=args)
             except Exception as e:  # pragma: no cover - environment-dependent

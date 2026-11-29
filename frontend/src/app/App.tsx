@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthPage } from "./pages/Auth";
 import { AddRecipeSheet } from "./pages/add/AddRecipeSheet";
@@ -41,6 +41,29 @@ export function AppRoutes({ pages }: { pages?: Partial<Record<string, ReactNode>
   );
 }
 
+/** After each navigation, move focus to the new page's heading so screen readers announce it. */
+function RouteFocus() {
+  const { pathname } = useLocation();
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const t = setTimeout(() => {
+      const main = document.querySelector("main");
+      if (main && !main.id) main.id = "main";
+      const h1 = main?.querySelector("h1") ?? document.querySelector("h1");
+      if (h1 instanceof HTMLElement) {
+        h1.tabIndex = -1;
+        h1.focus({ preventScroll: true });
+      }
+    }, 60);
+    return () => clearTimeout(t);
+  }, [pathname]);
+  return null;
+}
+
 export function App() {
   const load = useAuth((s) => s.load);
   useEffect(() => {
@@ -49,6 +72,7 @@ export function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
+        <RouteFocus />
         <OfflineBanner />
         <AppRoutes />
         <Toasts />

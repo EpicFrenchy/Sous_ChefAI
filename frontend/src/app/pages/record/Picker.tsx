@@ -45,7 +45,7 @@ export function Picker() {
   return (
     <>
       <TopBar left={<IconButton icon="back" label="Back to home" onClick={() => nav("/")} />} />
-      <main className="page narrow-page stack">
+      <main id="main" className="page narrow-page stack">
         <h1>What are you cooking?</h1>
         <div className="search">
           <Icon name="search" size={20} />

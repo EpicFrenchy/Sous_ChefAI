@@ -28,7 +28,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/auth` | argon2 passwords, JWT access + rotating refresh cookies, CSRF, rate limiter, `/api/auth` routes |
 | `backend/app/importer` | Link/PDF import: SSRF-safe `fetch.py`, `jsonld.py`, `heuristic.py`, `pdf.py`, `llm.py` (grounded, data-wrapped), `ingredients.py`, `rewrite.py`, `normalize.py` (auto conditions), `pipeline.py` |
 | `backend/app/llm.py` | Shared Claude structured-output helper (only with credentials; callers have fallbacks) |
-| `backend/app/api/routes` | REST routers: `me_data.py` (pantry, container tags, recording metadata), `recipes_import.py`, `recipes.py` (check/commit), `recipes_read.py` (list, detail, sync, report, staples), `admin.py` (moderation, audit), `sessions.py` (sessions, `/ws/cook`, notes, setup check, signed uploads) |
+| `backend/app/api/routes` | REST routers: `me_data.py` (settings, pantry, container tags, recording metadata), `me_extra.py` (export, delete my data, `/api/markers.pdf`, voices), `scale.py` (tare/calibrate commands), `recipes_import.py`, `recipes.py` (check/commit), `recipes_read.py` (list, detail, sync, report, staples), `admin.py` (moderation, audit), `sessions.py` (sessions, `/ws/cook`, notes, setup check, signed uploads) |
 | `backend/app/config.py` | `Settings.from_env()` and `APP_NAME` (from `config/app.json`, shared with the frontend) |
 | `backend/app/cooking` | `CookingSession` (one engine for voice + buttons + sensors; sim autopilot or hardware), `SessionRegistry` |
 | `backend/app/notes` | `metrics.py` (from the session log), `narrative.py` (LLM or template, fact-checked against metrics) |
@@ -38,7 +38,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/recipes` | Recipe loading and validator CLI; `canonical.py` (canonical names), `dedupe.py` (+ `dedupe_eval.py`, `embeddings.py`), `store.py` (DB commit, seed) |
 | `backend/app/console` | Terminal dev console (text as the voice channel) |
 | `backend/app/api` | FastAPI app: `/health`, voice WebSocket `/ws/voice` (`ws.py`), camera WebSocket `/ws/camera` (`camera_ws.py`), sensor dashboard `/ws/sensors` (`sensors_ws.py`), serves `frontend/dist` |
-| `backend/tests` | `unit/`, `property/` (hypothesis), `scenarios/` (YAML + console e2e), `golden/` (replay), `browser/` (real Chromium, fake mic; marker `browser`) |
+| `backend/tests` | `unit/`, `property/` (hypothesis), `scenarios/` (YAML + console e2e), `golden/` (replay), `browser/` (real Chromium, fake mic + camera; marker `browser`; `test_product_e2e.py` is the whole product flow with axe checks) |
 | `scripts/` | `export_schemas.py`, `make_golden.py`, `dedupe_eval.py` (→ `docs/dedupe_report.md`), `make_scale_fixtures.py`, `make_markers.py`, `marker_sweep.py` |
 | `tools/dataset/` | Optional packaged-item dataset capture, labeling guide, training (Ultralytics, not a dependency), evaluation |
 | `data/` | `densities.json`, `recipes/`, `scenarios/` (YAML), `golden/` (replay logs), `console/` (console demo scripts), `fixtures/scale/` (recorded-format scale logs + the firmware protocol test vector), `containers.json` (marker id → container) |

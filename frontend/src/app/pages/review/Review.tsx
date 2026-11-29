@@ -209,7 +209,7 @@ export function Review() {
   return (
     <>
       <TopBar left={<IconButton icon="back" label="Home" onClick={() => nav("/")} />} />
-      <main className="page review">
+      <main id="main" className="page review">
         <div className="row wrap">
           <div className="grow">
             <h1>{session?.recipe_title ?? "Review"}</h1>

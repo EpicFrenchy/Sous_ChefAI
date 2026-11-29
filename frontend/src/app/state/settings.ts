@@ -20,8 +20,12 @@ export const useSettings = create<SettingsState>((set, get) => ({
   settings: DEFAULT_SETTINGS,
   loaded: false,
   async load() {
-    const { data } = await api.GET("/api/me/settings");
-    set({ settings: data ?? get().settings, loaded: true });
+    try {
+      const { data } = await api.GET("/api/me/settings");
+      set({ settings: data ?? get().settings, loaded: true });
+    } catch {
+      set({ loaded: true }); // offline: keep the defaults; the next sign-in loads them again
+    }
   },
   async save(patch) {
     const next = { ...get().settings, ...patch };

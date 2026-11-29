@@ -139,7 +139,7 @@ export function Setup() {
   return (
     <>
       <TopBar left={<IconButton icon="back" label="Back to overview" onClick={() => nav(`/record/overview/${id}`)} />} />
-      <main className="page setup stack">
+      <main id="main" className="page setup stack">
         <div className="row wrap">
           <h1 className="grow">Setup check</h1>
           <div role="radiogroup" aria-label="Sensors" className="row seg">

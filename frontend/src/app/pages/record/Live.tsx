@@ -140,7 +140,7 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
   }
 
   if (status === "not_found") {
-    return <main className="page"><h1>Session not found</h1><p className="muted">It may have ended. Recordings are on Home.</p><Button onClick={() => nav("/")}>Home</Button></main>;
+    return <main id="main" className="page"><h1>Session not found</h1><p className="muted">It may have ended. Recordings are on Home.</p><Button onClick={() => nav("/")}>Home</Button></main>;
   }
 
   const current = snap?.steps.find((x) => x.state === "current");
@@ -164,7 +164,8 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
         </Button>
       </header>
 
-      <div className="live-grid">
+      <main id="main" className="live-grid">
+        <h1 className="visually-hidden">Cooking</h1>
         <section className="live-left" aria-label="Camera and scale">
           <CameraView detections={snap?.detections ?? []} simulated={!!snap?.simulated} />
           {snap && <WeightReadout s={snap} />}
@@ -206,7 +207,7 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
             ))}
           </ol>
         </section>
-      </div>
+      </main>
     </div>
   );
 }

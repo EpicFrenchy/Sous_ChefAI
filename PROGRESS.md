@@ -540,15 +540,66 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
     - 8 Vitest tests (voice, recording privacy + rollback on error, tags, pantry + staples, calibration with an error, delete-data confirmation, profile);
     - Chromium: settings page, calibration against the emulator, marker PDF and export download.
 
-## In progress
-- F7 Accessibility, quality, full e2e.
+- **F7 Accessibility, quality, full e2e.**
+  - Accessibility:
+    - every page has a `main` landmark and an h1 (the live screen's is visually hidden);
+    - a "Skip to content" link;
+    - focus moves to the new page's heading after each navigation;
+    - 48 px targets; captions for everything said and heard; status shown with icons and text, never colour alone;
+    - live keys Space / N / R (`aria-keyshortcuts`); `prefers-reduced-motion` honoured;
+    - forms show the app's own validation messages (`noValidate`).
+  - `tests/browser/test_product_e2e.py` (real Chromium, a fake camera from an ffmpeg `.y4m` clip, a fake mic, a fresh seeded database, local fixture pages served over HTTP):
+    - **Main flow:** sign up → import "Jemma's Apple Pie" → strong duplicate against the seeded Apple Pie (side by side, "we ignored Jemma's") → genuinely different, named "Apple Pie (Jemma's deep dish)" → pick it in Record → overview → setup → the whole simulated session, recorded → review (markers, timeline, notes) → download timeline sidecar and video → save → Home card with thumbnail → settings and profile.
+    - **Two profiles** (tablet and phone): Casey adds "Apple Crumble" with no duplicate flow; Alex sees it after a sync poll; Alex's Jemma's Apple Pie import hits the duplicate flow and is discarded.
+    - axe-core (no serious or critical violations) runs on sign up, home (tablet and phone), draft editor, duplicate view, overview, setup check, live cooking, review, settings and profile. All passed with no fixes needed beyond the landmarks above.
+  - The settings load no longer leaves an unhandled rejection when offline.
+  - Verified:
+    - `make ci`: 679 backend tests;
+    - `make fe-ci`: 74 Vitest tests;
+    - all 10 browser tests, with the product e2e passing 5 times in a row;
+    - the Vite dev server.
+
+## Product phase: defaults and assumptions
+- App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).
+- Dedupe thresholds (`app/recipes/dedupe.py`, report in `docs/dedupe_report.md`):
+  - **strong** = same canonical key, or name similarity ≥ 92 and embedding cosine ≥ 0.90;
+  - **ambiguous** = token-set name ≥ 85 or cosine ≥ 0.92;
+  - plus a dish-noun guard (disjoint dish nouns, such as pie vs crumble, are never duplicates).
+  - On the 46-pair eval set: model 0.96 accuracy / 0.91 flag recall, fallback 0.98 / 0.96, no false duplicates.
+- Without an Anthropic key, import, canonical names and notes use the deterministic fallbacks (JSON-LD → heuristic parser; rule-based names; template narrative).
+- Sync polls every 30 s, plus on focus, visibility and reconnect.
+- Sessions: autopilot "hands" by default in simulation; `?autopilot=full&speed=N` for demos and tests; timers are fast in simulation.
+- Recording: on by default, local only, at least 400 MB free required, 1 s chunks, 2.5 Mbit/s.
+- Rate limits are in-process (one worker): auth 10/min/IP, import 20/h, commit 30/h, export 10/h, scale commands 30/min.
+- Expected step times in the notes are estimates: timer length, mixing midpoint, 20 s + 25 g/s for pours, 30 s otherwise.
+
+## Screens that deviate from the brief, and why
+- **Setup check:**
+  - It has a "Simulated sensors / Real scale" switch, so the whole flow works without hardware.
+  - The marker test is the server's tag mapping list, not a live "hold it up" test: before a session starts the server camera isn't streaming, and in hardware mode markers are read server-side.
+  - Tare zeroes the device; per-step taring is automatic.
+- **Live cooking:** the camera view is the browser camera; detection boxes come from the server (simulated or the hardware camera). In simulation the boxes are simulated and labelled as such.
+- **Review:**
+  - Recordings are saved explicitly (Save / Discard) instead of automatically, so an unwanted video never shows up on Home.
+  - Unsaved or interrupted ones are offered on Home.
+- **Voice settings:** only one voice (Joe) is offered, because the other downloaded voices are non-commercial and test-only.
+- **Units:** US units add ounces beside grams on screen; spoken amounts stay in grams.
+- **Phones:** Recordings and Recipes are toggle buttons around the Record button rather than ARIA tabs, because a tablist can't contain a link.
+- **Profile:** no display-name editing (no endpoint for it yet).
+
+## Needs real-world testing
+- A real scale and camera end to end (hardware mode): tag detection distance with printed markers, pour accuracy, the calibration wizard on the ESP32 firmware, and scale port contention.
+- Recording on real devices: Safari/iOS (MP4 path, OPFS support, wake lock), long sessions (storage growth, 1 h+), backgrounding and recovery on a phone.
+- Voice in a real kitchen through the app (the mic shares the cooking engine; noise and echo).
+- Import on real recipe sites (layouts, robots.txt, paywalls) and real scanned PDFs (no OCR here).
+- Dedupe thresholds on a larger, real recipe set; two people adding the same dish at once.
+- Docker Compose with Postgres under real load (rate limits are per process).
+- Screen readers (VoiceOver, TalkBack, NVDA); axe covers only automated checks.
 
 ## Next (later prompts)
 - Run the manual hardware checklist (`docs/hardware.md`) once parts arrive; tune mixing on real videos; record `data/fixtures/e2e/` for the recorded end-to-end test.
-- One session for voice and sensors: `/ws/voice` and `LiveSession` each run their own engine today; merge them so voice commands and real sensors drive the same session.
-- React cooking UI on top of `frontend/src/voice/` (the debug page exists).
-- LLM recipe parsing, an ambiguous-intent fallback implementation (the `IntentFallback` hook exists), post-session notes.
-- Real-time console mode. The console runs on simulated time and advances with `:wait`. This differs from the plan, which mentioned `--realtime`.
+- LLM paths with a key: import, canonical names, notes, ambiguous intents (all wired and tested with fakes).
+- Display name editing; recording rename; offline queue for recipe commits.
 
 ## Open questions (please verify)
 1. **Densities**: 39 of 40 values are from memory and flagged `needs_verification`; see `docs/density_todo.md`. The King Arthur chart could not be fetched: a personal `Sous_ChefAI` cloud environment allowing the host was created, but the fetch tool still could not resolve it, and a direct download was blocked by the session's permission policy. Only water is derived rather than recalled.

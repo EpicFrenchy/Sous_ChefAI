@@ -6,6 +6,7 @@ import { Icon } from "./Icon";
 export function TopBar({ left }: { left?: React.ReactNode }) {
   return (
     <header className="topbar">
+      <a href="#main" className="skip-link">Skip to content</a>
       <nav className="row" aria-label="Account">
         {left ?? (
           <>

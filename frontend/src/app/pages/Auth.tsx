@@ -30,7 +30,7 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
   }
 
   return (
-    <main className="page auth">
+    <main id="main" className="page auth">
       <h1>{signup ? `Create your ${APP_NAME} account` : `Sign in to ${APP_NAME}`}</h1>
       <form className="card stack" onSubmit={submit} noValidate>
         <div className="field">

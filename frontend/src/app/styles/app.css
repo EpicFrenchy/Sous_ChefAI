@@ -219,3 +219,8 @@ input[type="range"] { width: 100%; min-height: var(--tap); accent-color: var(--a
 .kv div { display: grid; grid-template-columns: 140px 1fr; }
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; font-weight: 600; }
+
+/* Accessibility */
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: var(--radius); font-weight: 700; }
+.skip-link:focus { top: 8px; }
+h1[tabindex="-1"]:focus { outline: none; }

@@ -54,7 +54,7 @@ export function Home({ addSheet }: { addSheet?: AddSheetSlot }) {
     <>
       <TopBar />
       {phone ? (
-        <main className="home phone">
+        <main id="main" className="home phone">
           <div id="home-section">{tab === "recordings" ? <Recordings /> : panel}</div>
           <nav className="tabbar" aria-label="Home sections">
             <div className="tabs">
@@ -67,7 +67,7 @@ export function Home({ addSheet }: { addSheet?: AddSheetSlot }) {
           </nav>
         </main>
       ) : (
-        <main className="home">
+        <main id="main" className="home">
           <Recordings />
           {panel}
           <div className="record-bar"><RecordButton /></div>

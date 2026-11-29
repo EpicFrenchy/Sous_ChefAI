@@ -26,7 +26,7 @@ export function Settings() {
   return (
     <>
       <TopBar left={<IconButton icon="back" label="Home" onClick={() => nav("/")} />} />
-      <main className="page settings">
+      <main id="main" className="page settings">
         <h1>Settings</h1>
         <nav aria-label="Settings sections" className="row wrap section-nav">
           {SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} className="chip">{label}</a>)}
@@ -68,7 +68,7 @@ export function Profile() {
   return (
     <>
       <TopBar left={<IconButton icon="back" label="Home" onClick={() => nav("/")} />} />
-      <main className="page narrow-page stack">
+      <main id="main" className="page narrow-page stack">
         <h1>Profile</h1>
         <section className="card stack" aria-labelledby="acct-h">
           <h2 id="acct-h">Account</h2>

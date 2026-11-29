@@ -35,18 +35,18 @@ export function Overview() {
     return (
       <>
         <TopBar />
-        <main className="page"><h1>Recipe not found</h1><Link to="/record">Pick another recipe</Link></main>
+        <main id="main" className="page"><h1>Recipe not found</h1><Link to="/record">Pick another recipe</Link></main>
       </>
     );
   }
-  if (!d) return <><TopBar /><main className="page"><Spinner /></main></>;
+  if (!d) return <><TopBar /><main id="main" className="page"><Spinner /></main></>;
 
   const have = d.ingredients.filter((i) => i.have).length;
   const steps = (d.recipe as { steps?: unknown[] }).steps?.length ?? 0;
   return (
     <>
       <TopBar left={<IconButton icon="back" label="Back to recipes" onClick={() => nav("/record")} />} />
-      <main className="page narrow-page stack">
+      <main id="main" className="page narrow-page stack">
         <h1>{d.card.title}</h1>
         <div className="row wrap facts">
           <span className="badge"><Icon name="user" size={16} /> Serves {d.card.servings}</span>
