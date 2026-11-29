@@ -1,0 +1,3127 @@
+{
+ "components": {
+  "schemas": {
+   "AuditOut": {
+    "description": "An audit entry.",
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "actor_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actor Id"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "data": {
+      "additionalProperties": true,
+      "title": "Data",
+      "type": "object"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "target_id": {
+      "title": "Target Id",
+      "type": "string"
+     },
+     "target_type": {
+      "title": "Target Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "actor_id",
+     "action",
+     "target_type",
+     "target_id",
+     "data",
+     "created_at"
+    ],
+    "title": "AuditOut",
+    "type": "object"
+   },
+   "Body_import_from_pdf_api_recipes_import_pdf_post": {
+    "properties": {
+     "file": {
+      "contentMediaType": "application/octet-stream",
+      "title": "File",
+      "type": "string"
+     }
+    },
+    "required": [
+     "file"
+    ],
+    "title": "Body_import_from_pdf_api_recipes_import_pdf_post",
+    "type": "object"
+   },
+   "Change": {
+    "description": "One change since the cursor.",
+    "properties": {
+     "change_id": {
+      "title": "Change Id",
+      "type": "integer"
+     },
+     "kind": {
+      "enum": [
+       "upsert",
+       "delete"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "recipe": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RecipeCard"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "recipe_id": {
+      "title": "Recipe Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "change_id",
+     "recipe_id",
+     "kind",
+     "recipe"
+    ],
+    "title": "Change",
+    "type": "object"
+   },
+   "CheckIn": {
+    "description": "A draft to check.",
+    "properties": {
+     "recipe": {
+      "additionalProperties": true,
+      "title": "Recipe",
+      "type": "object"
+     }
+    },
+    "required": [
+     "recipe"
+    ],
+    "title": "CheckIn",
+    "type": "object"
+   },
+   "CheckOut": {
+    "description": "Duplicate check result.",
+    "properties": {
+     "canonical_key": {
+      "title": "Canonical Key",
+      "type": "string"
+     },
+     "canonical_name": {
+      "title": "Canonical Name",
+      "type": "string"
+     },
+     "matches": {
+      "items": {
+       "$ref": "#/components/schemas/MatchOut"
+      },
+      "title": "Matches",
+      "type": "array"
+     },
+     "outcome": {
+      "enum": [
+       "strong",
+       "ambiguous",
+       "none"
+      ],
+      "title": "Outcome",
+      "type": "string"
+     },
+     "removed_words": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Removed Words",
+      "type": "array"
+     }
+    },
+    "required": [
+     "outcome",
+     "canonical_name",
+     "canonical_key",
+     "removed_words",
+     "matches"
+    ],
+    "title": "CheckOut",
+    "type": "object"
+   },
+   "CommandIn": {
+    "description": "A button or typed command.",
+    "properties": {
+     "text": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "CommandIn",
+    "type": "object"
+   },
+   "CommitIn": {
+    "description": "Commit a reviewed draft.",
+    "properties": {
+     "acknowledge_ambiguous": {
+      "default": false,
+      "title": "Acknowledge Ambiguous",
+      "type": "boolean"
+     },
+     "decision": {
+      "default": "add",
+      "enum": [
+       "add",
+       "variant"
+      ],
+      "title": "Decision",
+      "type": "string"
+     },
+     "recipe": {
+      "additionalProperties": true,
+      "title": "Recipe",
+      "type": "object"
+     },
+     "variant_name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Variant Name"
+     },
+     "variant_of": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Variant Of"
+     }
+    },
+    "required": [
+     "recipe"
+    ],
+    "title": "CommitIn",
+    "type": "object"
+   },
+   "CommitOut": {
+    "description": "The committed recipe.",
+    "properties": {
+     "canonical_key": {
+      "title": "Canonical Key",
+      "type": "string"
+     },
+     "canonical_name": {
+      "title": "Canonical Name",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "variant_of": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Variant Of"
+     }
+    },
+    "required": [
+     "id",
+     "canonical_key",
+     "canonical_name",
+     "variant_of"
+    ],
+    "title": "CommitOut",
+    "type": "object"
+   },
+   "Credentials": {
+    "description": "Sign-in form.",
+    "properties": {
+     "email": {
+      "format": "email",
+      "title": "Email",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "Credentials",
+    "type": "object"
+   },
+   "DeleteAccount": {
+    "description": "Confirmation for deleting an account.",
+    "properties": {
+     "password": {
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "password"
+    ],
+    "title": "DeleteAccount",
+    "type": "object"
+   },
+   "DraftOut": {
+    "description": "A draft recipe (the engine's Recipe JSON) plus warnings.",
+    "properties": {
+     "method": {
+      "title": "Method",
+      "type": "string"
+     },
+     "recipe": {
+      "additionalProperties": true,
+      "title": "Recipe",
+      "type": "object"
+     },
+     "warnings": {
+      "items": {
+       "$ref": "#/components/schemas/WarningOut"
+      },
+      "title": "Warnings",
+      "type": "array"
+     }
+    },
+    "required": [
+     "recipe",
+     "warnings",
+     "method"
+    ],
+    "title": "DraftOut",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "IngredientOut": {
+    "description": "An ingredient with an on-hand flag.",
+    "properties": {
+     "grams": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grams"
+     },
+     "have": {
+      "title": "Have",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "unit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit"
+     }
+    },
+    "required": [
+     "name",
+     "quantity",
+     "unit",
+     "grams",
+     "have"
+    ],
+    "title": "IngredientOut",
+    "type": "object"
+   },
+   "LinkIn": {
+    "description": "A link to import.",
+    "properties": {
+     "url": {
+      "maxLength": 2000,
+      "minLength": 8,
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "title": "LinkIn",
+    "type": "object"
+   },
+   "MatchOut": {
+    "description": "An existing recipe that looks like the new one.",
+    "properties": {
+     "canonical_name": {
+      "title": "Canonical Name",
+      "type": "string"
+     },
+     "embedding_score": {
+      "title": "Embedding Score",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name_score": {
+      "title": "Name Score",
+      "type": "number"
+     },
+     "outcome": {
+      "title": "Outcome",
+      "type": "string"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "canonical_name",
+     "outcome",
+     "reason",
+     "name_score",
+     "embedding_score"
+    ],
+    "title": "MatchOut",
+    "type": "object"
+   },
+   "ModerateIn": {
+    "description": "A moderation action.",
+    "properties": {
+     "action": {
+      "enum": [
+       "hide",
+       "remove",
+       "restore"
+      ],
+      "title": "Action",
+      "type": "string"
+     },
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "required": [
+     "action"
+    ],
+    "title": "ModerateIn",
+    "type": "object"
+   },
+   "NotesOut": {
+    "description": "Performance notes: the metrics and the narrative written from them.",
+    "properties": {
+     "metrics": {
+      "additionalProperties": true,
+      "title": "Metrics",
+      "type": "object"
+     },
+     "narrative": {
+      "additionalProperties": true,
+      "title": "Narrative",
+      "type": "object"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "metrics",
+     "narrative"
+    ],
+    "title": "NotesOut",
+    "type": "object"
+   },
+   "PantryIn": {
+    "description": "Add an item.",
+    "properties": {
+     "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "PantryIn",
+    "type": "object"
+   },
+   "PantryOut": {
+    "description": "A pantry item.",
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "norm_name": {
+      "title": "Norm Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "norm_name"
+    ],
+    "title": "PantryOut",
+    "type": "object"
+   },
+   "RecipeCard": {
+    "description": "A recipe in a list.",
+    "properties": {
+     "canonical_name": {
+      "title": "Canonical Name",
+      "type": "string"
+     },
+     "categories": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Categories",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "ingredient_count": {
+      "title": "Ingredient Count",
+      "type": "integer"
+     },
+     "match_pct": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Match Pct"
+     },
+     "missing": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Missing"
+     },
+     "servings": {
+      "title": "Servings",
+      "type": "integer"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "total_time_minutes": {
+      "title": "Total Time Minutes",
+      "type": "number"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     },
+     "variant_of": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Variant Of"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "canonical_name",
+     "categories",
+     "tags",
+     "servings",
+     "total_time_minutes",
+     "ingredient_count",
+     "variant_of",
+     "updated_at",
+     "version"
+    ],
+    "title": "RecipeCard",
+    "type": "object"
+   },
+   "RecipeDetail": {
+    "description": "Everything about one recipe.",
+    "properties": {
+     "card": {
+      "$ref": "#/components/schemas/RecipeCard"
+     },
+     "ingredients": {
+      "items": {
+       "$ref": "#/components/schemas/IngredientOut"
+      },
+      "title": "Ingredients",
+      "type": "array"
+     },
+     "recipe": {
+      "additionalProperties": true,
+      "title": "Recipe",
+      "type": "object"
+     },
+     "sources": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Sources",
+      "type": "array"
+     },
+     "variants": {
+      "items": {
+       "$ref": "#/components/schemas/RecipeCard"
+      },
+      "title": "Variants",
+      "type": "array"
+     }
+    },
+    "required": [
+     "card",
+     "recipe",
+     "ingredients",
+     "sources",
+     "variants"
+    ],
+    "title": "RecipeDetail",
+    "type": "object"
+   },
+   "RecipePage": {
+    "description": "A page of recipes.",
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/RecipeCard"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     }
+    },
+    "required": [
+     "items",
+     "next_cursor"
+    ],
+    "title": "RecipePage",
+    "type": "object"
+   },
+   "RecordingIn": {
+    "description": "Metadata of a recording kept on the device.",
+    "properties": {
+     "duration_s": {
+      "default": 0,
+      "minimum": 0.0,
+      "title": "Duration S",
+      "type": "number"
+     },
+     "mime": {
+      "default": "",
+      "maxLength": 100,
+      "title": "Mime",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session Id"
+     },
+     "size_bytes": {
+      "default": 0,
+      "minimum": 0.0,
+      "title": "Size Bytes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "RecordingIn",
+    "type": "object"
+   },
+   "RecordingOut": {
+    "description": "A recording's metadata.",
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "duration_s": {
+      "default": 0,
+      "minimum": 0.0,
+      "title": "Duration S",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "mime": {
+      "default": "",
+      "maxLength": 100,
+      "title": "Mime",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session Id"
+     },
+     "size_bytes": {
+      "default": 0,
+      "minimum": 0.0,
+      "title": "Size Bytes",
+      "type": "integer"
+     },
+     "storage": {
+      "title": "Storage",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "id",
+     "storage",
+     "created_at"
+    ],
+    "title": "RecordingOut",
+    "type": "object"
+   },
+   "Registration": {
+    "description": "Sign-up form.",
+    "properties": {
+     "display_name": {
+      "default": "",
+      "maxLength": 100,
+      "title": "Display Name",
+      "type": "string"
+     },
+     "email": {
+      "format": "email",
+      "title": "Email",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "Registration",
+    "type": "object"
+   },
+   "ReportIn": {
+    "description": "A report about a recipe.",
+    "properties": {
+     "reason": {
+      "maxLength": 1000,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "ReportIn",
+    "type": "object"
+   },
+   "ReportOut": {
+    "description": "A report.",
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "recipe_id": {
+      "title": "Recipe Id",
+      "type": "string"
+     },
+     "recipe_title": {
+      "title": "Recipe Title",
+      "type": "string"
+     },
+     "resolved": {
+      "title": "Resolved",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "recipe_id",
+     "recipe_title",
+     "reason",
+     "resolved",
+     "created_at"
+    ],
+    "title": "ReportOut",
+    "type": "object"
+   },
+   "SessionOut": {
+    "description": "A session.",
+    "properties": {
+     "capabilities": {
+      "additionalProperties": true,
+      "title": "Capabilities",
+      "type": "object"
+     },
+     "ended_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended At"
+     },
+     "has_notes": {
+      "default": false,
+      "title": "Has Notes",
+      "type": "boolean"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "mode": {
+      "title": "Mode",
+      "type": "string"
+     },
+     "recipe_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recipe Id"
+     },
+     "recipe_title": {
+      "title": "Recipe Title",
+      "type": "string"
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "recipe_id",
+     "recipe_title",
+     "mode",
+     "status",
+     "capabilities",
+     "started_at",
+     "ended_at"
+    ],
+    "title": "SessionOut",
+    "type": "object"
+   },
+   "StaplesIn": {
+    "description": "The ingredients assumed to always be on hand.",
+    "properties": {
+     "staples": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 50,
+      "title": "Staples",
+      "type": "array"
+     }
+    },
+    "required": [
+     "staples"
+    ],
+    "title": "StaplesIn",
+    "type": "object"
+   },
+   "StartIn": {
+    "description": "Start a session.",
+    "properties": {
+     "autopilot": {
+      "default": "hands",
+      "enum": [
+       "off",
+       "hands",
+       "full"
+      ],
+      "title": "Autopilot",
+      "type": "string"
+     },
+     "camera": {
+      "default": true,
+      "title": "Camera",
+      "type": "boolean"
+     },
+     "fast_timers": {
+      "default": true,
+      "title": "Fast Timers",
+      "type": "boolean"
+     },
+     "mode": {
+      "default": "sim",
+      "enum": [
+       "sim",
+       "hardware"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "recipe_id": {
+      "title": "Recipe Id",
+      "type": "string"
+     },
+     "scale": {
+      "default": true,
+      "title": "Scale",
+      "type": "boolean"
+     },
+     "speed": {
+      "default": 1.0,
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Speed",
+      "type": "number"
+     },
+     "voice": {
+      "default": true,
+      "title": "Voice",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "recipe_id"
+    ],
+    "title": "StartIn",
+    "type": "object"
+   },
+   "SyncOut": {
+    "description": "Changes since a cursor.",
+    "properties": {
+     "changes": {
+      "items": {
+       "$ref": "#/components/schemas/Change"
+      },
+      "title": "Changes",
+      "type": "array"
+     },
+     "cursor": {
+      "title": "Cursor",
+      "type": "integer"
+     },
+     "more": {
+      "title": "More",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "changes",
+     "cursor",
+     "more"
+    ],
+    "title": "SyncOut",
+    "type": "object"
+   },
+   "TagIn": {
+    "description": "Assign a marker to an ingredient.",
+    "properties": {
+     "ingredient": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Ingredient",
+      "type": "string"
+     },
+     "label": {
+      "default": "",
+      "maxLength": 100,
+      "title": "Label",
+      "type": "string"
+     },
+     "marker_id": {
+      "maximum": 49.0,
+      "minimum": 0.0,
+      "title": "Marker Id",
+      "type": "integer"
+     },
+     "tare_g": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tare G"
+     }
+    },
+    "required": [
+     "marker_id",
+     "ingredient"
+    ],
+    "title": "TagIn",
+    "type": "object"
+   },
+   "TagOut": {
+    "description": "A marker assignment.",
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "ingredient": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Ingredient",
+      "type": "string"
+     },
+     "label": {
+      "default": "",
+      "maxLength": 100,
+      "title": "Label",
+      "type": "string"
+     },
+     "marker_id": {
+      "maximum": 49.0,
+      "minimum": 0.0,
+      "title": "Marker Id",
+      "type": "integer"
+     },
+     "tare_g": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tare G"
+     }
+    },
+    "required": [
+     "marker_id",
+     "ingredient",
+     "id"
+    ],
+    "title": "TagOut",
+    "type": "object"
+   },
+   "UserOut": {
+    "description": "The signed-in user.",
+    "properties": {
+     "display_name": {
+      "title": "Display Name",
+      "type": "string"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "is_admin": {
+      "title": "Is Admin",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "email",
+     "display_name",
+     "is_admin"
+    ],
+    "title": "UserOut",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "WarningOut": {
+    "description": "Something the user should check.",
+    "properties": {
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "field": {
+      "default": "",
+      "title": "Field",
+      "type": "string"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     },
+     "ref": {
+      "default": "",
+      "title": "Ref",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "message"
+    ],
+    "title": "WarningOut",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "App name",
+  "version": "0.1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/admin/audit": {
+   "get": {
+    "description": "Recent audit entries.",
+    "operationId": "audit_api_admin_audit_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "maximum": 500,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AuditOut"
+         },
+         "title": "Response Audit Api Admin Audit Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Audit",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/admin/recipes/{recipe_id}/moderate": {
+   "post": {
+    "description": "Hide (not listed, kept), remove (gone for users) or restore a recipe. Open reports on it\nare resolved; every action is audited and synced to clients.",
+    "operationId": "moderate_api_admin_recipes__recipe_id__moderate_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "recipe_id",
+      "required": true,
+      "schema": {
+       "title": "Recipe Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ModerateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Moderate Api Admin Recipes  Recipe Id  Moderate Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Moderate",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/admin/reports": {
+   "get": {
+    "description": "Open reports, newest first.",
+    "operationId": "reports_api_admin_reports_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "include_resolved",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Include Resolved",
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ReportOut"
+         },
+         "title": "Response Reports Api Admin Reports Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reports",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/auth/delete-account": {
+   "post": {
+    "description": "Delete the account and all personal data (shared recipes stay, unattributed).",
+    "operationId": "delete_account_api_auth_delete_account_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeleteAccount"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Account",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "description": "Sign in.",
+    "operationId": "login_api_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Credentials"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Login",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/logout": {
+   "post": {
+    "description": "Sign out: revoke the refresh token family and clear cookies.",
+    "operationId": "logout_api_auth_logout_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Logout",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/me": {
+   "get": {
+    "description": "The signed-in user.",
+    "operationId": "me_api_auth_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Me",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/refresh": {
+   "post": {
+    "description": "Rotate the refresh token. Reusing an old one revokes the whole family (theft signal).",
+    "operationId": "refresh_api_auth_refresh_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Refresh",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/register": {
+   "post": {
+    "description": "Create an account and sign in.",
+    "operationId": "register_api_auth_register_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Registration"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Register",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/me/container-tags": {
+   "get": {
+    "description": "The user's marker assignments.",
+    "operationId": "list_tags_api_me_container_tags_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TagOut"
+         },
+         "title": "Response List Tags Api Me Container Tags Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Tags",
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/container-tags/{marker_id}": {
+   "delete": {
+    "description": "Remove an assignment.",
+    "operationId": "delete_tag_api_me_container_tags__marker_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "marker_id",
+      "required": true,
+      "schema": {
+       "title": "Marker Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Tag",
+    "tags": [
+     "me"
+    ]
+   },
+   "put": {
+    "description": "Create or replace the assignment of one marker.",
+    "operationId": "put_tag_api_me_container_tags__marker_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "marker_id",
+      "required": true,
+      "schema": {
+       "title": "Marker Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TagIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TagOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Tag",
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/pantry": {
+   "get": {
+    "description": "The user's pantry.",
+    "operationId": "list_pantry_api_me_pantry_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PantryOut"
+         },
+         "title": "Response List Pantry Api Me Pantry Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Pantry",
+    "tags": [
+     "me"
+    ]
+   },
+   "post": {
+    "description": "Add an item (idempotent by normalized name).",
+    "operationId": "add_pantry_api_me_pantry_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PantryIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PantryOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Pantry",
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/pantry/{item_id}": {
+   "delete": {
+    "description": "Remove an item.",
+    "operationId": "delete_pantry_api_me_pantry__item_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "title": "Item Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Pantry",
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/recordings": {
+   "get": {
+    "description": "The user's recordings, newest first.",
+    "operationId": "list_recordings_api_me_recordings_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/RecordingOut"
+         },
+         "title": "Response List Recordings Api Me Recordings Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Recordings",
+    "tags": [
+     "me"
+    ]
+   },
+   "post": {
+    "description": "Register a recording's metadata (the video stays on the device).",
+    "operationId": "add_recording_api_me_recordings_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RecordingIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecordingOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Recording",
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/recordings/{rec_id}": {
+   "delete": {
+    "description": "Forget a recording's metadata.",
+    "operationId": "delete_recording_api_me_recordings__rec_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "rec_id",
+      "required": true,
+      "schema": {
+       "title": "Rec Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Recording",
+    "tags": [
+     "me"
+    ]
+   },
+   "get": {
+    "description": "One recording's metadata.",
+    "operationId": "get_recording_api_me_recordings__rec_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "rec_id",
+      "required": true,
+      "schema": {
+       "title": "Rec Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecordingOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Recording",
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/recordings/{rid}/download-url": {
+   "get": {
+    "description": "A short-lived signed URL to download an uploaded recording.",
+    "operationId": "download_url_api_me_recordings__rid__download_url_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "rid",
+      "required": true,
+      "schema": {
+       "title": "Rid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Download Url Api Me Recordings  Rid  Download Url Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Download Url",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/api/me/recordings/{rid}/upload-url": {
+   "post": {
+    "description": "A short-lived signed URL to upload one recording, only if the user opted in to cloud\nstorage (Settings \u2192 Recording). Videos are otherwise never sent to the server.",
+    "operationId": "upload_url_api_me_recordings__rid__upload_url_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "rid",
+      "required": true,
+      "schema": {
+       "title": "Rid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Upload Url Api Me Recordings  Rid  Upload Url Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Upload Url",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/api/me/staples": {
+   "get": {
+    "description": "Current staples.",
+    "operationId": "get_staples_api_me_staples_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StaplesIn"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Staples",
+    "tags": [
+     "recipes"
+    ]
+   },
+   "put": {
+    "description": "Replace the staples.",
+    "operationId": "put_staples_api_me_staples_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StaplesIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StaplesIn"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Staples",
+    "tags": [
+     "recipes"
+    ]
+   }
+  },
+  "/api/recipes": {
+   "get": {
+    "description": "Visible recipes with filters. ``category=savory`` also covers main and side dishes.\n``can_make=now``: every ingredient on hand; ``missing2``: at most two missing.",
+    "operationId": "list_recipes_api_recipes_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "category",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Category"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tag",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Tag"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 100,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "can_make",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "now",
+          "missing2"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Can Make"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecipePage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Recipes",
+    "tags": [
+     "recipes"
+    ]
+   },
+   "post": {
+    "description": "Add a recipe to the shared database after the duplicate check.\n\n- strong match -> 409 (offer to discard the new one, or declare it a variant);\n- ambiguous -> 409 unless ``acknowledge_ambiguous``;\n- variant -> needs a distinguishing name whose canonical key is new; stores ``variant_of``;\n- a concurrent commit of the same dish -> 409 strong (unique constraint).",
+    "operationId": "commit_api_recipes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommitIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CommitOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckOut"
+        }
+       }
+      },
+      "description": "Conflict"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Commit",
+    "tags": [
+     "recipes"
+    ]
+   }
+  },
+  "/api/recipes/check": {
+   "post": {
+    "description": "Canonical name and duplicate outcome for a draft (nothing is saved).",
+    "operationId": "check_api_recipes_check_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CheckIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Check",
+    "tags": [
+     "recipes"
+    ]
+   }
+  },
+  "/api/recipes/import/link": {
+   "post": {
+    "description": "Fetch a page (SSRF-protected, robots.txt honoured) and draft a recipe from it.",
+    "operationId": "import_from_link_api_recipes_import_link_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LinkIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DraftOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Import From Link",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/recipes/import/pdf": {
+   "post": {
+    "description": "Draft a recipe from an uploaded PDF (10 MB / 30 pages max).",
+    "operationId": "import_from_pdf_api_recipes_import_pdf_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_import_from_pdf_api_recipes_import_pdf_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DraftOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Import From Pdf",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/recipes/{recipe_id}": {
+   "get": {
+    "description": "One recipe (hidden ones only for admins; removed ones never).",
+    "operationId": "get_recipe_api_recipes__recipe_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "recipe_id",
+      "required": true,
+      "schema": {
+       "title": "Recipe Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecipeDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Recipe",
+    "tags": [
+     "recipes"
+    ]
+   }
+  },
+  "/api/recipes/{recipe_id}/report": {
+   "post": {
+    "description": "Flag a recipe for moderation (rate-limited per user).",
+    "operationId": "report_api_recipes__recipe_id__report_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "recipe_id",
+      "required": true,
+      "schema": {
+       "title": "Recipe Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReportIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Report Api Recipes  Recipe Id  Report Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Report",
+    "tags": [
+     "recipes"
+    ]
+   }
+  },
+  "/api/sessions": {
+   "get": {
+    "description": "The user's sessions, newest first.",
+    "operationId": "list_sessions_api_sessions_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SessionOut"
+         },
+         "title": "Response List Sessions Api Sessions Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Sessions",
+    "tags": [
+     "sessions"
+    ]
+   },
+   "post": {
+    "description": "Start a cooking session for a recipe (simulated sensors or real hardware).",
+    "operationId": "start_session_api_sessions_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StartIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Start Session",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/api/sessions/{sid}": {
+   "get": {
+    "description": "One session.",
+    "operationId": "get_session_api_sessions__sid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Session",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/api/sessions/{sid}/command": {
+   "post": {
+    "description": "Next / repeat / pause / resume / done... (the voice fallback buttons).",
+    "operationId": "command_api_sessions__sid__command_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommandIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Command",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/api/sessions/{sid}/end": {
+   "post": {
+    "description": "End a session (or acknowledge that it finished).",
+    "operationId": "end_session_api_sessions__sid__end_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "End Session",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/api/sessions/{sid}/log": {
+   "get": {
+    "description": "The engine's JSONL session log (replayable with ``app.storage.replay``).",
+    "operationId": "get_log_api_sessions__sid__log_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Log",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/api/sessions/{sid}/notes": {
+   "get": {
+    "description": "The notes (status pending, ready or failed).",
+    "operationId": "get_notes_api_sessions__sid__notes_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NotesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Notes",
+    "tags": [
+     "sessions"
+    ]
+   },
+   "post": {
+    "description": "Generate notes in the background (metrics are computed in code; see notes/).",
+    "operationId": "request_notes_api_sessions__sid__notes_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NotesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Request Notes",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/api/sessions/{sid}/timeline": {
+   "get": {
+    "description": "Event markers for the review player (seconds from the session start).",
+    "operationId": "timeline_api_sessions__sid__timeline_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Timeline Api Sessions  Sid  Timeline Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Timeline",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/api/setup/check": {
+   "get": {
+    "description": "Server-side readiness: scale, tag mapping vs the recipe. (Camera and mic are checked in\nthe browser.) Each failure carries a plain fix instruction.",
+    "operationId": "setup_check_api_setup_check_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "recipe_id",
+      "required": true,
+      "schema": {
+       "title": "Recipe Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "mode",
+      "required": false,
+      "schema": {
+       "default": "sim",
+       "enum": [
+        "sim",
+        "hardware"
+       ],
+       "title": "Mode",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Setup Check Api Setup Check Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Setup Check",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/api/sync/recipes": {
+   "get": {
+    "description": "Delta sync for polling clients. The cursor is the last change id; ``ETag`` is the newest\nchange id overall, so an unchanged database answers ``304`` to ``If-None-Match``.",
+    "operationId": "sync_api_sync_recipes_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "since",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Since",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "maximum": 500,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SyncOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "304": {
+      "description": "No changes"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sync",
+    "tags": [
+     "recipes"
+    ]
+   }
+  },
+  "/api/uploads/{token}": {
+   "get": {
+    "description": "Download through a signed URL.",
+    "operationId": "get_upload_api_uploads__token__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "token",
+      "required": true,
+      "schema": {
+       "title": "Token",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Upload",
+    "tags": [
+     "sessions"
+    ]
+   },
+   "put": {
+    "description": "Store an uploaded recording (signed URL; 500 MB max).",
+    "operationId": "put_upload_api_uploads__token__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "token",
+      "required": true,
+      "schema": {
+       "title": "Token",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Upload",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/health": {
+   "get": {
+    "description": "Liveness probe.",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Health Health Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  }
+ }
+}

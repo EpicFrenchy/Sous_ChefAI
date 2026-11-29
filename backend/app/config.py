@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import secrets
 from dataclasses import dataclass, field
@@ -9,8 +10,10 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-#: The product name shown in the UI and the PWA manifest. Placeholder until it is decided.
-APP_NAME = "App name"
+#: The product name (UI, PWA manifest, API title). Single source: ``config/app.json``, which the
+#: frontend build also reads. Placeholder until it is decided.
+APP_CONFIG: dict[str, str] = json.loads((REPO_ROOT / "config" / "app.json").read_text())
+APP_NAME: str = APP_CONFIG["name"]
 
 
 def _csv(value: str) -> list[str]:

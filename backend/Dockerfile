@@ -5,6 +5,7 @@ WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+COPY config/ /src/config/
 RUN npm run build
 
 FROM python:3.11-slim
@@ -15,6 +16,7 @@ COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 COPY backend/ ./
 COPY data/ /app/data/
+COPY config/ /app/config/
 COPY --from=frontend /src/frontend/dist /app/frontend/dist
 RUN uv sync --locked --no-dev
 RUN useradd --create-home app && mkdir -p /app/data/session_logs /app/data/uploads \

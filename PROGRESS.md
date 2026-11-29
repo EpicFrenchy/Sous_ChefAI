@@ -453,8 +453,16 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
     - signed uploads;
     - voice joining the same engine.
 
+- **F1 Frontend foundations** (React 18 + TypeScript + Vite PWA in `frontend/src/app/`; `debug.html` and `sensors.html` unchanged).
+  - App name: one constant in `config/app.json` ("App name"), read by the backend (`APP_NAME`), the frontend (`src/app/config.ts`), the PWA manifest and the Docker build.
+  - Typed client: `make api-types` exports the OpenAPI schema (`scripts/export_openapi.py`) and generates `schema.d.ts`; CI fails if it is stale. `api/client.ts` (openapi-fetch) sends cookies, adds the CSRF header to unsafe methods, refreshes once on a 401 and retries, and reports offline/unauthorized events.
+  - Design tokens (`styles/tokens.css`): calm neutrals, one accent, light/dark by system preference, 48 px targets, 17 px body type, reduced motion.
+  - Shell: router with auth guard, sign in / sign up, top bar (settings and profile on the left, name centred), accessible sheet (`<dialog>`), toasts, offline banner, error boundary, Captions component, inline icon set.
+  - The backend serves `index.html` for client routes (`/settings`, `/record/...`) and keeps real 404s for assets and `/api`.
+  - Verified: 6 new Vitest component tests (jsdom), `make ci`, `make fe-ci`, browser tests.
+
 ## In progress
-- F1 Frontend foundations.
+- F2 Home.
 
 ## Next (later prompts)
 - Run the manual hardware checklist (`docs/hardware.md`) once parts arrive; tune mixing on real videos; record `data/fixtures/e2e/` for the recorded end-to-end test.

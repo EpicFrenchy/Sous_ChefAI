@@ -1,5 +1,5 @@
 .PHONY: setup test lint format typecheck dev db-upgrade compose-up console demo scenarios schemas validate-recipes golden ci \
-	fe-setup fe-test fe-lint fe-typecheck fe-build fe-ci test-browser voice-dev models audio-fixtures voice-report \
+	fe-setup fe-test fe-lint fe-typecheck fe-build fe-ci api-types test-browser voice-dev models audio-fixtures voice-report \
 	fw-test fw-build fw-vector sensors-dev
 
 BACKEND := backend
@@ -77,6 +77,11 @@ fe-build:
 	$(FE) npm run build
 
 fe-ci: fe-typecheck fe-lint fe-test fe-build
+
+# Regenerate the typed API client from the backend's OpenAPI schema (CI checks it is current).
+api-types:
+	$(UV) python ../scripts/export_openapi.py
+	$(FE) npx openapi-typescript src/app/api/openapi.json -o src/app/api/schema.d.ts
 
 # Real Chromium with a fake microphone against a live server (needs fe-build).
 test-browser: fe-build

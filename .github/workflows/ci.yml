@@ -53,6 +53,8 @@ jobs:
           python-version: "3.11"
       - name: Install backend and Chromium
         run: cd backend && uv sync --locked && uv run playwright install --with-deps chromium
+      - name: API types are current
+        run: make api-types && git diff --exit-code frontend/src/app/api
       - name: Browser tests (fake microphone)
         run: cd backend && uv run pytest tests/browser -m browser
 

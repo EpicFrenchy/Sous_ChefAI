@@ -29,7 +29,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/importer` | Link/PDF import: SSRF-safe `fetch.py`, `jsonld.py`, `heuristic.py`, `pdf.py`, `llm.py` (grounded, data-wrapped), `ingredients.py`, `rewrite.py`, `normalize.py` (auto conditions), `pipeline.py` |
 | `backend/app/llm.py` | Shared Claude structured-output helper (only with credentials; callers have fallbacks) |
 | `backend/app/api/routes` | REST routers: `me_data.py` (pantry, container tags, recording metadata), `recipes_import.py`, `recipes.py` (check/commit), `recipes_read.py` (list, detail, sync, report, staples), `admin.py` (moderation, audit), `sessions.py` (sessions, `/ws/cook`, notes, setup check, signed uploads) |
-| `backend/app/config.py` | `Settings.from_env()` and `APP_NAME` |
+| `backend/app/config.py` | `Settings.from_env()` and `APP_NAME` (from `config/app.json`, shared with the frontend) |
 | `backend/app/cooking` | `CookingSession` (one engine for voice + buttons + sensors; sim autopilot or hardware), `SessionRegistry` |
 | `backend/app/notes` | `metrics.py` (from the session log), `narrative.py` (LLM or template, fact-checked against metrics) |
 | `backend/app/runtime.py` | Edge runtime: wires bus + engine, executes actions (timers, tracking) |
@@ -43,7 +43,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `tools/dataset/` | Optional packaged-item dataset capture, labeling guide, training (Ultralytics, not a dependency), evaluation |
 | `data/` | `densities.json`, `recipes/`, `scenarios/` (YAML), `golden/` (replay logs), `console/` (console demo scripts), `fixtures/scale/` (recorded-format scale logs + the firmware protocol test vector), `containers.json` (marker id → container) |
 | `docs/` | `architecture.md`, `engine_rules.md`, JSON schemas, density and recipe TODOs; sensors: `hardware.md` (+ manual checklist), `scale_protocol.md`, `camera_protocol.md`, `markers.md`, `marker_sweep.md`, `mixing_detector.md`, `mixing_tuning_report.md`, `packaged_items.md`, `licenses.md`; product: `recipe_import.md`, `dedupe_report.md` (generated); voice: `voice_protocol.md`, `voice_choices.md`, `voice_report.md` (generated), `voice_privacy.md`, `dev_https.md` |
-| `frontend/` | Vite + TypeScript. `src/voice/` is the framework-agnostic browser voice module (capture, resampler, framer, protocol, connection, player); `debug.html` is the voice debug page; `sensors.html` + `src/sensors.ts` the sensor dashboard; `src/camera/` the browser camera stream |
+| `frontend/` | Vite + TypeScript. `src/app/` is the React product app (`index.html`: `api/` typed client + generated `schema.d.ts`, `state/` Zustand stores, `ui/` components, `pages/`, `styles/` tokens); `src/voice/` is the framework-agnostic browser voice module (capture, resampler, framer, protocol, connection, player); `debug.html` is the voice debug page; `sensors.html` + `src/sensors.ts` the sensor dashboard; `src/camera/` the browser camera stream |
 | `firmware/` | ESP32 + HX711 scale firmware (PlatformIO). `lib/scale_core/scale_core.h` holds all logic (native g++ tests in `test/`); `src/main.cpp` is hardware glue |
 
 ## Commands (run from repo root)
@@ -55,7 +55,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 - `make schemas`: regenerate `docs/schemas/*.json`
 - `make validate-recipes`, `make golden` (regenerate replay golden files after an intended behavior change)
 - `cd backend && uv run python -m app.storage.replay [--signals] LOG.jsonl`: replay a session log (`--signals` re-derives sensor events from signal lines)
-- Frontend: `make fe-ci` (typecheck, lint, vitest, build), `make test-browser` (Chromium with fake mic), `make voice-dev` (serve the debug page at http://localhost:8000/debug.html)
+- Frontend: `make api-types` (after any API change), `make fe-ci` (typecheck, lint, vitest, build), `make test-browser` (Chromium with fake mic), `make voice-dev` (serve the debug page at http://localhost:8000/debug.html)
 - Voice: `make models` (download Whisper + Piper + the dedupe embedding model into `~/.cache/sous_chef/models`), `make voice-report` (noise + latency benchmark → `docs/voice_report.md`), `make audio-fixtures`
 - Voice-only console: `cd backend && uv run python -m app.console --recipe pancakes --audio --script ../data/console/pancakes_voice.txt`
 - Sensor dashboard: `make sensors-dev SIM=1` (simulated) or `SIM=0` with `SOUS_CHEF_SCALE_PORT`/`SOUS_CHEF_CAMERA` → http://localhost:8000/sensors.html

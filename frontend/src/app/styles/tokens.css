@@ -1,0 +1,76 @@
+/* Design tokens: flat, calm, restrained. Large targets for messy hands, high contrast for reading
+   at arm's length. Light and dark via prefers-color-scheme or data-theme on <html>. */
+:root {
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-sm: 15px;
+  --fs-base: 18px;
+  --fs-lg: 22px;
+  --fs-xl: 28px;
+  --fs-xxl: 36px;
+  --lh: 1.45;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --tap: 48px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --focus: 3px solid var(--accent);
+
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface-2: #efede7;
+  --line: #d9d6cc;
+  --text: #1c1f1d;
+  --muted: #555b57;
+  --accent: #2f6b5a;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcebe5;
+  --ok: #2c7a3f;
+  --warn: #8a5300;
+  --danger: #b3261e;
+  --danger-soft: #f9dedc;
+  --warn-soft: #fbedd5;
+  --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 16px rgb(0 0 0 / 6%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141615;
+    --surface: #1d201e;
+    --surface-2: #262a28;
+    --line: #3a3f3c;
+    --text: #eceeec;
+    --muted: #a9b0ac;
+    --accent: #7cc4ad;
+    --accent-ink: #0d1f19;
+    --accent-soft: #23392f;
+    --ok: #7ed492;
+    --warn: #f0b45a;
+    --danger: #ff8a80;
+    --danger-soft: #3b1f1d;
+    --warn-soft: #3a2c14;
+    --shadow: none;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #141615;
+  --surface: #1d201e;
+  --surface-2: #262a28;
+  --line: #3a3f3c;
+  --text: #eceeec;
+  --muted: #a9b0ac;
+  --accent: #7cc4ad;
+  --accent-ink: #0d1f19;
+  --accent-soft: #23392f;
+  --ok: #7ed492;
+  --warn: #f0b45a;
+  --danger: #ff8a80;
+  --danger-soft: #3b1f1d;
+  --warn-soft: #3a2c14;
+  --shadow: none;
+}

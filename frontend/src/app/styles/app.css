@@ -1,0 +1,22 @@
+.topbar {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: var(--space-2) var(--space-4); background: var(--surface); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 10;
+}
+.brand { font-weight: 700; font-size: var(--fs-lg); color: var(--text); text-decoration: none; }
+.toasts { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); display: grid; gap: 8px; z-index: 50; width: min(560px, calc(100% - 32px)); }
+.toast { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-radius: var(--radius); background: var(--text); color: var(--bg); }
+.toast.error { background: var(--danger); color: #fff; }
+dialog.sheet {
+  border: none; padding: 0; border-radius: var(--radius-lg); width: min(640px, calc(100% - 24px));
+  max-height: calc(100% - 48px); background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+}
+dialog.sheet.wide { width: min(1000px, calc(100% - 24px)); }
+dialog.sheet::backdrop { background: rgb(0 0 0 / 45%); }
+.sheet-body { padding: var(--space-5); overflow: auto; max-height: calc(100vh - 48px); }
+.captions { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.caption { display: grid; grid-template-columns: 88px 1fr; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius); }
+.caption.assistant { background: var(--accent-soft); }
+.caption.you { background: var(--surface-2); }
+.caption .who { font-weight: 700; font-size: var(--fs-sm); color: var(--muted); }
+.auth { max-width: 440px; margin: var(--space-7) auto; }

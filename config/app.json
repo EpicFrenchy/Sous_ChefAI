@@ -1,0 +1,7 @@
+{
+  "name": "App name",
+  "short_name": "App name",
+  "description": "A cooking assistant that talks you through recipes, weighs as you pour and watches the bowl.",
+  "theme_color": "#2f6b5a",
+  "background_color": "#f7f6f2"
+}

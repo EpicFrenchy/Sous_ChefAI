@@ -1,0 +1,43 @@
+import { useEffect, type ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { AuthPage } from "./pages/Auth";
+import { Placeholder } from "./pages/Placeholder";
+import { useAuth } from "./state/auth";
+import { ErrorBoundary, OfflineBanner, Toasts } from "./ui/feedback";
+import { Spinner } from "./ui/controls";
+
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { user, checked } = useAuth();
+  const loc = useLocation();
+  if (!checked) return <main className="page"><Spinner /></main>;
+  if (!user) return <Navigate to="/signin" replace state={{ from: loc.pathname }} />;
+  return <>{children}</>;
+}
+
+export function AppRoutes({ pages }: { pages?: Partial<Record<string, ReactNode>> }) {
+  const p = pages ?? {};
+  return (
+    <Routes>
+      <Route path="/signin" element={<AuthPage mode="signin" />} />
+      <Route path="/signup" element={<AuthPage mode="signup" />} />
+      <Route path="/" element={<RequireAuth>{p.home ?? <Placeholder title="Home" />}</RequireAuth>} />
+      <Route path="*" element={<RequireAuth><Placeholder title="Not found" /></RequireAuth>} />
+    </Routes>
+  );
+}
+
+export function App() {
+  const load = useAuth((s) => s.load);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  return (
+    <ErrorBoundary>
+      <BrowserRouter>
+        <OfflineBanner />
+        <AppRoutes />
+        <Toasts />
+      </BrowserRouter>
+    </ErrorBoundary>
+  );
+}
