@@ -461,8 +461,14 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
   - The backend serves `index.html` for client routes (`/settings`, `/record/...`) and keeps real 404s for assets and `/api`.
   - Verified: 6 new Vitest component tests (jsdom), `make ci`, `make fe-ci`, browser tests.
 
+- **F2 Home** (`pages/home/`).
+  - Tablet landscape (primary): past recordings grid on the left, the shared recipes panel on the right (search, sync indicator, Add recipe at its bottom), Record centred at the bottom. Phones (under 700 px): bottom bar with Recordings, Record in the middle, Recipes.
+  - Recording cards: local thumbnail (IndexedDB), name, date, duration, download (local video, or the cloud copy through a signed URL, or a clear message that it lives on another device), and a menu (view, performance notes, delete).
+  - Sync: `state/recipes.ts` pulls `/api/sync/recipes?since=` (paging until done) every 30 s, on focus, on visibility and when the network returns. The list and cursor are cached in localStorage, so it works offline. The indicator reads Synced / Syncing / Offline / Couldn't sync and syncs on click.
+  - Verified: 6 new Vitest tests (sync paging with upserts and deletes, filtering, tablet layout, search, phone tabs, empty states) plus screenshots at 1280×800 and 390×844.
+
 ## In progress
-- F2 Home.
+- F3 Add recipe.
 
 ## Next (later prompts)
 - Run the manual hardware checklist (`docs/hardware.md`) once parts arrive; tune mixing on real videos; record `data/fixtures/e2e/` for the recorded end-to-end test.

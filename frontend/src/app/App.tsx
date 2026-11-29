@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthPage } from "./pages/Auth";
+import { Home } from "./pages/home/Home";
 import { Placeholder } from "./pages/Placeholder";
 import { useAuth } from "./state/auth";
 import { ErrorBoundary, OfflineBanner, Toasts } from "./ui/feedback";
@@ -20,7 +21,11 @@ export function AppRoutes({ pages }: { pages?: Partial<Record<string, ReactNode>
     <Routes>
       <Route path="/signin" element={<AuthPage mode="signin" />} />
       <Route path="/signup" element={<AuthPage mode="signup" />} />
-      <Route path="/" element={<RequireAuth>{p.home ?? <Placeholder title="Home" />}</RequireAuth>} />
+      <Route path="/" element={<RequireAuth>{p.home ?? <Home />}</RequireAuth>} />
+      <Route path="/record/*" element={<RequireAuth>{p.record ?? <Placeholder title="Record" />}</RequireAuth>} />
+      <Route path="/review/:sessionId" element={<RequireAuth>{p.review ?? <Placeholder title="Review" />}</RequireAuth>} />
+      <Route path="/settings" element={<RequireAuth>{p.settings ?? <Placeholder title="Settings" />}</RequireAuth>} />
+      <Route path="/profile" element={<RequireAuth>{p.profile ?? <Placeholder title="Profile" />}</RequireAuth>} />
       <Route path="*" element={<RequireAuth><Placeholder title="Not found" /></RequireAuth>} />
     </Routes>
   );
