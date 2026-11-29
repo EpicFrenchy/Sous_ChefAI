@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, ValidationError
 
-from app.auth.deps import DB, CurrentUser
+from app.auth.deps import DB, CurrentUser, get_limiter
 from app.db.models import Recipe as RecipeRow
 from app.domain.recipe import Recipe
 from app.recipes.canonical import CanonicalName, canonicalize, canonicalize_llm
@@ -130,6 +130,7 @@ async def commit(body: CommitIn, request: Request, user: CurrentUser, db: DB) ->
     - variant -> needs a distinguishing name whose canonical key is new; stores ``variant_of``;
     - a concurrent commit of the same dish -> 409 strong (unique constraint).
     """
+    get_limiter(request).hit("commit", user.id, 30, 3600)
     r = _recipe(body.recipe)
     variant_of = None
     if body.decision == "variant":

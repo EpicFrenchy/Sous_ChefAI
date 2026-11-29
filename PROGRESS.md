@@ -405,8 +405,28 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
     - duplicate, ambiguous and variant flows;
     - **races**: 4 threads committing the same dish leave exactly 1 row on SQLite and on real Postgres, and Postgres losers all get the graceful duplicate.
 
+- **B4 Recipe API and sync** (done)
+  - `GET /api/recipes`:
+    - filters: `category` (savory also covers main and side), `tag`, `q` (title, canonical name, or ingredient);
+    - `can_make=now|missing2`;
+    - each card carries `match_pct` and `missing`;
+    - opaque cursor pagination.
+  - `GET /api/recipes/{id}`: body, per-ingredient `have`, sources and attribution, variants. Hidden recipes are admin-only; removed ones return 404.
+  - `GET /api/sync/recipes?since=`:
+    - change-log cursor, coalesced per recipe;
+    - hide and remove become `delete` tombstones;
+    - weak `ETag` with `If-None-Match` → 304, for polling clients.
+  - `app/recipes/pantry.py`: whole-word subset matching in either direction ("flour" covers "all-purpose flour"; "sugar" also covers "brown sugar", a documented trade-off). Staples are configurable (`GET/PUT /api/me/staples`, default water, salt, ice).
+  - Moderation:
+    - `POST /api/recipes/{id}/report` (10/hour per user);
+    - `POST /api/admin/recipes/{id}/moderate` (hide/remove/restore; resolves reports, syncs, audits);
+    - `GET /api/admin/reports`, `GET /api/admin/audit`;
+    - admins via `ADMIN_EMAILS`;
+    - commits are limited to 30/hour per user.
+  - Verified with 7 tests: filters and pagination, can-make-now / missing-2 with staples, detail have-flags, **two users syncing by polling** (ETag 304, then the other user's new recipe appears), report → hide → tombstone → restore with audit, report rate limit.
+
 ## In progress
-- B4 Recipe API and sync.
+- B5 Sessions, recordings and notes.
 
 ## Next (later prompts)
 - Run the manual hardware checklist (`docs/hardware.md`) once parts arrive; tune mixing on real videos; record `data/fixtures/e2e/` for the recorded end-to-end test.

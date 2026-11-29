@@ -34,6 +34,8 @@ class Settings:
     import_rate_per_hour: int = 20
     report_rate_per_hour: int = 10
     seed: bool = True
+    #: Accounts with these emails are admins (moderation). Comma-separated ``ADMIN_EMAILS``.
+    admin_emails: tuple[str, ...] = ()
     #: TEST/DEV ONLY: let link imports reach private/loopback addresses (local fixture pages).
     #: Never enable in production: it disables the SSRF address check.
     import_allow_private: bool = False
@@ -54,6 +56,8 @@ class Settings:
             kw["cookie_secure"] = e["COOKIE_SECURE"].lower() in ("1", "true", "yes")
         if e.get("CORS_ORIGINS"):
             kw["cors_origins"] = tuple(_csv(e["CORS_ORIGINS"]))
+        if e.get("ADMIN_EMAILS"):
+            kw["admin_emails"] = tuple(x.lower() for x in _csv(e["ADMIN_EMAILS"]))
         if "SEED_DB" in e:
             kw["seed"] = e["SEED_DB"].lower() in ("1", "true", "yes")
         if "IMPORT_ALLOW_PRIVATE" in e:

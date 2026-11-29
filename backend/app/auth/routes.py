@@ -120,6 +120,7 @@ def register(body: Registration, request: Request, response: Response, db: DB) -
         email=email,
         password_hash=hash_password(body.password),
         display_name=body.display_name.strip(),
+        is_admin=email in get_settings(request).admin_emails,
     )
     db.add(user)
     db.flush()
@@ -134,6 +135,8 @@ def login(body: Credentials, request: Request, response: Response, db: DB) -> Us
     ok = verify_password(user.password_hash if user else DUMMY_HASH, body.password)
     if user is None or not ok:
         raise HTTPException(401, "That email and password don't match.")
+    if user.email in get_settings(request).admin_emails and not user.is_admin:
+        user.is_admin = True
     _issue(request, response, db, user)
     return user_out(user)
 

@@ -10,9 +10,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.api.camera_ws import router as camera_router
+from app.api.routes.admin import router as admin_router
 from app.api.routes.me_data import router as me_router
 from app.api.routes.recipes import router as recipes_router
 from app.api.routes.recipes_import import router as import_router
+from app.api.routes.recipes_read import router as recipes_read_router
 from app.api.sensors_ws import router as sensors_router
 from app.api.ws import router as ws_router
 from app.auth.ratelimit import RateLimiter
@@ -104,6 +106,8 @@ def create_app(
     app.include_router(me_router)
     app.include_router(import_router)
     app.include_router(recipes_router)
+    app.include_router(recipes_read_router)
+    app.include_router(admin_router)
     app.include_router(ws_router)
     app.include_router(camera_router)
     app.include_router(sensors_router)

@@ -28,7 +28,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 | `backend/app/auth` | argon2 passwords, JWT access + rotating refresh cookies, CSRF, rate limiter, `/api/auth` routes |
 | `backend/app/importer` | Link/PDF import: SSRF-safe `fetch.py`, `jsonld.py`, `heuristic.py`, `pdf.py`, `llm.py` (grounded, data-wrapped), `ingredients.py`, `rewrite.py`, `normalize.py` (auto conditions), `pipeline.py` |
 | `backend/app/llm.py` | Shared Claude structured-output helper (only with credentials; callers have fallbacks) |
-| `backend/app/api/routes` | REST routers (`me_data.py`: pantry, container tags, recording metadata) |
+| `backend/app/api/routes` | REST routers: `me_data.py` (pantry, container tags, recording metadata), `recipes_import.py`, `recipes.py` (check/commit), `recipes_read.py` (list, detail, sync, report, staples), `admin.py` (moderation, audit) |
 | `backend/app/config.py` | `Settings.from_env()` and `APP_NAME` |
 | `backend/app/runtime.py` | Edge runtime: wires bus + engine, executes actions (timers, tracking) |
 | `backend/app/scenarios` | `Simulation` harness (FakeClock + all simulators), YAML scenario DSL and runner; `voice_input.py` = simulated mic through the real VAD/STT/intent stages (`say_audio:` / `audio:` inputs) |
