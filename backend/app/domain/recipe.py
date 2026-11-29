@@ -111,6 +111,10 @@ class Recipe(_Frozen):
     description: str = ""
     servings: int = Field(ge=1)
     categories: list[Category] = Field(default_factory=list)
+    #: Free-form tags (cuisine, diet...). Categories drive the filter chips.
+    tags: list[str] = Field(default_factory=list)
+    #: Canonical key of the recipe this one is a declared variant of ("genuinely different").
+    variant_of: str | None = None
     source: Source
     ingredients: list[Ingredient]
     steps: list[Step] = Field(min_length=1)

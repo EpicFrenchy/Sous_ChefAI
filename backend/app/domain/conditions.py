@@ -18,7 +18,12 @@ class _Frozen(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
-class WeightReached(_Frozen):
+class _Leaf(_Frozen):
+    #: Generated automatically by the recipe importer: a human should check it in the editor.
+    auto: bool = False
+
+
+class WeightReached(_Leaf):
     """Complete when the bowl gains ``target_grams`` within tolerance.
 
     ``target_grams=None`` means "use the referenced ingredient's computed grams". If those are
@@ -36,14 +41,14 @@ class WeightReached(_Frozen):
         return max(target * self.tolerance_pct, self.tolerance_abs_g)
 
 
-class VoiceConfirm(_Frozen):
+class VoiceConfirm(_Leaf):
     """Complete when the user says "done" (or presses the done button)."""
 
     kind: Literal["voice_confirm"] = "voice_confirm"
     prompt: str | None = None
 
 
-class TimerElapsed(_Frozen):
+class TimerElapsed(_Leaf):
     """Complete when a step timer of ``seconds`` fires."""
 
     kind: Literal["timer_elapsed"] = "timer_elapsed"
@@ -51,7 +56,7 @@ class TimerElapsed(_Frozen):
     label: str | None = None
 
 
-class MixingDone(_Frozen):
+class MixingDone(_Leaf):
     """Complete when the (heuristic) mixing detector concludes and ``min_seconds`` have passed.
 
     If ``max_seconds`` pass without a detection, the engine falls back to asking the user.

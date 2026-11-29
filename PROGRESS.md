@@ -328,8 +328,45 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
   - Verified with 14 tests: cookie flags, register rules, login/logout, refresh rotation and reuse, CSRF, expired and forged tokens, rate limit, CORS allow/deny, isolation, delete-account, migrations on SQLite and real Postgres.
   - Not verified here: `docker compose` (no Docker daemon in this container); the CI job covers it.
 
+- **B2 Recipe import pipeline** (done)
+  - `app/importer/` turns a link or PDF into a draft engine `Recipe` plus warnings. Nothing is saved yet.
+  - SSRF-safe fetch:
+    - every resolved address must be public (private, loopback, link-local/metadata, CGNAT, multicast, reserved, ULA, IPv4-mapped, 6to4, NAT64 are all blocked);
+    - the connection is pinned to the vetted IP, with SNI and certificate checks on the real host;
+    - every redirect is re-vetted (at most 5);
+    - 2 MB / 10 s limits, identity encoding;
+    - `SousChefBot/1.0` User-Agent; robots.txt honoured.
+  - Extraction:
+    - schema.org JSON-LD, including `@graph` and HowToSection;
+    - LLM extraction only with credentials;
+    - otherwise a heuristic section parser, flagged low confidence.
+
+    PDFs use pypdf with 10 MB / 30 page limits; scans need OCR, which isn't installed, so a scan fails with a clear message.
+  - Normalization:
+    - an ingredient-line parser (fractions, unicode, ranges, "(270 g)", "200g");
+    - grams via the density table, without preparation words;
+    - **auto completion rules** (weight / timer / mixing / voice), all marked `auto`.
+  - Copyright: steps are rewritten. The LLM does it when configured; otherwise a deterministic recipe-card simplifier drops stories, asides, reasons, first-person sentences and articles. A test enforces at most 8 consecutive copied words and at least 25% shorter. URL or file name and attribution are always stored.
+  - Injection defence:
+    - `<document>` data wrapping and a strict, bounded schema;
+    - ingredients must appear in the source (`ground`);
+    - a `suspicious_content` warning;
+    - a non-food filter (bleach etc.) on every path.
+  - Shared `app/llm.py` structured-output helper (`claude-opus-5-5`, refusal fallbacks), used later for names and notes.
+  - Endpoints: `POST /api/recipes/import/{link,pdf}`, 20 per user per hour. `IMPORT_ALLOW_PRIVATE` is a test-only escape hatch.
+  - Domain (additive): condition leaves have `auto`; `Recipe` has `tags` and `variant_of`. Schemas and golden headers were regenerated; there's no engine behaviour change.
+  - `docs/recipe_import.md`.
+  - Verified with 39 tests:
+    - SSRF (18 address classes; decimal, octal and hex hosts; DNS pinning; redirects to metadata and private hosts; redirect loops; size; timeout);
+    - robots;
+    - JSON-LD, heuristic and PDF paths;
+    - injection on the heuristic and fake-LLM paths;
+    - rewrite and copy limits;
+    - endpoints and rate limit.
+  - Not verified: real LLM calls (no key), OCR.
+
 ## In progress
-- B2 Recipe import pipeline.
+- B3 Canonical naming and duplicate handling.
 
 ## Next (later prompts)
 - Run the manual hardware checklist (`docs/hardware.md`) once parts arrive; tune mixing on real videos; record `data/fixtures/e2e/` for the recorded end-to-end test.

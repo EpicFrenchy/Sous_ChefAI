@@ -34,6 +34,9 @@ class Settings:
     import_rate_per_hour: int = 20
     report_rate_per_hour: int = 10
     seed: bool = True
+    #: TEST/DEV ONLY: let link imports reach private/loopback addresses (local fixture pages).
+    #: Never enable in production: it disables the SSRF address check.
+    import_allow_private: bool = False
     session_log_dir: Path = REPO_ROOT / "data" / "session_logs"
     upload_dir: Path = REPO_ROOT / "data" / "uploads"
 
@@ -53,6 +56,8 @@ class Settings:
             kw["cors_origins"] = tuple(_csv(e["CORS_ORIGINS"]))
         if "SEED_DB" in e:
             kw["seed"] = e["SEED_DB"].lower() in ("1", "true", "yes")
+        if "IMPORT_ALLOW_PRIVATE" in e:
+            kw["import_allow_private"] = e["IMPORT_ALLOW_PRIVATE"].lower() in ("1", "true", "yes")
         if e.get("SESSION_LOG_DIR"):
             kw["session_log_dir"] = Path(e["SESSION_LOG_DIR"])
         if e.get("UPLOAD_DIR"):

@@ -188,6 +188,11 @@
       "additionalProperties": false,
       "description": "Complete when the (heuristic) mixing detector concludes and ``min_seconds`` have passed.\n\nIf ``max_seconds`` pass without a detection, the engine falls back to asking the user.",
       "properties": {
+        "auto": {
+          "default": false,
+          "title": "Auto",
+          "type": "boolean"
+        },
         "detector": {
           "anyOf": [
             {
@@ -357,6 +362,11 @@
       "additionalProperties": false,
       "description": "Complete when a step timer of ``seconds`` fires.",
       "properties": {
+        "auto": {
+          "default": false,
+          "title": "Auto",
+          "type": "boolean"
+        },
         "kind": {
           "const": "timer_elapsed",
           "default": "timer_elapsed",
@@ -417,6 +427,11 @@
       "additionalProperties": false,
       "description": "Complete when the user says \"done\" (or presses the done button).",
       "properties": {
+        "auto": {
+          "default": false,
+          "title": "Auto",
+          "type": "boolean"
+        },
         "kind": {
           "const": "voice_confirm",
           "default": "voice_confirm",
@@ -443,6 +458,11 @@
       "additionalProperties": false,
       "description": "Complete when the bowl gains ``target_grams`` within tolerance.\n\n``target_grams=None`` means \"use the referenced ingredient's computed grams\". If those are\nalso unknown (no density), the engine falls back to ``VoiceConfirm``.",
       "properties": {
+        "auto": {
+          "default": false,
+          "title": "Auto",
+          "type": "boolean"
+        },
         "kind": {
           "const": "weight_reached",
           "default": "weight_reached",
@@ -539,6 +559,13 @@
       "title": "Steps",
       "type": "array"
     },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
     "title": {
       "title": "Title",
       "type": "string"
@@ -547,6 +574,18 @@
       "minimum": 0,
       "title": "Total Time Minutes",
       "type": "number"
+    },
+    "variant_of": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Variant Of"
     }
   },
   "required": [

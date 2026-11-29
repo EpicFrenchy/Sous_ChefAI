@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.camera_ws import router as camera_router
 from app.api.routes.me_data import router as me_router
+from app.api.routes.recipes_import import router as import_router
 from app.api.sensors_ws import router as sensors_router
 from app.api.ws import router as ws_router
 from app.auth.ratelimit import RateLimiter
@@ -96,6 +97,7 @@ def create_app(
 
     app.include_router(auth_router)
     app.include_router(me_router)
+    app.include_router(import_router)
     app.include_router(ws_router)
     app.include_router(camera_router)
     app.include_router(sensors_router)
