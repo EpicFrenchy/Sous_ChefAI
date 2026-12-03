@@ -1,5 +1,7 @@
 # Full cookie session for the terminal console: python -m app.console --recipe chocolate_chip_cookies --script ../data/console/cookies.txt
 done
+# Butter has no tag: confirm it yourself.
+this is butter
 :fill
 :show
 :fill

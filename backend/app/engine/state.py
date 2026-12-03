@@ -78,7 +78,7 @@ class EngineState(BaseModel):
     review_only: bool = False
     #: Scale state captured on step entry; the step's plan does not change mid-step.
     step_scale_ok: bool = True
-    #: Last wrong container seen on this step: (tag_id, label).
+    #: Last wrong container seen on this step: (marker id, ingredient).
     last_wrong: tuple[int, str] | None = None
 
     # Cross-step state.
@@ -86,12 +86,15 @@ class EngineState(BaseModel):
     last_instruction: str = ""
     timers: tuple[TimerInfo, ...] = ()
     timer_seq: int = 0
-    wrong_container_said_at: dict[int, float] = Field(default_factory=dict)
+    #: When the wrong-container correction was last spoken (one cooldown for all containers).
+    wrong_said_at: float | None = None
     completed_weight_steps: frozenset[str] = frozenset()
     scale_connected: bool = True
     #: The current pour was paused because the scale disconnected mid-pour.
     scale_paused: bool = False
     camera_ok: bool = True
+    #: When the camera stopped delivering frames (None while it works).
+    camera_lost_at: float | None = None
     bowl_on_scale: bool = True
     last_voice: tuple[str, float] | None = None
     #: Uses per phrase-variant key (drives deterministic rotation).

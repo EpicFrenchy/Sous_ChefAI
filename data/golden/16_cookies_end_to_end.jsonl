@@ -1,637 +1,651 @@
-{"config":{"confirm_below":0.75,"confirm_window_s":8.0,"cue_thresholds":[0.8,0.95],"phrase_variation":true,"scale_min_reliable_g":5.0,"verbosity":"normal","voice_debounce_s":1.0,"wrong_container_cooldown_s":10.0},"kind":"header","meta":{"scenario":"cookies_end_to_end"},"recipe":{"active_time_minutes":20.0,"canonical_key":"chocolate_chip_cookies","categories":["dessert","baking","snack"],"description":"Classic drop cookies made in one bowl on the scale: cream butter and sugars, beat in vanilla and eggs, weigh in the dry ingredients, fold in chips, bake.","equipment":["large mixing bowl","kitchen scale","hand or stand mixer","baking sheets","wire rack","tablespoon or cookie scoop"],"id":"chocolate_chip_cookies","ingredients":[{"container_tag_id":null,"density_key":null,"grams":227.0,"id":"butter","name":"butter","notes":"Softened; 2 US sticks.","quantity":1.0,"unit":"cup"},{"container_tag_id":11,"density_key":null,"grams":148.5,"id":"granulated_sugar","name":"granulated sugar","notes":null,"quantity":0.75,"unit":"cup"},{"container_tag_id":12,"density_key":null,"grams":159.8,"id":"brown_sugar","name":"brown sugar","notes":"Firmly packed.","quantity":0.75,"unit":"cup"},{"container_tag_id":null,"density_key":null,"grams":4.0,"id":"vanilla","name":"vanilla extract","notes":null,"quantity":1.0,"unit":"tsp"},{"container_tag_id":null,"density_key":null,"grams":100.0,"id":"eggs","name":"large eggs","notes":null,"quantity":2.0,"unit":"large"},{"container_tag_id":1,"density_key":null,"grams":270.0,"id":"flour","name":"all-purpose flour","notes":null,"quantity":2.25,"unit":"cups"},{"container_tag_id":13,"density_key":null,"grams":6.0,"id":"baking_soda","name":"baking soda","notes":null,"quantity":1.0,"unit":"tsp"},{"container_tag_id":14,"density_key":null,"grams":6.0,"id":"salt","name":"table salt","notes":"If using Diamond Crystal kosher salt, use about twice the volume.","quantity":1.0,"unit":"tsp"},{"container_tag_id":15,"density_key":null,"grams":340.0,"id":"chocolate_chips","name":"semisweet chocolate chips","notes":"One 12 oz (340 g) bag.","quantity":2.0,"unit":"cups"}],"servings":60,"source":{"attribution":"Hand-authored for Sous Chef AI. Quantities follow the classic Nestlé Toll House recipe printed on the chocolate chip bag (from memory; see docs/recipe_todo.md). The one-bowl weigh-in order is our adaptation; the original whisks the dry ingredients separately.","file_name":"chocolate_chip_cookies.json","url":null},"steps":[{"action_type":"heat","completion":{"auto":false,"kind":"voice_confirm","prompt":null},"id":"preheat","ingredient_refs":[],"instruction_text":"Preheat the oven to 375°F (190°C).","order":1,"spoken_alternates":[],"spoken_text":"Let's start by preheating the oven to 375 degrees Fahrenheit. I'll time the preheat. Say done once it's on.","starts_timers":[{"id":"oven_preheat","label":"Oven preheat","seconds":600.0}]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":3.0,"tolerance_pct":0.03},"id":"butter","ingredient_refs":["butter"],"instruction_text":"Add 1 cup (227 g) softened butter to the bowl.","order":2,"spoken_alternates":[],"spoken_text":"Put the bowl on the scale. Add {grams} grams of softened {ingredient}.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":2.0,"tolerance_pct":0.03},"id":"granulated_sugar","ingredient_refs":["granulated_sugar"],"instruction_text":"Add 3/4 cup granulated sugar.","order":3,"spoken_alternates":[],"spoken_text":"Now the {ingredient}: {grams} grams.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":2.0,"tolerance_pct":0.03},"id":"brown_sugar","ingredient_refs":["brown_sugar"],"instruction_text":"Add 3/4 cup packed brown sugar.","order":4,"spoken_alternates":[],"spoken_text":"Next, {grams} grams of {ingredient}.","starts_timers":[]},{"action_type":"mix","completion":{"auto":false,"detector":null,"kind":"mixing_done","max_seconds":240.0,"min_seconds":90.0},"id":"cream","ingredient_refs":[],"instruction_text":"Beat butter and sugars until creamy, about 2 to 3 minutes.","order":5,"spoken_alternates":[],"spoken_text":"Beat the butter and sugars together until light and creamy. This takes a couple of minutes.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":2.0,"tolerance_pct":0.03},"id":"vanilla","ingredient_refs":["vanilla"],"instruction_text":"Add 1 teaspoon vanilla extract.","order":6,"spoken_alternates":[],"spoken_text":"Add {quantity} teaspoon of {ingredient}.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"voice_confirm","prompt":null},"id":"eggs","ingredient_refs":["eggs"],"instruction_text":"Add 2 large eggs, one at a time.","order":7,"spoken_alternates":[],"spoken_text":"Crack in the 2 eggs, one at a time. Say done when they're in.","starts_timers":[]},{"action_type":"mix","completion":{"auto":false,"detector":null,"kind":"mixing_done","max_seconds":120.0,"min_seconds":30.0},"id":"beat_eggs","ingredient_refs":[],"instruction_text":"Beat well after adding the eggs.","order":8,"spoken_alternates":[],"spoken_text":"Beat until the eggs are fully mixed in.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":2.0,"tolerance_pct":0.03},"id":"flour","ingredient_refs":["flour"],"instruction_text":"Add 2 1/4 cups all-purpose flour.","order":9,"spoken_alternates":[],"spoken_text":"Time for the {ingredient}: {grams} grams.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":1.0,"tolerance_pct":0.1},"id":"baking_soda","ingredient_refs":["baking_soda"],"instruction_text":"Add 1 teaspoon baking soda.","order":10,"spoken_alternates":[],"spoken_text":"Add {grams} grams of {ingredient}. That's about {quantity} teaspoon.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":1.0,"tolerance_pct":0.1},"id":"salt","ingredient_refs":["salt"],"instruction_text":"Add 1 teaspoon table salt.","order":11,"spoken_alternates":[],"spoken_text":"Add {grams} grams of {ingredient}. That's about {quantity} teaspoon.","starts_timers":[]},{"action_type":"mix","completion":{"auto":false,"detector":null,"kind":"mixing_done","max_seconds":90.0,"min_seconds":20.0},"id":"combine","ingredient_refs":[],"instruction_text":"Mix on low until just combined.","order":12,"spoken_alternates":[],"spoken_text":"Mix on low speed until the flour just disappears. Don't overmix.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":5.0,"tolerance_pct":0.05},"id":"chips","ingredient_refs":["chocolate_chips"],"instruction_text":"Add 2 cups (one 12 oz bag) chocolate chips.","order":13,"spoken_alternates":[],"spoken_text":"Add the {ingredient}: {grams} grams, which is about a whole bag.","starts_timers":[]},{"action_type":"mix","completion":{"auto":false,"detector":null,"kind":"mixing_done","max_seconds":60.0,"min_seconds":10.0},"id":"fold","ingredient_refs":[],"instruction_text":"Stir in the chips by hand.","order":14,"spoken_alternates":[],"spoken_text":"Stir the chips in with a spatula until they're evenly spread.","starts_timers":[]},{"action_type":"prep","completion":{"auto":false,"kind":"voice_confirm","prompt":null},"id":"scoop","ingredient_refs":[],"instruction_text":"Drop rounded tablespoons of dough onto ungreased baking sheets, about 2 inches apart.","order":15,"spoken_alternates":[],"spoken_text":"Scoop rounded tablespoons of dough onto ungreased baking sheets, about 2 inches apart. Say done when the tray is ready.","starts_timers":[]},{"action_type":"heat","completion":{"auto":false,"kind":"timer_elapsed","label":"Cookies","seconds":600.0},"id":"bake","ingredient_refs":[],"instruction_text":"Bake 9 to 11 minutes, until golden brown.","order":16,"spoken_alternates":[],"spoken_text":"Into the oven. I'll time 10 minutes. Look for golden brown edges.","starts_timers":[]},{"action_type":"wait","completion":{"auto":false,"kind":"timer_elapsed","label":"Cooling","seconds":120.0},"id":"cool","ingredient_refs":[],"instruction_text":"Cool on the baking sheets for 2 minutes.","order":17,"spoken_alternates":[],"spoken_text":"Take the tray out and let the cookies rest on the sheet for 2 minutes.","starts_timers":[]},{"action_type":"other","completion":{"auto":false,"kind":"voice_confirm","prompt":null},"id":"rack","ingredient_refs":[],"instruction_text":"Move to wire racks to cool completely.","order":18,"spoken_alternates":[],"spoken_text":"Move the cookies to a wire rack to cool completely. Say done when you're finished.","starts_timers":[]}],"tags":[],"title":"Chocolate Chip Cookies","total_time_minutes":45.0,"variant_of":null},"schema_version":3}
+{"config":{"confirm_below":0.75,"confirm_window_s":8.0,"cue_thresholds":[0.8,0.95],"manual_after_camera_lost_s":20.0,"phrase_variation":true,"scale_min_reliable_g":5.0,"verbosity":"normal","vision_mode":"simulated","voice_debounce_s":1.0,"wrong_container_cooldown_s":10.0},"kind":"header","meta":{"scenario":"cookies_end_to_end"},"recipe":{"active_time_minutes":20.0,"canonical_key":"chocolate_chip_cookies","categories":["dessert","baking","snack"],"description":"Classic drop cookies made in one bowl on the scale: cream butter and sugars, beat in vanilla and eggs, weigh in the dry ingredients, fold in chips, bake.","equipment":["large mixing bowl","kitchen scale","hand or stand mixer","baking sheets","wire rack","tablespoon or cookie scoop"],"id":"chocolate_chip_cookies","ingredients":[{"container_tag_id":null,"density_key":null,"grams":227.0,"id":"butter","name":"butter","notes":"Softened; 2 US sticks.","quantity":1.0,"unit":"cup"},{"container_tag_id":11,"density_key":null,"grams":148.5,"id":"granulated_sugar","name":"granulated sugar","notes":null,"quantity":0.75,"unit":"cup"},{"container_tag_id":12,"density_key":null,"grams":159.8,"id":"brown_sugar","name":"brown sugar","notes":"Firmly packed.","quantity":0.75,"unit":"cup"},{"container_tag_id":null,"density_key":null,"grams":4.0,"id":"vanilla","name":"vanilla extract","notes":null,"quantity":1.0,"unit":"tsp"},{"container_tag_id":null,"density_key":null,"grams":100.0,"id":"eggs","name":"large eggs","notes":null,"quantity":2.0,"unit":"large"},{"container_tag_id":1,"density_key":null,"grams":270.0,"id":"flour","name":"all-purpose flour","notes":null,"quantity":2.25,"unit":"cups"},{"container_tag_id":13,"density_key":null,"grams":6.0,"id":"baking_soda","name":"baking soda","notes":null,"quantity":1.0,"unit":"tsp"},{"container_tag_id":14,"density_key":null,"grams":6.0,"id":"salt","name":"table salt","notes":"If using Diamond Crystal kosher salt, use about twice the volume.","quantity":1.0,"unit":"tsp"},{"container_tag_id":15,"density_key":null,"grams":340.0,"id":"chocolate_chips","name":"semisweet chocolate chips","notes":"One 12 oz (340 g) bag.","quantity":2.0,"unit":"cups"}],"servings":60,"source":{"attribution":"Hand-authored for Sous Chef AI. Quantities follow the classic Nestlé Toll House recipe printed on the chocolate chip bag (from memory; see docs/recipe_todo.md). The one-bowl weigh-in order is our adaptation; the original whisks the dry ingredients separately.","file_name":"chocolate_chip_cookies.json","url":null},"steps":[{"action_type":"heat","completion":{"auto":false,"kind":"voice_confirm","prompt":null},"id":"preheat","ingredient_refs":[],"instruction_text":"Preheat the oven to 375°F (190°C).","order":1,"spoken_alternates":[],"spoken_text":"Let's start by preheating the oven to 375 degrees Fahrenheit. I'll time the preheat. Say done once it's on.","starts_timers":[{"id":"oven_preheat","label":"Oven preheat","seconds":600.0}]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":3.0,"tolerance_pct":0.03},"id":"butter","ingredient_refs":["butter"],"instruction_text":"Add 1 cup (227 g) softened butter to the bowl.","order":2,"spoken_alternates":[],"spoken_text":"Put the bowl on the scale. Add {grams} grams of softened {ingredient}.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":2.0,"tolerance_pct":0.03},"id":"granulated_sugar","ingredient_refs":["granulated_sugar"],"instruction_text":"Add 3/4 cup granulated sugar.","order":3,"spoken_alternates":[],"spoken_text":"Now the {ingredient}: {grams} grams.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":2.0,"tolerance_pct":0.03},"id":"brown_sugar","ingredient_refs":["brown_sugar"],"instruction_text":"Add 3/4 cup packed brown sugar.","order":4,"spoken_alternates":[],"spoken_text":"Next, {grams} grams of {ingredient}.","starts_timers":[]},{"action_type":"mix","completion":{"auto":false,"detector":null,"kind":"mixing_done","max_seconds":240.0,"min_seconds":90.0},"id":"cream","ingredient_refs":[],"instruction_text":"Beat butter and sugars until creamy, about 2 to 3 minutes.","order":5,"spoken_alternates":[],"spoken_text":"Beat the butter and sugars together until light and creamy. This takes a couple of minutes.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":2.0,"tolerance_pct":0.03},"id":"vanilla","ingredient_refs":["vanilla"],"instruction_text":"Add 1 teaspoon vanilla extract.","order":6,"spoken_alternates":[],"spoken_text":"Add {quantity} teaspoon of {ingredient}.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"voice_confirm","prompt":null},"id":"eggs","ingredient_refs":["eggs"],"instruction_text":"Add 2 large eggs, one at a time.","order":7,"spoken_alternates":[],"spoken_text":"Crack in the 2 eggs, one at a time. Say done when they're in.","starts_timers":[]},{"action_type":"mix","completion":{"auto":false,"detector":null,"kind":"mixing_done","max_seconds":120.0,"min_seconds":30.0},"id":"beat_eggs","ingredient_refs":[],"instruction_text":"Beat well after adding the eggs.","order":8,"spoken_alternates":[],"spoken_text":"Beat until the eggs are fully mixed in.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":2.0,"tolerance_pct":0.03},"id":"flour","ingredient_refs":["flour"],"instruction_text":"Add 2 1/4 cups all-purpose flour.","order":9,"spoken_alternates":[],"spoken_text":"Time for the {ingredient}: {grams} grams.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":1.0,"tolerance_pct":0.1},"id":"baking_soda","ingredient_refs":["baking_soda"],"instruction_text":"Add 1 teaspoon baking soda.","order":10,"spoken_alternates":[],"spoken_text":"Add {grams} grams of {ingredient}. That's about {quantity} teaspoon.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":1.0,"tolerance_pct":0.1},"id":"salt","ingredient_refs":["salt"],"instruction_text":"Add 1 teaspoon table salt.","order":11,"spoken_alternates":[],"spoken_text":"Add {grams} grams of {ingredient}. That's about {quantity} teaspoon.","starts_timers":[]},{"action_type":"mix","completion":{"auto":false,"detector":null,"kind":"mixing_done","max_seconds":90.0,"min_seconds":20.0},"id":"combine","ingredient_refs":[],"instruction_text":"Mix on low until just combined.","order":12,"spoken_alternates":[],"spoken_text":"Mix on low speed until the flour just disappears. Don't overmix.","starts_timers":[]},{"action_type":"add","completion":{"auto":false,"kind":"weight_reached","target_grams":null,"tolerance_abs_g":5.0,"tolerance_pct":0.05},"id":"chips","ingredient_refs":["chocolate_chips"],"instruction_text":"Add 2 cups (one 12 oz bag) chocolate chips.","order":13,"spoken_alternates":[],"spoken_text":"Add the {ingredient}: {grams} grams, which is about a whole bag.","starts_timers":[]},{"action_type":"mix","completion":{"auto":false,"detector":null,"kind":"mixing_done","max_seconds":60.0,"min_seconds":10.0},"id":"fold","ingredient_refs":[],"instruction_text":"Stir in the chips by hand.","order":14,"spoken_alternates":[],"spoken_text":"Stir the chips in with a spatula until they're evenly spread.","starts_timers":[]},{"action_type":"prep","completion":{"auto":false,"kind":"voice_confirm","prompt":null},"id":"scoop","ingredient_refs":[],"instruction_text":"Drop rounded tablespoons of dough onto ungreased baking sheets, about 2 inches apart.","order":15,"spoken_alternates":[],"spoken_text":"Scoop rounded tablespoons of dough onto ungreased baking sheets, about 2 inches apart. Say done when the tray is ready.","starts_timers":[]},{"action_type":"heat","completion":{"auto":false,"kind":"timer_elapsed","label":"Cookies","seconds":600.0},"id":"bake","ingredient_refs":[],"instruction_text":"Bake 9 to 11 minutes, until golden brown.","order":16,"spoken_alternates":[],"spoken_text":"Into the oven. I'll time 10 minutes. Look for golden brown edges.","starts_timers":[]},{"action_type":"wait","completion":{"auto":false,"kind":"timer_elapsed","label":"Cooling","seconds":120.0},"id":"cool","ingredient_refs":[],"instruction_text":"Cool on the baking sheets for 2 minutes.","order":17,"spoken_alternates":[],"spoken_text":"Take the tray out and let the cookies rest on the sheet for 2 minutes.","starts_timers":[]},{"action_type":"other","completion":{"auto":false,"kind":"voice_confirm","prompt":null},"id":"rack","ingredient_refs":[],"instruction_text":"Move to wire racks to cool completely.","order":18,"spoken_alternates":[],"spoken_text":"Move the cookies to a wire rack to cool completely. Say done when you're finished.","starts_timers":[]}],"tags":[],"title":"Chocolate Chip Cookies","total_time_minutes":45.0,"variant_of":null},"schema_version":4}
 {"event":{"confidence":1.0,"intent":"start","slot":null,"source":"voice","text":"start","ts_mono":0.6,"ts_wall":1700000000.6,"type":"voice_command","value":null},"kind":"event","seq":1}
 {"actions":[{"instruction_text":"Preheat the oven to 375°F (190°C).","order":1,"step_id":"preheat","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Let's start by preheating the oven to 375 degrees Fahrenheit. I'll time the preheat. Say done once it's on.","type":"speak"},{"kind":"recipe","label":"Oven preheat","seconds":600.0,"timer_id":"oven_preheat","type":"start_timer"}],"kind":"actions","seq":1}
 {"event":{"grams":349.9,"source":"scale","ts_mono":1.0,"ts_wall":1700000001.0,"type":"weight_stable"},"kind":"event","seq":2}
 {"actions":[],"kind":"actions","seq":2}
 {"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":2.0,"ts_wall":1700000002.0,"type":"voice_command","value":null},"kind":"event","seq":3}
-{"actions":[{"instruction_text":"Add 1 cup (227 g) softened butter to the bowl.","order":2,"step_id":"butter","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Put the bowl on the scale. Add 227 grams of softened butter.","type":"speak"},{"type":"tare"},{"target_grams":227.0,"tolerance_g":6.81,"type":"start_weight_tracking"}],"kind":"actions","seq":3}
+{"actions":[{"instruction_text":"Add 1 cup (227 g) softened butter to the bowl.","order":2,"step_id":"butter","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Put the bowl on the scale. Add 227 grams of softened butter.","type":"speak"},{"ingredient_id":"butter","ingredient_name":"butter","tag_id":null,"type":"expect_container"},{"key":"no_tag","priority":40,"text":"The butter has no tag yet. Say this is butter when you're holding it, or assign a tag in Settings, Containers.","type":"speak"}],"kind":"actions","seq":3}
 {"event":{"grams":349.9,"source":"scale","ts_mono":2.0,"ts_wall":1700000002.0,"type":"weight_stable"},"kind":"event","seq":4}
 {"actions":[],"kind":"actions","seq":4}
-{"event":{"eta_s":null,"grams":0.1,"rate_g_s":0.0,"source":"scale","target_grams":227.0,"ts_mono":2.2,"ts_wall":1700000002.2,"type":"pour_progress"},"kind":"event","seq":5}
-{"actions":[],"kind":"actions","seq":5}
-{"event":{"eta_s":37.9,"grams":7.9,"rate_g_s":5.8,"source":"scale","target_grams":227.0,"ts_mono":3.6,"ts_wall":1700000003.6,"type":"pour_progress"},"kind":"event","seq":6}
+{"event":{"confidence":0.95,"intent":"override_container","slot":"butter","source":"voice","text":"this is butter","ts_mono":2.6,"ts_wall":1700000002.6,"type":"voice_command","value":null},"kind":"event","seq":5}
+{"actions":[{"code":"ingredient_manual","data":{"accepted":true,"allowed":true,"claimed":"butter","detected_label":null,"detected_tag":null,"expected":"butter","how":"voice"},"message":"User confirmed the ingredient manually","type":"log_note"},{"key":"pour","priority":30,"text":"Okay, butter, confirmed by you. Start pouring.","type":"speak"},{"type":"tare"},{"target_grams":227.0,"tolerance_g":6.81,"type":"start_weight_tracking"}],"kind":"actions","seq":5}
+{"event":{"eta_s":null,"grams":0.1,"rate_g_s":0.0,"source":"scale","target_grams":227.0,"ts_mono":2.8,"ts_wall":1700000002.8,"type":"pour_progress"},"kind":"event","seq":6}
 {"actions":[],"kind":"actions","seq":6}
-{"event":{"eta_s":8.1,"grams":23.6,"rate_g_s":25.2,"source":"scale","target_grams":227.0,"ts_mono":4.0,"ts_wall":1700000004.0,"type":"pour_progress"},"kind":"event","seq":7}
+{"event":{"eta_s":34.3,"grams":8.8,"rate_g_s":6.4,"source":"scale","target_grams":227.0,"ts_mono":3.8,"ts_wall":1700000003.8,"type":"pour_progress"},"kind":"event","seq":7}
 {"actions":[],"kind":"actions","seq":7}
-{"event":{"eta_s":4.8,"grams":39.5,"rate_g_s":39.3,"source":"scale","target_grams":227.0,"ts_mono":4.4,"ts_wall":1700000004.4,"type":"pour_progress"},"kind":"event","seq":8}
+{"event":{"eta_s":8.0,"grams":24.3,"rate_g_s":25.3,"source":"scale","target_grams":227.0,"ts_mono":4.2,"ts_wall":1700000004.2,"type":"pour_progress"},"kind":"event","seq":8}
 {"actions":[],"kind":"actions","seq":8}
-{"event":{"eta_s":4.3,"grams":56.5,"rate_g_s":39.8,"source":"scale","target_grams":227.0,"ts_mono":4.8,"ts_wall":1700000004.8,"type":"pour_progress"},"kind":"event","seq":9}
+{"event":{"eta_s":4.8,"grams":39.9,"rate_g_s":39.3,"source":"scale","target_grams":227.0,"ts_mono":4.6,"ts_wall":1700000004.6,"type":"pour_progress"},"kind":"event","seq":9}
 {"actions":[],"kind":"actions","seq":9}
-{"event":{"eta_s":3.9,"grams":71.8,"rate_g_s":40.1,"source":"scale","target_grams":227.0,"ts_mono":5.2,"ts_wall":1700000005.2,"type":"pour_progress"},"kind":"event","seq":10}
+{"event":{"eta_s":4.2,"grams":56.5,"rate_g_s":40.7,"source":"scale","target_grams":227.0,"ts_mono":5.0,"ts_wall":1700000005.0,"type":"pour_progress"},"kind":"event","seq":10}
 {"actions":[],"kind":"actions","seq":10}
-{"event":{"eta_s":3.5,"grams":88.1,"rate_g_s":39.8,"source":"scale","target_grams":227.0,"ts_mono":5.6,"ts_wall":1700000005.6,"type":"pour_progress"},"kind":"event","seq":11}
+{"event":{"eta_s":3.8,"grams":72.0,"rate_g_s":40.3,"source":"scale","target_grams":227.0,"ts_mono":5.4,"ts_wall":1700000005.4,"type":"pour_progress"},"kind":"event","seq":11}
 {"actions":[],"kind":"actions","seq":11}
-{"event":{"eta_s":3.1,"grams":104.3,"rate_g_s":39.8,"source":"scale","target_grams":227.0,"ts_mono":6.0,"ts_wall":1700000006.0,"type":"pour_progress"},"kind":"event","seq":12}
+{"event":{"eta_s":3.5,"grams":87.7,"rate_g_s":39.3,"source":"scale","target_grams":227.0,"ts_mono":5.8,"ts_wall":1700000005.8,"type":"pour_progress"},"kind":"event","seq":12}
 {"actions":[],"kind":"actions","seq":12}
-{"event":{"eta_s":2.7,"grams":119.7,"rate_g_s":40.2,"source":"scale","target_grams":227.0,"ts_mono":6.4,"ts_wall":1700000006.4,"type":"pour_progress"},"kind":"event","seq":13}
+{"event":{"eta_s":3.0,"grams":104.8,"rate_g_s":40.7,"source":"scale","target_grams":227.0,"ts_mono":6.2,"ts_wall":1700000006.2,"type":"pour_progress"},"kind":"event","seq":13}
 {"actions":[],"kind":"actions","seq":13}
-{"event":{"eta_s":2.3,"grams":136.2,"rate_g_s":39.9,"source":"scale","target_grams":227.0,"ts_mono":6.8,"ts_wall":1700000006.8,"type":"pour_progress"},"kind":"event","seq":14}
+{"event":{"eta_s":2.7,"grams":119.5,"rate_g_s":39.6,"source":"scale","target_grams":227.0,"ts_mono":6.6,"ts_wall":1700000006.6,"type":"pour_progress"},"kind":"event","seq":14}
 {"actions":[],"kind":"actions","seq":14}
-{"event":{"eta_s":1.9,"grams":152.6,"rate_g_s":40.2,"source":"scale","target_grams":227.0,"ts_mono":7.2,"ts_wall":1700000007.2,"type":"pour_progress"},"kind":"event","seq":15}
+{"event":{"eta_s":2.3,"grams":136.1,"rate_g_s":39.6,"source":"scale","target_grams":227.0,"ts_mono":7.0,"ts_wall":1700000007.0,"type":"pour_progress"},"kind":"event","seq":15}
 {"actions":[],"kind":"actions","seq":15}
-{"event":{"eta_s":1.5,"grams":168.1,"rate_g_s":40.4,"source":"scale","target_grams":227.0,"ts_mono":7.6,"ts_wall":1700000007.6,"type":"pour_progress"},"kind":"event","seq":16}
+{"event":{"eta_s":1.8,"grams":152.1,"rate_g_s":40.7,"source":"scale","target_grams":227.0,"ts_mono":7.4,"ts_wall":1700000007.4,"type":"pour_progress"},"kind":"event","seq":16}
 {"actions":[],"kind":"actions","seq":16}
-{"event":{"eta_s":1.1,"grams":183.8,"rate_g_s":39.6,"source":"scale","target_grams":227.0,"ts_mono":8.0,"ts_wall":1700000008.0,"type":"pour_progress"},"kind":"event","seq":17}
-{"actions":[{"key":"cue","priority":20,"text":"Almost there.","type":"speak"}],"kind":"actions","seq":17}
-{"event":{"eta_s":0.7,"grams":199.7,"rate_g_s":39.8,"source":"scale","target_grams":227.0,"ts_mono":8.4,"ts_wall":1700000008.4,"type":"pour_progress"},"kind":"event","seq":18}
-{"actions":[],"kind":"actions","seq":18}
-{"event":{"eta_s":0.3,"grams":216.1,"rate_g_s":40.4,"source":"scale","target_grams":227.0,"ts_mono":8.8,"ts_wall":1700000008.8,"type":"pour_progress"},"kind":"event","seq":19}
-{"actions":[{"key":"cue","priority":20,"text":"Slowly now, just a little more.","type":"speak"}],"kind":"actions","seq":19}
-{"event":{"eta_s":0.0,"grams":226.8,"rate_g_s":36.3,"source":"scale","target_grams":227.0,"ts_mono":9.2,"ts_wall":1700000009.2,"type":"pour_progress"},"kind":"event","seq":20}
-{"actions":[],"kind":"actions","seq":20}
-{"event":{"grams":227.3,"source":"scale","ts_mono":10.0,"ts_wall":1700000010.0,"type":"weight_stable"},"kind":"event","seq":21}
+{"event":{"eta_s":1.5,"grams":168.0,"rate_g_s":39.8,"source":"scale","target_grams":227.0,"ts_mono":7.8,"ts_wall":1700000007.8,"type":"pour_progress"},"kind":"event","seq":17}
+{"actions":[],"kind":"actions","seq":17}
+{"event":{"eta_s":1.1,"grams":184.3,"rate_g_s":39.6,"source":"scale","target_grams":227.0,"ts_mono":8.2,"ts_wall":1700000008.2,"type":"pour_progress"},"kind":"event","seq":18}
+{"actions":[{"key":"cue","priority":20,"text":"Almost there.","type":"speak"}],"kind":"actions","seq":18}
+{"event":{"eta_s":0.7,"grams":200.5,"rate_g_s":40.2,"source":"scale","target_grams":227.0,"ts_mono":8.6,"ts_wall":1700000008.6,"type":"pour_progress"},"kind":"event","seq":19}
+{"actions":[],"kind":"actions","seq":19}
+{"event":{"eta_s":0.3,"grams":216.3,"rate_g_s":40.3,"source":"scale","target_grams":227.0,"ts_mono":9.0,"ts_wall":1700000009.0,"type":"pour_progress"},"kind":"event","seq":20}
+{"actions":[{"key":"cue","priority":20,"text":"Slowly now, just a little more.","type":"speak"}],"kind":"actions","seq":20}
+{"event":{"eta_s":0.0,"grams":226.8,"rate_g_s":36.3,"source":"scale","target_grams":227.0,"ts_mono":9.4,"ts_wall":1700000009.4,"type":"pour_progress"},"kind":"event","seq":21}
 {"actions":[],"kind":"actions","seq":21}
-{"event":{"grams":227.3,"source":"scale","target_grams":227.0,"ts_mono":10.0,"ts_wall":1700000010.0,"type":"target_reached"},"kind":"event","seq":22}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 227 grams.","type":"speak"},{"instruction_text":"Add 3/4 cup granulated sugar.","order":3,"step_id":"granulated_sugar","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Now the granulated sugar: 148 grams.","type":"speak"},{"ingredient_id":"granulated_sugar","ingredient_name":"granulated sugar","tag_id":11,"type":"expect_container"}],"kind":"actions","seq":22}
-{"event":{"grams":227.2,"source":"scale","ts_mono":11.0,"ts_wall":1700000011.0,"type":"weight_stable"},"kind":"event","seq":23}
-{"actions":[],"kind":"actions","seq":23}
-{"event":{"confidence":1.0,"label":"granulated sugar","source":"vision","tag_id":11,"ts_mono":11.8,"ts_wall":1700000011.8,"type":"container_presented"},"kind":"event","seq":24}
-{"actions":[{"key":"pour","priority":30,"text":"Got the granulated sugar. Pour it into the bowl.","type":"speak"},{"type":"tare"},{"target_grams":148.5,"tolerance_g":4.455,"type":"start_weight_tracking"}],"kind":"actions","seq":24}
-{"event":{"grams":-0.0,"source":"scale","ts_mono":12.0,"ts_wall":1700000012.0,"type":"weight_stable"},"kind":"event","seq":25}
+{"event":{"grams":227.3,"source":"scale","ts_mono":10.0,"ts_wall":1700000010.0,"type":"weight_stable"},"kind":"event","seq":22}
+{"actions":[],"kind":"actions","seq":22}
+{"event":{"grams":227.3,"source":"scale","target_grams":227.0,"ts_mono":10.0,"ts_wall":1700000010.0,"type":"target_reached"},"kind":"event","seq":23}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 227 grams.","type":"speak"},{"instruction_text":"Add 3/4 cup granulated sugar.","order":3,"step_id":"granulated_sugar","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Now the granulated sugar: 148 grams.","type":"speak"},{"ingredient_id":"granulated_sugar","ingredient_name":"granulated sugar","tag_id":11,"type":"expect_container"}],"kind":"actions","seq":23}
+{"event":{"grams":227.2,"source":"scale","ts_mono":11.0,"ts_wall":1700000011.0,"type":"weight_stable"},"kind":"event","seq":24}
+{"actions":[],"kind":"actions","seq":24}
+{"event":{"frames_seen":1,"ingredient":"granulated sugar","marker_id":11,"source":"sim","ts_mono":11.0,"ts_wall":1700000011.0,"type":"ingredient_candidate_seen"},"kind":"event","seq":25}
 {"actions":[],"kind":"actions","seq":25}
-{"event":{"eta_s":null,"grams":-0.0,"rate_g_s":0.0,"source":"scale","target_grams":148.5,"ts_mono":12.0,"ts_wall":1700000012.0,"type":"pour_progress"},"kind":"event","seq":26}
-{"actions":[],"kind":"actions","seq":26}
-{"event":{"eta_s":60.3,"grams":3.4,"rate_g_s":2.4,"source":"scale","target_grams":148.5,"ts_mono":13.0,"ts_wall":1700000013.0,"type":"pour_progress"},"kind":"event","seq":27}
+{"event":{"evidence":"simulated","frames_seen":5,"ingredient":"granulated sugar","marker_id":11,"source":"sim","ts_mono":11.8,"ts_wall":1700000011.8,"type":"ingredient_confirmed"},"kind":"event","seq":26}
+{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":11},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"Got the granulated sugar. Pour it into the bowl.","type":"speak"},{"type":"tare"},{"target_grams":148.5,"tolerance_g":4.455,"type":"start_weight_tracking"}],"kind":"actions","seq":26}
+{"event":{"grams":-0.0,"source":"scale","ts_mono":12.0,"ts_wall":1700000012.0,"type":"weight_stable"},"kind":"event","seq":27}
 {"actions":[],"kind":"actions","seq":27}
-{"event":{"eta_s":9.0,"grams":14.7,"rate_g_s":14.8,"source":"scale","target_grams":148.5,"ts_mono":13.4,"ts_wall":1700000013.4,"type":"pour_progress"},"kind":"event","seq":28}
+{"event":{"eta_s":null,"grams":-0.0,"rate_g_s":0.0,"source":"scale","target_grams":148.5,"ts_mono":12.0,"ts_wall":1700000012.0,"type":"pour_progress"},"kind":"event","seq":28}
 {"actions":[],"kind":"actions","seq":28}
-{"event":{"eta_s":4.4,"grams":26.7,"rate_g_s":27.4,"source":"scale","target_grams":148.5,"ts_mono":13.8,"ts_wall":1700000013.8,"type":"pour_progress"},"kind":"event","seq":29}
+{"event":{"eta_s":60.3,"grams":3.4,"rate_g_s":2.4,"source":"scale","target_grams":148.5,"ts_mono":13.0,"ts_wall":1700000013.0,"type":"pour_progress"},"kind":"event","seq":29}
 {"actions":[],"kind":"actions","seq":29}
-{"event":{"eta_s":3.7,"grams":38.7,"rate_g_s":29.9,"source":"scale","target_grams":148.5,"ts_mono":14.2,"ts_wall":1700000014.2,"type":"pour_progress"},"kind":"event","seq":30}
+{"event":{"eta_s":9.0,"grams":14.7,"rate_g_s":14.8,"source":"scale","target_grams":148.5,"ts_mono":13.4,"ts_wall":1700000013.4,"type":"pour_progress"},"kind":"event","seq":30}
 {"actions":[],"kind":"actions","seq":30}
-{"event":{"eta_s":3.2,"grams":51.0,"rate_g_s":30.2,"source":"scale","target_grams":148.5,"ts_mono":14.6,"ts_wall":1700000014.6,"type":"pour_progress"},"kind":"event","seq":31}
+{"event":{"eta_s":4.4,"grams":26.7,"rate_g_s":27.4,"source":"scale","target_grams":148.5,"ts_mono":13.8,"ts_wall":1700000013.8,"type":"pour_progress"},"kind":"event","seq":31}
 {"actions":[],"kind":"actions","seq":31}
-{"event":{"eta_s":2.9,"grams":62.6,"rate_g_s":30.1,"source":"scale","target_grams":148.5,"ts_mono":15.0,"ts_wall":1700000015.0,"type":"pour_progress"},"kind":"event","seq":32}
+{"event":{"eta_s":3.7,"grams":38.7,"rate_g_s":29.9,"source":"scale","target_grams":148.5,"ts_mono":14.2,"ts_wall":1700000014.2,"type":"pour_progress"},"kind":"event","seq":32}
 {"actions":[],"kind":"actions","seq":32}
-{"event":{"eta_s":2.5,"grams":74.8,"rate_g_s":29.8,"source":"scale","target_grams":148.5,"ts_mono":15.4,"ts_wall":1700000015.4,"type":"pour_progress"},"kind":"event","seq":33}
+{"event":{"eta_s":3.2,"grams":51.0,"rate_g_s":30.2,"source":"scale","target_grams":148.5,"ts_mono":14.6,"ts_wall":1700000014.6,"type":"pour_progress"},"kind":"event","seq":33}
 {"actions":[],"kind":"actions","seq":33}
-{"event":{"eta_s":2.0,"grams":87.0,"rate_g_s":30.1,"source":"scale","target_grams":148.5,"ts_mono":15.8,"ts_wall":1700000015.8,"type":"pour_progress"},"kind":"event","seq":34}
+{"event":{"eta_s":2.9,"grams":62.6,"rate_g_s":30.1,"source":"scale","target_grams":148.5,"ts_mono":15.0,"ts_wall":1700000015.0,"type":"pour_progress"},"kind":"event","seq":34}
 {"actions":[],"kind":"actions","seq":34}
-{"event":{"eta_s":1.6,"grams":99.5,"rate_g_s":30.4,"source":"scale","target_grams":148.5,"ts_mono":16.2,"ts_wall":1700000016.2,"type":"pour_progress"},"kind":"event","seq":35}
+{"event":{"eta_s":2.5,"grams":74.8,"rate_g_s":29.8,"source":"scale","target_grams":148.5,"ts_mono":15.4,"ts_wall":1700000015.4,"type":"pour_progress"},"kind":"event","seq":35}
 {"actions":[],"kind":"actions","seq":35}
-{"event":{"eta_s":1.2,"grams":111.5,"rate_g_s":30.7,"source":"scale","target_grams":148.5,"ts_mono":16.6,"ts_wall":1700000016.6,"type":"pour_progress"},"kind":"event","seq":36}
+{"event":{"eta_s":2.0,"grams":87.0,"rate_g_s":30.1,"source":"scale","target_grams":148.5,"ts_mono":15.8,"ts_wall":1700000015.8,"type":"pour_progress"},"kind":"event","seq":36}
 {"actions":[],"kind":"actions","seq":36}
-{"event":{"eta_s":0.9,"grams":122.7,"rate_g_s":30.0,"source":"scale","target_grams":148.5,"ts_mono":17.0,"ts_wall":1700000017.0,"type":"pour_progress"},"kind":"event","seq":37}
-{"actions":[{"key":"cue","priority":20,"text":"Nearly there.","type":"speak"}],"kind":"actions","seq":37}
-{"event":{"eta_s":0.5,"grams":134.9,"rate_g_s":29.9,"source":"scale","target_grams":148.5,"ts_mono":17.4,"ts_wall":1700000017.4,"type":"pour_progress"},"kind":"event","seq":38}
+{"event":{"eta_s":1.6,"grams":99.5,"rate_g_s":30.4,"source":"scale","target_grams":148.5,"ts_mono":16.2,"ts_wall":1700000016.2,"type":"pour_progress"},"kind":"event","seq":37}
+{"actions":[],"kind":"actions","seq":37}
+{"event":{"eta_s":1.2,"grams":111.5,"rate_g_s":30.7,"source":"scale","target_grams":148.5,"ts_mono":16.6,"ts_wall":1700000016.6,"type":"pour_progress"},"kind":"event","seq":38}
 {"actions":[],"kind":"actions","seq":38}
-{"event":{"eta_s":0.0,"grams":147.2,"rate_g_s":30.5,"source":"scale","target_grams":148.5,"ts_mono":17.8,"ts_wall":1700000017.8,"type":"pour_progress"},"kind":"event","seq":39}
-{"actions":[{"key":"cue","priority":20,"text":"Just a touch more.","type":"speak"}],"kind":"actions","seq":39}
-{"event":{"eta_s":0.0,"grams":147.9,"rate_g_s":19.9,"source":"scale","target_grams":148.5,"ts_mono":18.2,"ts_wall":1700000018.2,"type":"pour_progress"},"kind":"event","seq":40}
+{"event":{"eta_s":0.9,"grams":122.7,"rate_g_s":30.0,"source":"scale","target_grams":148.5,"ts_mono":17.0,"ts_wall":1700000017.0,"type":"pour_progress"},"kind":"event","seq":39}
+{"actions":[{"key":"cue","priority":20,"text":"Nearly there.","type":"speak"}],"kind":"actions","seq":39}
+{"event":{"eta_s":0.5,"grams":134.9,"rate_g_s":29.9,"source":"scale","target_grams":148.5,"ts_mono":17.4,"ts_wall":1700000017.4,"type":"pour_progress"},"kind":"event","seq":40}
 {"actions":[],"kind":"actions","seq":40}
-{"event":{"grams":148.1,"source":"scale","ts_mono":18.4,"ts_wall":1700000018.4,"type":"weight_stable"},"kind":"event","seq":41}
-{"actions":[],"kind":"actions","seq":41}
-{"event":{"grams":148.1,"source":"scale","target_grams":148.5,"ts_mono":18.4,"ts_wall":1700000018.4,"type":"target_reached"},"kind":"event","seq":42}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. 148 grams, perfect.","type":"speak"},{"instruction_text":"Add 3/4 cup packed brown sugar.","order":4,"step_id":"brown_sugar","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Next, 160 grams of brown sugar.","type":"speak"},{"ingredient_id":"brown_sugar","ingredient_name":"brown sugar","tag_id":12,"type":"expect_container"}],"kind":"actions","seq":42}
-{"event":{"confidence":1.0,"label":"brown sugar","source":"vision","tag_id":12,"ts_mono":20.8,"ts_wall":1700000020.8,"type":"container_presented"},"kind":"event","seq":43}
-{"actions":[{"key":"pour","priority":30,"text":"That's the brown sugar. Pour it into the bowl.","type":"speak"},{"type":"tare"},{"target_grams":159.8,"tolerance_g":4.7940000000000005,"type":"start_weight_tracking"}],"kind":"actions","seq":43}
-{"event":{"eta_s":null,"grams":0.1,"rate_g_s":0.0,"source":"scale","target_grams":159.8,"ts_mono":21.0,"ts_wall":1700000021.0,"type":"pour_progress"},"kind":"event","seq":44}
-{"actions":[],"kind":"actions","seq":44}
-{"event":{"eta_s":75.1,"grams":3.0,"rate_g_s":2.1,"source":"scale","target_grams":159.8,"ts_mono":22.0,"ts_wall":1700000022.0,"type":"pour_progress"},"kind":"event","seq":45}
+{"event":{"eta_s":0.0,"grams":147.2,"rate_g_s":30.5,"source":"scale","target_grams":148.5,"ts_mono":17.8,"ts_wall":1700000017.8,"type":"pour_progress"},"kind":"event","seq":41}
+{"actions":[{"key":"cue","priority":20,"text":"Just a touch more.","type":"speak"}],"kind":"actions","seq":41}
+{"event":{"eta_s":0.0,"grams":147.9,"rate_g_s":19.9,"source":"scale","target_grams":148.5,"ts_mono":18.2,"ts_wall":1700000018.2,"type":"pour_progress"},"kind":"event","seq":42}
+{"actions":[],"kind":"actions","seq":42}
+{"event":{"grams":148.1,"source":"scale","ts_mono":18.4,"ts_wall":1700000018.4,"type":"weight_stable"},"kind":"event","seq":43}
+{"actions":[],"kind":"actions","seq":43}
+{"event":{"grams":148.1,"source":"scale","target_grams":148.5,"ts_mono":18.4,"ts_wall":1700000018.4,"type":"target_reached"},"kind":"event","seq":44}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. 148 grams, perfect.","type":"speak"},{"instruction_text":"Add 3/4 cup packed brown sugar.","order":4,"step_id":"brown_sugar","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Next, 160 grams of brown sugar.","type":"speak"},{"ingredient_id":"brown_sugar","ingredient_name":"brown sugar","tag_id":12,"type":"expect_container"}],"kind":"actions","seq":44}
+{"event":{"frames_seen":1,"ingredient":"brown sugar","marker_id":12,"source":"sim","ts_mono":20.0,"ts_wall":1700000020.0,"type":"ingredient_candidate_seen"},"kind":"event","seq":45}
 {"actions":[],"kind":"actions","seq":45}
-{"event":{"eta_s":9.8,"grams":15.1,"rate_g_s":14.8,"source":"scale","target_grams":159.8,"ts_mono":22.4,"ts_wall":1700000022.4,"type":"pour_progress"},"kind":"event","seq":46}
-{"actions":[],"kind":"actions","seq":46}
-{"event":{"eta_s":4.7,"grams":27.6,"rate_g_s":28.2,"source":"scale","target_grams":159.8,"ts_mono":22.8,"ts_wall":1700000022.8,"type":"pour_progress"},"kind":"event","seq":47}
+{"event":{"evidence":"simulated","frames_seen":5,"ingredient":"brown sugar","marker_id":12,"source":"sim","ts_mono":20.8,"ts_wall":1700000020.8,"type":"ingredient_confirmed"},"kind":"event","seq":46}
+{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":12},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"That's the brown sugar. Pour it into the bowl.","type":"speak"},{"type":"tare"},{"target_grams":159.8,"tolerance_g":4.7940000000000005,"type":"start_weight_tracking"}],"kind":"actions","seq":46}
+{"event":{"eta_s":null,"grams":0.1,"rate_g_s":0.0,"source":"scale","target_grams":159.8,"ts_mono":21.0,"ts_wall":1700000021.0,"type":"pour_progress"},"kind":"event","seq":47}
 {"actions":[],"kind":"actions","seq":47}
-{"event":{"eta_s":4.0,"grams":39.3,"rate_g_s":30.3,"source":"scale","target_grams":159.8,"ts_mono":23.2,"ts_wall":1700000023.2,"type":"pour_progress"},"kind":"event","seq":48}
+{"event":{"eta_s":75.1,"grams":3.0,"rate_g_s":2.1,"source":"scale","target_grams":159.8,"ts_mono":22.0,"ts_wall":1700000022.0,"type":"pour_progress"},"kind":"event","seq":48}
 {"actions":[],"kind":"actions","seq":48}
-{"event":{"eta_s":3.7,"grams":51.0,"rate_g_s":29.6,"source":"scale","target_grams":159.8,"ts_mono":23.6,"ts_wall":1700000023.6,"type":"pour_progress"},"kind":"event","seq":49}
+{"event":{"eta_s":9.8,"grams":15.1,"rate_g_s":14.8,"source":"scale","target_grams":159.8,"ts_mono":22.4,"ts_wall":1700000022.4,"type":"pour_progress"},"kind":"event","seq":49}
 {"actions":[],"kind":"actions","seq":49}
-{"event":{"eta_s":3.3,"grams":63.2,"rate_g_s":29.6,"source":"scale","target_grams":159.8,"ts_mono":24.0,"ts_wall":1700000024.0,"type":"pour_progress"},"kind":"event","seq":50}
+{"event":{"eta_s":4.7,"grams":27.6,"rate_g_s":28.2,"source":"scale","target_grams":159.8,"ts_mono":22.8,"ts_wall":1700000022.8,"type":"pour_progress"},"kind":"event","seq":50}
 {"actions":[],"kind":"actions","seq":50}
-{"event":{"eta_s":2.9,"grams":74.9,"rate_g_s":29.5,"source":"scale","target_grams":159.8,"ts_mono":24.4,"ts_wall":1700000024.4,"type":"pour_progress"},"kind":"event","seq":51}
+{"event":{"eta_s":4.0,"grams":39.3,"rate_g_s":30.3,"source":"scale","target_grams":159.8,"ts_mono":23.2,"ts_wall":1700000023.2,"type":"pour_progress"},"kind":"event","seq":51}
 {"actions":[],"kind":"actions","seq":51}
-{"event":{"eta_s":2.4,"grams":87.1,"rate_g_s":29.8,"source":"scale","target_grams":159.8,"ts_mono":24.8,"ts_wall":1700000024.8,"type":"pour_progress"},"kind":"event","seq":52}
+{"event":{"eta_s":3.7,"grams":51.0,"rate_g_s":29.6,"source":"scale","target_grams":159.8,"ts_mono":23.6,"ts_wall":1700000023.6,"type":"pour_progress"},"kind":"event","seq":52}
 {"actions":[],"kind":"actions","seq":52}
-{"event":{"eta_s":2.0,"grams":99.8,"rate_g_s":30.5,"source":"scale","target_grams":159.8,"ts_mono":25.2,"ts_wall":1700000025.2,"type":"pour_progress"},"kind":"event","seq":53}
+{"event":{"eta_s":3.3,"grams":63.2,"rate_g_s":29.6,"source":"scale","target_grams":159.8,"ts_mono":24.0,"ts_wall":1700000024.0,"type":"pour_progress"},"kind":"event","seq":53}
 {"actions":[],"kind":"actions","seq":53}
-{"event":{"eta_s":1.6,"grams":111.2,"rate_g_s":30.5,"source":"scale","target_grams":159.8,"ts_mono":25.6,"ts_wall":1700000025.6,"type":"pour_progress"},"kind":"event","seq":54}
+{"event":{"eta_s":2.9,"grams":74.9,"rate_g_s":29.5,"source":"scale","target_grams":159.8,"ts_mono":24.4,"ts_wall":1700000024.4,"type":"pour_progress"},"kind":"event","seq":54}
 {"actions":[],"kind":"actions","seq":54}
-{"event":{"eta_s":1.2,"grams":123.2,"rate_g_s":30.2,"source":"scale","target_grams":159.8,"ts_mono":26.0,"ts_wall":1700000026.0,"type":"pour_progress"},"kind":"event","seq":55}
+{"event":{"eta_s":2.4,"grams":87.1,"rate_g_s":29.8,"source":"scale","target_grams":159.8,"ts_mono":24.8,"ts_wall":1700000024.8,"type":"pour_progress"},"kind":"event","seq":55}
 {"actions":[],"kind":"actions","seq":55}
-{"event":{"eta_s":0.8,"grams":135.4,"rate_g_s":30.1,"source":"scale","target_grams":159.8,"ts_mono":26.4,"ts_wall":1700000026.4,"type":"pour_progress"},"kind":"event","seq":56}
-{"actions":[{"key":"cue","priority":20,"text":"Getting close.","type":"speak"}],"kind":"actions","seq":56}
-{"event":{"eta_s":0.4,"grams":146.6,"rate_g_s":29.5,"source":"scale","target_grams":159.8,"ts_mono":26.8,"ts_wall":1700000026.8,"type":"pour_progress"},"kind":"event","seq":57}
+{"event":{"eta_s":2.0,"grams":99.8,"rate_g_s":30.5,"source":"scale","target_grams":159.8,"ts_mono":25.2,"ts_wall":1700000025.2,"type":"pour_progress"},"kind":"event","seq":56}
+{"actions":[],"kind":"actions","seq":56}
+{"event":{"eta_s":1.6,"grams":111.2,"rate_g_s":30.5,"source":"scale","target_grams":159.8,"ts_mono":25.6,"ts_wall":1700000025.6,"type":"pour_progress"},"kind":"event","seq":57}
 {"actions":[],"kind":"actions","seq":57}
-{"event":{"eta_s":0.0,"grams":159.3,"rate_g_s":29.9,"source":"scale","target_grams":159.8,"ts_mono":27.2,"ts_wall":1700000027.2,"type":"pour_progress"},"kind":"event","seq":58}
-{"actions":[{"key":"cue","priority":20,"text":"Slowly, nearly done.","type":"speak"}],"kind":"actions","seq":58}
-{"event":{"eta_s":null,"grams":160.1,"rate_g_s":20.0,"source":"scale","target_grams":159.8,"ts_mono":27.6,"ts_wall":1700000027.6,"type":"pour_progress"},"kind":"event","seq":59}
-{"actions":[],"kind":"actions","seq":59}
-{"event":{"grams":160.2,"source":"scale","ts_mono":27.8,"ts_wall":1700000027.8,"type":"weight_stable"},"kind":"event","seq":60}
+{"event":{"eta_s":1.2,"grams":123.2,"rate_g_s":30.2,"source":"scale","target_grams":159.8,"ts_mono":26.0,"ts_wall":1700000026.0,"type":"pour_progress"},"kind":"event","seq":58}
+{"actions":[],"kind":"actions","seq":58}
+{"event":{"eta_s":0.8,"grams":135.4,"rate_g_s":30.1,"source":"scale","target_grams":159.8,"ts_mono":26.4,"ts_wall":1700000026.4,"type":"pour_progress"},"kind":"event","seq":59}
+{"actions":[{"key":"cue","priority":20,"text":"Getting close.","type":"speak"}],"kind":"actions","seq":59}
+{"event":{"eta_s":0.4,"grams":146.6,"rate_g_s":29.5,"source":"scale","target_grams":159.8,"ts_mono":26.8,"ts_wall":1700000026.8,"type":"pour_progress"},"kind":"event","seq":60}
 {"actions":[],"kind":"actions","seq":60}
-{"event":{"grams":160.2,"source":"scale","target_grams":159.8,"ts_mono":27.8,"ts_wall":1700000027.8,"type":"target_reached"},"kind":"event","seq":61}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 160 grams, right on.","type":"speak"},{"instruction_text":"Beat butter and sugars until creamy, about 2 to 3 minutes.","order":5,"step_id":"cream","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Beat the butter and sugars together until light and creamy. This takes a couple of minutes.","type":"speak"},{"detector":null,"max_seconds":240.0,"min_seconds":90.0,"type":"start_mixing_detection"},{"kind":"internal","label":"mixing max","seconds":240.0,"timer_id":"mixmax:cream","type":"start_timer"}],"kind":"actions","seq":61}
-{"event":{"source":"vision","ts_mono":29.6,"ts_wall":1700000029.6,"type":"mixing_started"},"kind":"event","seq":62}
-{"actions":[{"timer_id":"mixmax:cream","type":"cancel_timer"},{"kind":"internal","label":"mixing max","seconds":240.0,"timer_id":"mixmax:cream","type":"start_timer"}],"kind":"actions","seq":62}
-{"event":{"grams":160.1,"source":"scale","ts_mono":64.6,"ts_wall":1700000064.6,"type":"weight_stable"},"kind":"event","seq":63}
+{"event":{"eta_s":0.0,"grams":159.3,"rate_g_s":29.9,"source":"scale","target_grams":159.8,"ts_mono":27.2,"ts_wall":1700000027.2,"type":"pour_progress"},"kind":"event","seq":61}
+{"actions":[{"key":"cue","priority":20,"text":"Slowly, nearly done.","type":"speak"}],"kind":"actions","seq":61}
+{"event":{"eta_s":null,"grams":160.1,"rate_g_s":20.0,"source":"scale","target_grams":159.8,"ts_mono":27.6,"ts_wall":1700000027.6,"type":"pour_progress"},"kind":"event","seq":62}
+{"actions":[],"kind":"actions","seq":62}
+{"event":{"grams":160.2,"source":"scale","ts_mono":27.8,"ts_wall":1700000027.8,"type":"weight_stable"},"kind":"event","seq":63}
 {"actions":[],"kind":"actions","seq":63}
-{"event":{"grams":160.3,"source":"scale","ts_mono":65.6,"ts_wall":1700000065.6,"type":"weight_stable"},"kind":"event","seq":64}
-{"actions":[],"kind":"actions","seq":64}
-{"event":{"grams":160.2,"source":"scale","ts_mono":66.6,"ts_wall":1700000066.6,"type":"weight_stable"},"kind":"event","seq":65}
-{"actions":[],"kind":"actions","seq":65}
-{"event":{"grams":160.2,"source":"scale","ts_mono":67.6,"ts_wall":1700000067.6,"type":"weight_stable"},"kind":"event","seq":66}
+{"event":{"grams":160.2,"source":"scale","target_grams":159.8,"ts_mono":27.8,"ts_wall":1700000027.8,"type":"target_reached"},"kind":"event","seq":64}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 160 grams, right on.","type":"speak"},{"instruction_text":"Beat butter and sugars until creamy, about 2 to 3 minutes.","order":5,"step_id":"cream","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Beat the butter and sugars together until light and creamy. This takes a couple of minutes.","type":"speak"},{"detector":null,"max_seconds":240.0,"min_seconds":90.0,"type":"start_mixing_detection"},{"kind":"internal","label":"mixing max","seconds":240.0,"timer_id":"mixmax:cream","type":"start_timer"}],"kind":"actions","seq":64}
+{"event":{"source":"vision","ts_mono":29.6,"ts_wall":1700000029.6,"type":"mixing_started"},"kind":"event","seq":65}
+{"actions":[{"timer_id":"mixmax:cream","type":"cancel_timer"},{"kind":"internal","label":"mixing max","seconds":240.0,"timer_id":"mixmax:cream","type":"start_timer"}],"kind":"actions","seq":65}
+{"event":{"grams":160.1,"source":"scale","ts_mono":64.6,"ts_wall":1700000064.6,"type":"weight_stable"},"kind":"event","seq":66}
 {"actions":[],"kind":"actions","seq":66}
-{"event":{"score":0.81,"source":"vision","ts_mono":68.2,"ts_wall":1700000068.2,"type":"mixing_plateau"},"kind":"event","seq":67}
+{"event":{"grams":160.3,"source":"scale","ts_mono":65.6,"ts_wall":1700000065.6,"type":"weight_stable"},"kind":"event","seq":67}
 {"actions":[],"kind":"actions","seq":67}
-{"event":{"grams":160.4,"source":"scale","ts_mono":68.6,"ts_wall":1700000068.6,"type":"weight_stable"},"kind":"event","seq":68}
+{"event":{"grams":160.2,"source":"scale","ts_mono":66.6,"ts_wall":1700000066.6,"type":"weight_stable"},"kind":"event","seq":68}
 {"actions":[],"kind":"actions","seq":68}
-{"event":{"grams":160.2,"source":"scale","ts_mono":69.6,"ts_wall":1700000069.6,"type":"weight_stable"},"kind":"event","seq":69}
+{"event":{"grams":160.2,"source":"scale","ts_mono":67.6,"ts_wall":1700000067.6,"type":"weight_stable"},"kind":"event","seq":69}
 {"actions":[],"kind":"actions","seq":69}
-{"event":{"grams":160.1,"source":"scale","ts_mono":70.6,"ts_wall":1700000070.6,"type":"weight_stable"},"kind":"event","seq":70}
+{"event":{"score":0.81,"source":"vision","ts_mono":68.2,"ts_wall":1700000068.2,"type":"mixing_plateau"},"kind":"event","seq":70}
 {"actions":[],"kind":"actions","seq":70}
-{"event":{"grams":160.0,"source":"scale","ts_mono":71.6,"ts_wall":1700000071.6,"type":"weight_stable"},"kind":"event","seq":71}
+{"event":{"grams":160.4,"source":"scale","ts_mono":68.6,"ts_wall":1700000068.6,"type":"weight_stable"},"kind":"event","seq":71}
 {"actions":[],"kind":"actions","seq":71}
-{"event":{"grams":160.2,"source":"scale","ts_mono":72.6,"ts_wall":1700000072.6,"type":"weight_stable"},"kind":"event","seq":72}
+{"event":{"grams":160.2,"source":"scale","ts_mono":69.6,"ts_wall":1700000069.6,"type":"weight_stable"},"kind":"event","seq":72}
 {"actions":[],"kind":"actions","seq":72}
-{"event":{"grams":160.1,"source":"scale","ts_mono":73.6,"ts_wall":1700000073.6,"type":"weight_stable"},"kind":"event","seq":73}
+{"event":{"grams":160.1,"source":"scale","ts_mono":70.6,"ts_wall":1700000070.6,"type":"weight_stable"},"kind":"event","seq":73}
 {"actions":[],"kind":"actions","seq":73}
-{"event":{"grams":160.2,"source":"scale","ts_mono":74.6,"ts_wall":1700000074.6,"type":"weight_stable"},"kind":"event","seq":74}
+{"event":{"grams":160.0,"source":"scale","ts_mono":71.6,"ts_wall":1700000071.6,"type":"weight_stable"},"kind":"event","seq":74}
 {"actions":[],"kind":"actions","seq":74}
-{"event":{"grams":160.2,"source":"scale","ts_mono":75.6,"ts_wall":1700000075.6,"type":"weight_stable"},"kind":"event","seq":75}
+{"event":{"grams":160.2,"source":"scale","ts_mono":72.6,"ts_wall":1700000072.6,"type":"weight_stable"},"kind":"event","seq":75}
 {"actions":[],"kind":"actions","seq":75}
-{"event":{"grams":160.4,"source":"scale","ts_mono":76.6,"ts_wall":1700000076.6,"type":"weight_stable"},"kind":"event","seq":76}
+{"event":{"grams":160.1,"source":"scale","ts_mono":73.6,"ts_wall":1700000073.6,"type":"weight_stable"},"kind":"event","seq":76}
 {"actions":[],"kind":"actions","seq":76}
-{"event":{"grams":160.0,"source":"scale","ts_mono":77.6,"ts_wall":1700000077.6,"type":"weight_stable"},"kind":"event","seq":77}
+{"event":{"grams":160.2,"source":"scale","ts_mono":74.6,"ts_wall":1700000074.6,"type":"weight_stable"},"kind":"event","seq":77}
 {"actions":[],"kind":"actions","seq":77}
-{"event":{"grams":160.1,"source":"scale","ts_mono":78.6,"ts_wall":1700000078.6,"type":"weight_stable"},"kind":"event","seq":78}
+{"event":{"grams":160.2,"source":"scale","ts_mono":75.6,"ts_wall":1700000075.6,"type":"weight_stable"},"kind":"event","seq":78}
 {"actions":[],"kind":"actions","seq":78}
-{"event":{"grams":160.0,"source":"scale","ts_mono":79.6,"ts_wall":1700000079.6,"type":"weight_stable"},"kind":"event","seq":79}
+{"event":{"grams":160.4,"source":"scale","ts_mono":76.6,"ts_wall":1700000076.6,"type":"weight_stable"},"kind":"event","seq":79}
 {"actions":[],"kind":"actions","seq":79}
-{"event":{"grams":159.8,"source":"scale","ts_mono":80.6,"ts_wall":1700000080.6,"type":"weight_stable"},"kind":"event","seq":80}
+{"event":{"grams":160.0,"source":"scale","ts_mono":77.6,"ts_wall":1700000077.6,"type":"weight_stable"},"kind":"event","seq":80}
 {"actions":[],"kind":"actions","seq":80}
-{"event":{"confidence":0.95,"source":"vision","ts_mono":80.8,"ts_wall":1700000080.8,"type":"mixing_done"},"kind":"event","seq":81}
-{"actions":[{"code":"mixing_detected","data":{"confidence":0.95},"message":"Vision heuristic reported mixing done","type":"log_note"},{"kind":"internal","label":"mixing min","seconds":38.800000000000004,"timer_id":"mixmin:cream","type":"start_timer"}],"kind":"actions","seq":81}
-{"event":{"grams":160.1,"source":"scale","ts_mono":81.6,"ts_wall":1700000081.6,"type":"weight_stable"},"kind":"event","seq":82}
+{"event":{"grams":160.1,"source":"scale","ts_mono":78.6,"ts_wall":1700000078.6,"type":"weight_stable"},"kind":"event","seq":81}
+{"actions":[],"kind":"actions","seq":81}
+{"event":{"grams":160.0,"source":"scale","ts_mono":79.6,"ts_wall":1700000079.6,"type":"weight_stable"},"kind":"event","seq":82}
 {"actions":[],"kind":"actions","seq":82}
-{"event":{"grams":160.4,"source":"scale","ts_mono":82.6,"ts_wall":1700000082.6,"type":"weight_stable"},"kind":"event","seq":83}
+{"event":{"grams":159.8,"source":"scale","ts_mono":80.6,"ts_wall":1700000080.6,"type":"weight_stable"},"kind":"event","seq":83}
 {"actions":[],"kind":"actions","seq":83}
-{"event":{"grams":160.3,"source":"scale","ts_mono":83.6,"ts_wall":1700000083.6,"type":"weight_stable"},"kind":"event","seq":84}
-{"actions":[],"kind":"actions","seq":84}
-{"event":{"grams":160.2,"source":"scale","ts_mono":84.6,"ts_wall":1700000084.6,"type":"weight_stable"},"kind":"event","seq":85}
+{"event":{"confidence":0.95,"source":"vision","ts_mono":80.8,"ts_wall":1700000080.8,"type":"mixing_done"},"kind":"event","seq":84}
+{"actions":[{"code":"mixing_detected","data":{"confidence":0.95},"message":"Vision heuristic reported mixing done","type":"log_note"},{"kind":"internal","label":"mixing min","seconds":38.800000000000004,"timer_id":"mixmin:cream","type":"start_timer"}],"kind":"actions","seq":84}
+{"event":{"grams":160.1,"source":"scale","ts_mono":81.6,"ts_wall":1700000081.6,"type":"weight_stable"},"kind":"event","seq":85}
 {"actions":[],"kind":"actions","seq":85}
-{"event":{"grams":160.2,"source":"scale","ts_mono":85.6,"ts_wall":1700000085.6,"type":"weight_stable"},"kind":"event","seq":86}
+{"event":{"grams":160.4,"source":"scale","ts_mono":82.6,"ts_wall":1700000082.6,"type":"weight_stable"},"kind":"event","seq":86}
 {"actions":[],"kind":"actions","seq":86}
-{"event":{"grams":160.2,"source":"scale","ts_mono":86.6,"ts_wall":1700000086.6,"type":"weight_stable"},"kind":"event","seq":87}
+{"event":{"grams":160.3,"source":"scale","ts_mono":83.6,"ts_wall":1700000083.6,"type":"weight_stable"},"kind":"event","seq":87}
 {"actions":[],"kind":"actions","seq":87}
-{"event":{"grams":160.1,"source":"scale","ts_mono":87.6,"ts_wall":1700000087.6,"type":"weight_stable"},"kind":"event","seq":88}
+{"event":{"grams":160.2,"source":"scale","ts_mono":84.6,"ts_wall":1700000084.6,"type":"weight_stable"},"kind":"event","seq":88}
 {"actions":[],"kind":"actions","seq":88}
-{"event":{"grams":159.9,"source":"scale","ts_mono":88.6,"ts_wall":1700000088.6,"type":"weight_stable"},"kind":"event","seq":89}
+{"event":{"grams":160.2,"source":"scale","ts_mono":85.6,"ts_wall":1700000085.6,"type":"weight_stable"},"kind":"event","seq":89}
 {"actions":[],"kind":"actions","seq":89}
-{"event":{"grams":159.9,"source":"scale","ts_mono":89.6,"ts_wall":1700000089.6,"type":"weight_stable"},"kind":"event","seq":90}
+{"event":{"grams":160.2,"source":"scale","ts_mono":86.6,"ts_wall":1700000086.6,"type":"weight_stable"},"kind":"event","seq":90}
 {"actions":[],"kind":"actions","seq":90}
-{"event":{"grams":160.3,"source":"scale","ts_mono":90.6,"ts_wall":1700000090.6,"type":"weight_stable"},"kind":"event","seq":91}
+{"event":{"grams":160.1,"source":"scale","ts_mono":87.6,"ts_wall":1700000087.6,"type":"weight_stable"},"kind":"event","seq":91}
 {"actions":[],"kind":"actions","seq":91}
-{"event":{"grams":160.1,"source":"scale","ts_mono":91.6,"ts_wall":1700000091.6,"type":"weight_stable"},"kind":"event","seq":92}
+{"event":{"grams":159.9,"source":"scale","ts_mono":88.6,"ts_wall":1700000088.6,"type":"weight_stable"},"kind":"event","seq":92}
 {"actions":[],"kind":"actions","seq":92}
-{"event":{"grams":160.1,"source":"scale","ts_mono":92.6,"ts_wall":1700000092.6,"type":"weight_stable"},"kind":"event","seq":93}
+{"event":{"grams":159.9,"source":"scale","ts_mono":89.6,"ts_wall":1700000089.6,"type":"weight_stable"},"kind":"event","seq":93}
 {"actions":[],"kind":"actions","seq":93}
-{"event":{"grams":160.1,"source":"scale","ts_mono":93.6,"ts_wall":1700000093.6,"type":"weight_stable"},"kind":"event","seq":94}
+{"event":{"grams":160.3,"source":"scale","ts_mono":90.6,"ts_wall":1700000090.6,"type":"weight_stable"},"kind":"event","seq":94}
 {"actions":[],"kind":"actions","seq":94}
-{"event":{"grams":160.1,"source":"scale","ts_mono":94.6,"ts_wall":1700000094.6,"type":"weight_stable"},"kind":"event","seq":95}
+{"event":{"grams":160.1,"source":"scale","ts_mono":91.6,"ts_wall":1700000091.6,"type":"weight_stable"},"kind":"event","seq":95}
 {"actions":[],"kind":"actions","seq":95}
-{"event":{"grams":160.3,"source":"scale","ts_mono":95.6,"ts_wall":1700000095.6,"type":"weight_stable"},"kind":"event","seq":96}
+{"event":{"grams":160.1,"source":"scale","ts_mono":92.6,"ts_wall":1700000092.6,"type":"weight_stable"},"kind":"event","seq":96}
 {"actions":[],"kind":"actions","seq":96}
-{"event":{"grams":160.1,"source":"scale","ts_mono":96.6,"ts_wall":1700000096.6,"type":"weight_stable"},"kind":"event","seq":97}
+{"event":{"grams":160.1,"source":"scale","ts_mono":93.6,"ts_wall":1700000093.6,"type":"weight_stable"},"kind":"event","seq":97}
 {"actions":[],"kind":"actions","seq":97}
-{"event":{"grams":160.2,"source":"scale","ts_mono":97.6,"ts_wall":1700000097.6,"type":"weight_stable"},"kind":"event","seq":98}
+{"event":{"grams":160.1,"source":"scale","ts_mono":94.6,"ts_wall":1700000094.6,"type":"weight_stable"},"kind":"event","seq":98}
 {"actions":[],"kind":"actions","seq":98}
-{"event":{"grams":160.2,"source":"scale","ts_mono":98.6,"ts_wall":1700000098.6,"type":"weight_stable"},"kind":"event","seq":99}
+{"event":{"grams":160.3,"source":"scale","ts_mono":95.6,"ts_wall":1700000095.6,"type":"weight_stable"},"kind":"event","seq":99}
 {"actions":[],"kind":"actions","seq":99}
-{"event":{"grams":160.1,"source":"scale","ts_mono":99.6,"ts_wall":1700000099.6,"type":"weight_stable"},"kind":"event","seq":100}
+{"event":{"grams":160.1,"source":"scale","ts_mono":96.6,"ts_wall":1700000096.6,"type":"weight_stable"},"kind":"event","seq":100}
 {"actions":[],"kind":"actions","seq":100}
-{"event":{"grams":160.3,"source":"scale","ts_mono":100.6,"ts_wall":1700000100.6,"type":"weight_stable"},"kind":"event","seq":101}
+{"event":{"grams":160.2,"source":"scale","ts_mono":97.6,"ts_wall":1700000097.6,"type":"weight_stable"},"kind":"event","seq":101}
 {"actions":[],"kind":"actions","seq":101}
-{"event":{"grams":160.2,"source":"scale","ts_mono":101.6,"ts_wall":1700000101.6,"type":"weight_stable"},"kind":"event","seq":102}
+{"event":{"grams":160.2,"source":"scale","ts_mono":98.6,"ts_wall":1700000098.6,"type":"weight_stable"},"kind":"event","seq":102}
 {"actions":[],"kind":"actions","seq":102}
-{"event":{"grams":160.3,"source":"scale","ts_mono":102.6,"ts_wall":1700000102.6,"type":"weight_stable"},"kind":"event","seq":103}
+{"event":{"grams":160.1,"source":"scale","ts_mono":99.6,"ts_wall":1700000099.6,"type":"weight_stable"},"kind":"event","seq":103}
 {"actions":[],"kind":"actions","seq":103}
-{"event":{"grams":160.2,"source":"scale","ts_mono":103.6,"ts_wall":1700000103.6,"type":"weight_stable"},"kind":"event","seq":104}
+{"event":{"grams":160.3,"source":"scale","ts_mono":100.6,"ts_wall":1700000100.6,"type":"weight_stable"},"kind":"event","seq":104}
 {"actions":[],"kind":"actions","seq":104}
-{"event":{"grams":160.3,"source":"scale","ts_mono":104.6,"ts_wall":1700000104.6,"type":"weight_stable"},"kind":"event","seq":105}
+{"event":{"grams":160.2,"source":"scale","ts_mono":101.6,"ts_wall":1700000101.6,"type":"weight_stable"},"kind":"event","seq":105}
 {"actions":[],"kind":"actions","seq":105}
-{"event":{"grams":160.1,"source":"scale","ts_mono":105.6,"ts_wall":1700000105.6,"type":"weight_stable"},"kind":"event","seq":106}
+{"event":{"grams":160.3,"source":"scale","ts_mono":102.6,"ts_wall":1700000102.6,"type":"weight_stable"},"kind":"event","seq":106}
 {"actions":[],"kind":"actions","seq":106}
-{"event":{"grams":160.0,"source":"scale","ts_mono":106.6,"ts_wall":1700000106.6,"type":"weight_stable"},"kind":"event","seq":107}
+{"event":{"grams":160.2,"source":"scale","ts_mono":103.6,"ts_wall":1700000103.6,"type":"weight_stable"},"kind":"event","seq":107}
 {"actions":[],"kind":"actions","seq":107}
-{"event":{"grams":160.1,"source":"scale","ts_mono":107.6,"ts_wall":1700000107.6,"type":"weight_stable"},"kind":"event","seq":108}
+{"event":{"grams":160.3,"source":"scale","ts_mono":104.6,"ts_wall":1700000104.6,"type":"weight_stable"},"kind":"event","seq":108}
 {"actions":[],"kind":"actions","seq":108}
-{"event":{"grams":160.2,"source":"scale","ts_mono":108.6,"ts_wall":1700000108.6,"type":"weight_stable"},"kind":"event","seq":109}
+{"event":{"grams":160.1,"source":"scale","ts_mono":105.6,"ts_wall":1700000105.6,"type":"weight_stable"},"kind":"event","seq":109}
 {"actions":[],"kind":"actions","seq":109}
-{"event":{"grams":160.3,"source":"scale","ts_mono":109.6,"ts_wall":1700000109.6,"type":"weight_stable"},"kind":"event","seq":110}
+{"event":{"grams":160.0,"source":"scale","ts_mono":106.6,"ts_wall":1700000106.6,"type":"weight_stable"},"kind":"event","seq":110}
 {"actions":[],"kind":"actions","seq":110}
-{"event":{"grams":160.2,"source":"scale","ts_mono":110.6,"ts_wall":1700000110.6,"type":"weight_stable"},"kind":"event","seq":111}
+{"event":{"grams":160.1,"source":"scale","ts_mono":107.6,"ts_wall":1700000107.6,"type":"weight_stable"},"kind":"event","seq":111}
 {"actions":[],"kind":"actions","seq":111}
-{"event":{"grams":160.1,"source":"scale","ts_mono":111.6,"ts_wall":1700000111.6,"type":"weight_stable"},"kind":"event","seq":112}
+{"event":{"grams":160.2,"source":"scale","ts_mono":108.6,"ts_wall":1700000108.6,"type":"weight_stable"},"kind":"event","seq":112}
 {"actions":[],"kind":"actions","seq":112}
-{"event":{"grams":160.1,"source":"scale","ts_mono":112.6,"ts_wall":1700000112.6,"type":"weight_stable"},"kind":"event","seq":113}
+{"event":{"grams":160.3,"source":"scale","ts_mono":109.6,"ts_wall":1700000109.6,"type":"weight_stable"},"kind":"event","seq":113}
 {"actions":[],"kind":"actions","seq":113}
-{"event":{"grams":160.2,"source":"scale","ts_mono":113.6,"ts_wall":1700000113.6,"type":"weight_stable"},"kind":"event","seq":114}
+{"event":{"grams":160.2,"source":"scale","ts_mono":110.6,"ts_wall":1700000110.6,"type":"weight_stable"},"kind":"event","seq":114}
 {"actions":[],"kind":"actions","seq":114}
-{"event":{"grams":159.9,"source":"scale","ts_mono":114.6,"ts_wall":1700000114.6,"type":"weight_stable"},"kind":"event","seq":115}
+{"event":{"grams":160.1,"source":"scale","ts_mono":111.6,"ts_wall":1700000111.6,"type":"weight_stable"},"kind":"event","seq":115}
 {"actions":[],"kind":"actions","seq":115}
-{"event":{"grams":160.1,"source":"scale","ts_mono":115.6,"ts_wall":1700000115.6,"type":"weight_stable"},"kind":"event","seq":116}
+{"event":{"grams":160.1,"source":"scale","ts_mono":112.6,"ts_wall":1700000112.6,"type":"weight_stable"},"kind":"event","seq":116}
 {"actions":[],"kind":"actions","seq":116}
-{"event":{"grams":160.2,"source":"scale","ts_mono":116.6,"ts_wall":1700000116.6,"type":"weight_stable"},"kind":"event","seq":117}
+{"event":{"grams":160.2,"source":"scale","ts_mono":113.6,"ts_wall":1700000113.6,"type":"weight_stable"},"kind":"event","seq":117}
 {"actions":[],"kind":"actions","seq":117}
-{"event":{"grams":160.1,"source":"scale","ts_mono":117.6,"ts_wall":1700000117.6,"type":"weight_stable"},"kind":"event","seq":118}
+{"event":{"grams":159.9,"source":"scale","ts_mono":114.6,"ts_wall":1700000114.6,"type":"weight_stable"},"kind":"event","seq":118}
 {"actions":[],"kind":"actions","seq":118}
-{"event":{"grams":160.1,"source":"scale","ts_mono":118.6,"ts_wall":1700000118.6,"type":"weight_stable"},"kind":"event","seq":119}
+{"event":{"grams":160.1,"source":"scale","ts_mono":115.6,"ts_wall":1700000115.6,"type":"weight_stable"},"kind":"event","seq":119}
 {"actions":[],"kind":"actions","seq":119}
-{"event":{"label":"mixing min","source":"timer","timer_id":"mixmin:cream","ts_mono":119.6,"ts_wall":1700000119.6,"type":"timer_fired"},"kind":"event","seq":120}
-{"actions":[{"timer_id":"mixmax:cream","type":"cancel_timer"},{"type":"stop_mixing_detection"},{"key":"mix_stop","priority":30,"text":"That looks well mixed. You can stop.","type":"speak"},{"instruction_text":"Add 1 teaspoon vanilla extract.","order":6,"step_id":"vanilla","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Add 1 teaspoon of vanilla extract. I can't weigh this one because 4 grams is below what the scale can measure reliably, so just say done when it's in.","type":"speak"}],"kind":"actions","seq":120}
-{"event":{"grams":159.9,"source":"scale","ts_mono":119.6,"ts_wall":1700000119.6,"type":"weight_stable"},"kind":"event","seq":121}
+{"event":{"grams":160.2,"source":"scale","ts_mono":116.6,"ts_wall":1700000116.6,"type":"weight_stable"},"kind":"event","seq":120}
+{"actions":[],"kind":"actions","seq":120}
+{"event":{"grams":160.1,"source":"scale","ts_mono":117.6,"ts_wall":1700000117.6,"type":"weight_stable"},"kind":"event","seq":121}
 {"actions":[],"kind":"actions","seq":121}
-{"event":{"grams":160.5,"source":"scale","ts_mono":120.6,"ts_wall":1700000120.6,"type":"weight_stable"},"kind":"event","seq":122}
+{"event":{"grams":160.1,"source":"scale","ts_mono":118.6,"ts_wall":1700000118.6,"type":"weight_stable"},"kind":"event","seq":122}
 {"actions":[],"kind":"actions","seq":122}
-{"event":{"grams":160.1,"source":"scale","ts_mono":121.6,"ts_wall":1700000121.6,"type":"weight_stable"},"kind":"event","seq":123}
-{"actions":[],"kind":"actions","seq":123}
-{"event":{"grams":160.1,"source":"scale","ts_mono":122.6,"ts_wall":1700000122.6,"type":"weight_stable"},"kind":"event","seq":124}
+{"event":{"label":"mixing min","source":"timer","timer_id":"mixmin:cream","ts_mono":119.6,"ts_wall":1700000119.6,"type":"timer_fired"},"kind":"event","seq":123}
+{"actions":[{"timer_id":"mixmax:cream","type":"cancel_timer"},{"type":"stop_mixing_detection"},{"key":"mix_stop","priority":30,"text":"That looks well mixed. You can stop.","type":"speak"},{"instruction_text":"Add 1 teaspoon vanilla extract.","order":6,"step_id":"vanilla","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Add 1 teaspoon of vanilla extract. I can't weigh this one because 4 grams is below what the scale can measure reliably, so just say done when it's in.","type":"speak"}],"kind":"actions","seq":123}
+{"event":{"grams":159.9,"source":"scale","ts_mono":119.6,"ts_wall":1700000119.6,"type":"weight_stable"},"kind":"event","seq":124}
 {"actions":[],"kind":"actions","seq":124}
-{"event":{"grams":160.1,"source":"scale","ts_mono":123.6,"ts_wall":1700000123.6,"type":"weight_stable"},"kind":"event","seq":125}
+{"event":{"grams":160.5,"source":"scale","ts_mono":120.6,"ts_wall":1700000120.6,"type":"weight_stable"},"kind":"event","seq":125}
 {"actions":[],"kind":"actions","seq":125}
-{"event":{"grams":160.3,"source":"scale","ts_mono":124.6,"ts_wall":1700000124.6,"type":"weight_stable"},"kind":"event","seq":126}
+{"event":{"grams":160.1,"source":"scale","ts_mono":121.6,"ts_wall":1700000121.6,"type":"weight_stable"},"kind":"event","seq":126}
 {"actions":[],"kind":"actions","seq":126}
-{"event":{"grams":160.0,"source":"scale","ts_mono":125.6,"ts_wall":1700000125.6,"type":"weight_stable"},"kind":"event","seq":127}
+{"event":{"grams":160.1,"source":"scale","ts_mono":122.6,"ts_wall":1700000122.6,"type":"weight_stable"},"kind":"event","seq":127}
 {"actions":[],"kind":"actions","seq":127}
-{"event":{"grams":159.9,"source":"scale","ts_mono":126.6,"ts_wall":1700000126.6,"type":"weight_stable"},"kind":"event","seq":128}
+{"event":{"grams":160.1,"source":"scale","ts_mono":123.6,"ts_wall":1700000123.6,"type":"weight_stable"},"kind":"event","seq":128}
 {"actions":[],"kind":"actions","seq":128}
-{"event":{"grams":160.0,"source":"scale","ts_mono":127.6,"ts_wall":1700000127.6,"type":"weight_stable"},"kind":"event","seq":129}
+{"event":{"grams":160.3,"source":"scale","ts_mono":124.6,"ts_wall":1700000124.6,"type":"weight_stable"},"kind":"event","seq":129}
 {"actions":[],"kind":"actions","seq":129}
-{"event":{"grams":160.0,"source":"scale","ts_mono":128.6,"ts_wall":1700000128.6,"type":"weight_stable"},"kind":"event","seq":130}
+{"event":{"grams":160.0,"source":"scale","ts_mono":125.6,"ts_wall":1700000125.6,"type":"weight_stable"},"kind":"event","seq":130}
 {"actions":[],"kind":"actions","seq":130}
-{"event":{"grams":159.9,"source":"scale","ts_mono":129.0,"ts_wall":1700000129.0,"type":"weight_stable"},"kind":"event","seq":131}
+{"event":{"grams":159.9,"source":"scale","ts_mono":126.6,"ts_wall":1700000126.6,"type":"weight_stable"},"kind":"event","seq":131}
 {"actions":[],"kind":"actions","seq":131}
-{"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":130.0,"ts_wall":1700000130.0,"type":"voice_command","value":null},"kind":"event","seq":132}
-{"actions":[{"instruction_text":"Add 2 large eggs, one at a time.","order":7,"step_id":"eggs","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Crack in the 2 eggs, one at a time. Say done when they're in.","type":"speak"}],"kind":"actions","seq":132}
-{"event":{"grams":160.2,"source":"scale","ts_mono":130.0,"ts_wall":1700000130.0,"type":"weight_stable"},"kind":"event","seq":133}
+{"event":{"grams":160.0,"source":"scale","ts_mono":127.6,"ts_wall":1700000127.6,"type":"weight_stable"},"kind":"event","seq":132}
+{"actions":[],"kind":"actions","seq":132}
+{"event":{"grams":160.0,"source":"scale","ts_mono":128.6,"ts_wall":1700000128.6,"type":"weight_stable"},"kind":"event","seq":133}
 {"actions":[],"kind":"actions","seq":133}
-{"event":{"grams":160.1,"source":"scale","ts_mono":131.0,"ts_wall":1700000131.0,"type":"weight_stable"},"kind":"event","seq":134}
+{"event":{"grams":159.9,"source":"scale","ts_mono":129.0,"ts_wall":1700000129.0,"type":"weight_stable"},"kind":"event","seq":134}
 {"actions":[],"kind":"actions","seq":134}
-{"event":{"grams":160.3,"source":"scale","ts_mono":132.0,"ts_wall":1700000132.0,"type":"weight_stable"},"kind":"event","seq":135}
-{"actions":[],"kind":"actions","seq":135}
-{"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":133.0,"ts_wall":1700000133.0,"type":"voice_command","value":null},"kind":"event","seq":136}
-{"actions":[{"instruction_text":"Beat well after adding the eggs.","order":8,"step_id":"beat_eggs","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Beat until the eggs are fully mixed in.","type":"speak"},{"detector":null,"max_seconds":120.0,"min_seconds":30.0,"type":"start_mixing_detection"},{"kind":"internal","label":"mixing max","seconds":120.0,"timer_id":"mixmax:beat_eggs","type":"start_timer"}],"kind":"actions","seq":136}
-{"event":{"grams":160.1,"source":"scale","ts_mono":133.0,"ts_wall":1700000133.0,"type":"weight_stable"},"kind":"event","seq":137}
+{"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":130.0,"ts_wall":1700000130.0,"type":"voice_command","value":null},"kind":"event","seq":135}
+{"actions":[{"instruction_text":"Add 2 large eggs, one at a time.","order":7,"step_id":"eggs","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Crack in the 2 eggs, one at a time. Say done when they're in.","type":"speak"}],"kind":"actions","seq":135}
+{"event":{"grams":160.2,"source":"scale","ts_mono":130.0,"ts_wall":1700000130.0,"type":"weight_stable"},"kind":"event","seq":136}
+{"actions":[],"kind":"actions","seq":136}
+{"event":{"grams":160.1,"source":"scale","ts_mono":131.0,"ts_wall":1700000131.0,"type":"weight_stable"},"kind":"event","seq":137}
 {"actions":[],"kind":"actions","seq":137}
-{"event":{"source":"vision","ts_mono":133.8,"ts_wall":1700000133.8,"type":"mixing_started"},"kind":"event","seq":138}
-{"actions":[{"timer_id":"mixmax:beat_eggs","type":"cancel_timer"},{"kind":"internal","label":"mixing max","seconds":120.0,"timer_id":"mixmax:beat_eggs","type":"start_timer"}],"kind":"actions","seq":138}
-{"event":{"grams":160.2,"source":"scale","ts_mono":134.0,"ts_wall":1700000134.0,"type":"weight_stable"},"kind":"event","seq":139}
-{"actions":[],"kind":"actions","seq":139}
-{"event":{"grams":160.2,"source":"scale","ts_mono":135.0,"ts_wall":1700000135.0,"type":"weight_stable"},"kind":"event","seq":140}
+{"event":{"grams":160.3,"source":"scale","ts_mono":132.0,"ts_wall":1700000132.0,"type":"weight_stable"},"kind":"event","seq":138}
+{"actions":[],"kind":"actions","seq":138}
+{"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":133.0,"ts_wall":1700000133.0,"type":"voice_command","value":null},"kind":"event","seq":139}
+{"actions":[{"instruction_text":"Beat well after adding the eggs.","order":8,"step_id":"beat_eggs","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Beat until the eggs are fully mixed in.","type":"speak"},{"detector":null,"max_seconds":120.0,"min_seconds":30.0,"type":"start_mixing_detection"},{"kind":"internal","label":"mixing max","seconds":120.0,"timer_id":"mixmax:beat_eggs","type":"start_timer"}],"kind":"actions","seq":139}
+{"event":{"grams":160.1,"source":"scale","ts_mono":133.0,"ts_wall":1700000133.0,"type":"weight_stable"},"kind":"event","seq":140}
 {"actions":[],"kind":"actions","seq":140}
-{"event":{"grams":160.3,"source":"scale","ts_mono":136.0,"ts_wall":1700000136.0,"type":"weight_stable"},"kind":"event","seq":141}
-{"actions":[],"kind":"actions","seq":141}
-{"event":{"grams":160.1,"source":"scale","ts_mono":137.0,"ts_wall":1700000137.0,"type":"weight_stable"},"kind":"event","seq":142}
+{"event":{"source":"vision","ts_mono":133.8,"ts_wall":1700000133.8,"type":"mixing_started"},"kind":"event","seq":141}
+{"actions":[{"timer_id":"mixmax:beat_eggs","type":"cancel_timer"},{"kind":"internal","label":"mixing max","seconds":120.0,"timer_id":"mixmax:beat_eggs","type":"start_timer"}],"kind":"actions","seq":141}
+{"event":{"grams":160.2,"source":"scale","ts_mono":134.0,"ts_wall":1700000134.0,"type":"weight_stable"},"kind":"event","seq":142}
 {"actions":[],"kind":"actions","seq":142}
-{"event":{"grams":160.1,"source":"scale","ts_mono":138.0,"ts_wall":1700000138.0,"type":"weight_stable"},"kind":"event","seq":143}
+{"event":{"grams":160.2,"source":"scale","ts_mono":135.0,"ts_wall":1700000135.0,"type":"weight_stable"},"kind":"event","seq":143}
 {"actions":[],"kind":"actions","seq":143}
-{"event":{"grams":160.3,"source":"scale","ts_mono":139.0,"ts_wall":1700000139.0,"type":"weight_stable"},"kind":"event","seq":144}
+{"event":{"grams":160.3,"source":"scale","ts_mono":136.0,"ts_wall":1700000136.0,"type":"weight_stable"},"kind":"event","seq":144}
 {"actions":[],"kind":"actions","seq":144}
-{"event":{"grams":160.2,"source":"scale","ts_mono":140.0,"ts_wall":1700000140.0,"type":"weight_stable"},"kind":"event","seq":145}
+{"event":{"grams":160.1,"source":"scale","ts_mono":137.0,"ts_wall":1700000137.0,"type":"weight_stable"},"kind":"event","seq":145}
 {"actions":[],"kind":"actions","seq":145}
-{"event":{"grams":160.0,"source":"scale","ts_mono":141.0,"ts_wall":1700000141.0,"type":"weight_stable"},"kind":"event","seq":146}
+{"event":{"grams":160.1,"source":"scale","ts_mono":138.0,"ts_wall":1700000138.0,"type":"weight_stable"},"kind":"event","seq":146}
 {"actions":[],"kind":"actions","seq":146}
-{"event":{"grams":160.0,"source":"scale","ts_mono":142.0,"ts_wall":1700000142.0,"type":"weight_stable"},"kind":"event","seq":147}
+{"event":{"grams":160.3,"source":"scale","ts_mono":139.0,"ts_wall":1700000139.0,"type":"weight_stable"},"kind":"event","seq":147}
 {"actions":[],"kind":"actions","seq":147}
-{"event":{"grams":159.9,"source":"scale","ts_mono":143.0,"ts_wall":1700000143.0,"type":"weight_stable"},"kind":"event","seq":148}
+{"event":{"grams":160.2,"source":"scale","ts_mono":140.0,"ts_wall":1700000140.0,"type":"weight_stable"},"kind":"event","seq":148}
 {"actions":[],"kind":"actions","seq":148}
-{"event":{"grams":159.9,"source":"scale","ts_mono":144.0,"ts_wall":1700000144.0,"type":"weight_stable"},"kind":"event","seq":149}
+{"event":{"grams":160.0,"source":"scale","ts_mono":141.0,"ts_wall":1700000141.0,"type":"weight_stable"},"kind":"event","seq":149}
 {"actions":[],"kind":"actions","seq":149}
-{"event":{"grams":160.1,"source":"scale","ts_mono":145.0,"ts_wall":1700000145.0,"type":"weight_stable"},"kind":"event","seq":150}
+{"event":{"grams":160.0,"source":"scale","ts_mono":142.0,"ts_wall":1700000142.0,"type":"weight_stable"},"kind":"event","seq":150}
 {"actions":[],"kind":"actions","seq":150}
-{"event":{"grams":160.1,"source":"scale","ts_mono":146.0,"ts_wall":1700000146.0,"type":"weight_stable"},"kind":"event","seq":151}
+{"event":{"grams":159.9,"source":"scale","ts_mono":143.0,"ts_wall":1700000143.0,"type":"weight_stable"},"kind":"event","seq":151}
 {"actions":[],"kind":"actions","seq":151}
-{"event":{"grams":160.2,"source":"scale","ts_mono":147.0,"ts_wall":1700000147.0,"type":"weight_stable"},"kind":"event","seq":152}
+{"event":{"grams":159.9,"source":"scale","ts_mono":144.0,"ts_wall":1700000144.0,"type":"weight_stable"},"kind":"event","seq":152}
 {"actions":[],"kind":"actions","seq":152}
-{"event":{"grams":160.1,"source":"scale","ts_mono":148.0,"ts_wall":1700000148.0,"type":"weight_stable"},"kind":"event","seq":153}
+{"event":{"grams":160.1,"source":"scale","ts_mono":145.0,"ts_wall":1700000145.0,"type":"weight_stable"},"kind":"event","seq":153}
 {"actions":[],"kind":"actions","seq":153}
-{"event":{"grams":160.2,"source":"scale","ts_mono":149.0,"ts_wall":1700000149.0,"type":"weight_stable"},"kind":"event","seq":154}
+{"event":{"grams":160.1,"source":"scale","ts_mono":146.0,"ts_wall":1700000146.0,"type":"weight_stable"},"kind":"event","seq":154}
 {"actions":[],"kind":"actions","seq":154}
-{"event":{"grams":160.0,"source":"scale","ts_mono":150.0,"ts_wall":1700000150.0,"type":"weight_stable"},"kind":"event","seq":155}
+{"event":{"grams":160.2,"source":"scale","ts_mono":147.0,"ts_wall":1700000147.0,"type":"weight_stable"},"kind":"event","seq":155}
 {"actions":[],"kind":"actions","seq":155}
-{"event":{"grams":160.1,"source":"scale","ts_mono":151.0,"ts_wall":1700000151.0,"type":"weight_stable"},"kind":"event","seq":156}
+{"event":{"grams":160.1,"source":"scale","ts_mono":148.0,"ts_wall":1700000148.0,"type":"weight_stable"},"kind":"event","seq":156}
 {"actions":[],"kind":"actions","seq":156}
-{"event":{"grams":160.2,"source":"scale","ts_mono":152.0,"ts_wall":1700000152.0,"type":"weight_stable"},"kind":"event","seq":157}
+{"event":{"grams":160.2,"source":"scale","ts_mono":149.0,"ts_wall":1700000149.0,"type":"weight_stable"},"kind":"event","seq":157}
 {"actions":[],"kind":"actions","seq":157}
-{"event":{"grams":160.2,"source":"scale","ts_mono":153.0,"ts_wall":1700000153.0,"type":"weight_stable"},"kind":"event","seq":158}
+{"event":{"grams":160.0,"source":"scale","ts_mono":150.0,"ts_wall":1700000150.0,"type":"weight_stable"},"kind":"event","seq":158}
 {"actions":[],"kind":"actions","seq":158}
-{"event":{"grams":160.3,"source":"scale","ts_mono":154.0,"ts_wall":1700000154.0,"type":"weight_stable"},"kind":"event","seq":159}
+{"event":{"grams":160.1,"source":"scale","ts_mono":151.0,"ts_wall":1700000151.0,"type":"weight_stable"},"kind":"event","seq":159}
 {"actions":[],"kind":"actions","seq":159}
-{"event":{"score":0.935,"source":"vision","ts_mono":154.6,"ts_wall":1700000154.6,"type":"mixing_plateau"},"kind":"event","seq":160}
+{"event":{"grams":160.2,"source":"scale","ts_mono":152.0,"ts_wall":1700000152.0,"type":"weight_stable"},"kind":"event","seq":160}
 {"actions":[],"kind":"actions","seq":160}
-{"event":{"grams":160.2,"source":"scale","ts_mono":155.0,"ts_wall":1700000155.0,"type":"weight_stable"},"kind":"event","seq":161}
+{"event":{"grams":160.2,"source":"scale","ts_mono":153.0,"ts_wall":1700000153.0,"type":"weight_stable"},"kind":"event","seq":161}
 {"actions":[],"kind":"actions","seq":161}
-{"event":{"grams":160.4,"source":"scale","ts_mono":156.0,"ts_wall":1700000156.0,"type":"weight_stable"},"kind":"event","seq":162}
+{"event":{"grams":160.3,"source":"scale","ts_mono":154.0,"ts_wall":1700000154.0,"type":"weight_stable"},"kind":"event","seq":162}
 {"actions":[],"kind":"actions","seq":162}
-{"event":{"grams":160.2,"source":"scale","ts_mono":157.0,"ts_wall":1700000157.0,"type":"weight_stable"},"kind":"event","seq":163}
+{"event":{"score":0.935,"source":"vision","ts_mono":154.6,"ts_wall":1700000154.6,"type":"mixing_plateau"},"kind":"event","seq":163}
 {"actions":[],"kind":"actions","seq":163}
-{"event":{"grams":160.2,"source":"scale","ts_mono":158.0,"ts_wall":1700000158.0,"type":"weight_stable"},"kind":"event","seq":164}
+{"event":{"grams":160.2,"source":"scale","ts_mono":155.0,"ts_wall":1700000155.0,"type":"weight_stable"},"kind":"event","seq":164}
 {"actions":[],"kind":"actions","seq":164}
-{"event":{"grams":160.1,"source":"scale","ts_mono":159.0,"ts_wall":1700000159.0,"type":"weight_stable"},"kind":"event","seq":165}
+{"event":{"grams":160.4,"source":"scale","ts_mono":156.0,"ts_wall":1700000156.0,"type":"weight_stable"},"kind":"event","seq":165}
 {"actions":[],"kind":"actions","seq":165}
-{"event":{"grams":160.0,"source":"scale","ts_mono":160.0,"ts_wall":1700000160.0,"type":"weight_stable"},"kind":"event","seq":166}
+{"event":{"grams":160.2,"source":"scale","ts_mono":157.0,"ts_wall":1700000157.0,"type":"weight_stable"},"kind":"event","seq":166}
 {"actions":[],"kind":"actions","seq":166}
-{"event":{"confidence":0.95,"source":"vision","ts_mono":160.2,"ts_wall":1700000160.2,"type":"mixing_done"},"kind":"event","seq":167}
-{"actions":[{"code":"mixing_detected","data":{"confidence":0.95},"message":"Vision heuristic reported mixing done","type":"log_note"},{"kind":"internal","label":"mixing min","seconds":3.6000000000000227,"timer_id":"mixmin:beat_eggs","type":"start_timer"}],"kind":"actions","seq":167}
-{"event":{"grams":160.2,"source":"scale","ts_mono":161.0,"ts_wall":1700000161.0,"type":"weight_stable"},"kind":"event","seq":168}
+{"event":{"grams":160.2,"source":"scale","ts_mono":158.0,"ts_wall":1700000158.0,"type":"weight_stable"},"kind":"event","seq":167}
+{"actions":[],"kind":"actions","seq":167}
+{"event":{"grams":160.1,"source":"scale","ts_mono":159.0,"ts_wall":1700000159.0,"type":"weight_stable"},"kind":"event","seq":168}
 {"actions":[],"kind":"actions","seq":168}
-{"event":{"grams":160.2,"source":"scale","ts_mono":162.0,"ts_wall":1700000162.0,"type":"weight_stable"},"kind":"event","seq":169}
+{"event":{"grams":160.0,"source":"scale","ts_mono":160.0,"ts_wall":1700000160.0,"type":"weight_stable"},"kind":"event","seq":169}
 {"actions":[],"kind":"actions","seq":169}
-{"event":{"grams":160.2,"source":"scale","ts_mono":163.0,"ts_wall":1700000163.0,"type":"weight_stable"},"kind":"event","seq":170}
-{"actions":[],"kind":"actions","seq":170}
-{"event":{"label":"mixing min","source":"timer","timer_id":"mixmin:beat_eggs","ts_mono":163.8,"ts_wall":1700000163.8,"type":"timer_fired"},"kind":"event","seq":171}
-{"actions":[{"timer_id":"mixmax:beat_eggs","type":"cancel_timer"},{"type":"stop_mixing_detection"},{"key":"mix_stop","priority":30,"text":"Looks well mixed now. You can stop.","type":"speak"},{"instruction_text":"Add 2 1/4 cups all-purpose flour.","order":9,"step_id":"flour","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Time for the all-purpose flour: 270 grams.","type":"speak"},{"ingredient_id":"flour","ingredient_name":"all-purpose flour","tag_id":1,"type":"expect_container"}],"kind":"actions","seq":171}
-{"event":{"grams":160.0,"source":"scale","ts_mono":164.0,"ts_wall":1700000164.0,"type":"weight_stable"},"kind":"event","seq":172}
+{"event":{"confidence":0.95,"source":"vision","ts_mono":160.2,"ts_wall":1700000160.2,"type":"mixing_done"},"kind":"event","seq":170}
+{"actions":[{"code":"mixing_detected","data":{"confidence":0.95},"message":"Vision heuristic reported mixing done","type":"log_note"},{"kind":"internal","label":"mixing min","seconds":3.6000000000000227,"timer_id":"mixmin:beat_eggs","type":"start_timer"}],"kind":"actions","seq":170}
+{"event":{"grams":160.2,"source":"scale","ts_mono":161.0,"ts_wall":1700000161.0,"type":"weight_stable"},"kind":"event","seq":171}
+{"actions":[],"kind":"actions","seq":171}
+{"event":{"grams":160.2,"source":"scale","ts_mono":162.0,"ts_wall":1700000162.0,"type":"weight_stable"},"kind":"event","seq":172}
 {"actions":[],"kind":"actions","seq":172}
-{"event":{"grams":160.1,"source":"scale","ts_mono":165.0,"ts_wall":1700000165.0,"type":"weight_stable"},"kind":"event","seq":173}
+{"event":{"grams":160.2,"source":"scale","ts_mono":163.0,"ts_wall":1700000163.0,"type":"weight_stable"},"kind":"event","seq":173}
 {"actions":[],"kind":"actions","seq":173}
-{"event":{"grams":160.3,"source":"scale","ts_mono":166.0,"ts_wall":1700000166.0,"type":"weight_stable"},"kind":"event","seq":174}
-{"actions":[],"kind":"actions","seq":174}
-{"event":{"grams":160.0,"source":"scale","ts_mono":167.0,"ts_wall":1700000167.0,"type":"weight_stable"},"kind":"event","seq":175}
+{"event":{"label":"mixing min","source":"timer","timer_id":"mixmin:beat_eggs","ts_mono":163.8,"ts_wall":1700000163.8,"type":"timer_fired"},"kind":"event","seq":174}
+{"actions":[{"timer_id":"mixmax:beat_eggs","type":"cancel_timer"},{"type":"stop_mixing_detection"},{"key":"mix_stop","priority":30,"text":"Looks well mixed now. You can stop.","type":"speak"},{"instruction_text":"Add 2 1/4 cups all-purpose flour.","order":9,"step_id":"flour","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Time for the all-purpose flour: 270 grams.","type":"speak"},{"ingredient_id":"flour","ingredient_name":"all-purpose flour","tag_id":1,"type":"expect_container"}],"kind":"actions","seq":174}
+{"event":{"grams":160.0,"source":"scale","ts_mono":164.0,"ts_wall":1700000164.0,"type":"weight_stable"},"kind":"event","seq":175}
 {"actions":[],"kind":"actions","seq":175}
-{"event":{"grams":160.3,"source":"scale","ts_mono":168.0,"ts_wall":1700000168.0,"type":"weight_stable"},"kind":"event","seq":176}
+{"event":{"grams":160.1,"source":"scale","ts_mono":165.0,"ts_wall":1700000165.0,"type":"weight_stable"},"kind":"event","seq":176}
 {"actions":[],"kind":"actions","seq":176}
-{"event":{"grams":160.0,"source":"scale","ts_mono":169.0,"ts_wall":1700000169.0,"type":"weight_stable"},"kind":"event","seq":177}
+{"event":{"grams":160.3,"source":"scale","ts_mono":166.0,"ts_wall":1700000166.0,"type":"weight_stable"},"kind":"event","seq":177}
 {"actions":[],"kind":"actions","seq":177}
-{"event":{"grams":160.1,"source":"scale","ts_mono":170.0,"ts_wall":1700000170.0,"type":"weight_stable"},"kind":"event","seq":178}
+{"event":{"grams":160.0,"source":"scale","ts_mono":167.0,"ts_wall":1700000167.0,"type":"weight_stable"},"kind":"event","seq":178}
 {"actions":[],"kind":"actions","seq":178}
-{"event":{"grams":160.0,"source":"scale","ts_mono":171.0,"ts_wall":1700000171.0,"type":"weight_stable"},"kind":"event","seq":179}
+{"event":{"grams":160.3,"source":"scale","ts_mono":168.0,"ts_wall":1700000168.0,"type":"weight_stable"},"kind":"event","seq":179}
 {"actions":[],"kind":"actions","seq":179}
-{"event":{"grams":160.1,"source":"scale","ts_mono":172.0,"ts_wall":1700000172.0,"type":"weight_stable"},"kind":"event","seq":180}
+{"event":{"grams":160.0,"source":"scale","ts_mono":169.0,"ts_wall":1700000169.0,"type":"weight_stable"},"kind":"event","seq":180}
 {"actions":[],"kind":"actions","seq":180}
-{"event":{"grams":160.1,"source":"scale","ts_mono":173.0,"ts_wall":1700000173.0,"type":"weight_stable"},"kind":"event","seq":181}
+{"event":{"grams":160.1,"source":"scale","ts_mono":170.0,"ts_wall":1700000170.0,"type":"weight_stable"},"kind":"event","seq":181}
 {"actions":[],"kind":"actions","seq":181}
-{"event":{"grams":160.0,"source":"scale","ts_mono":174.0,"ts_wall":1700000174.0,"type":"weight_stable"},"kind":"event","seq":182}
+{"event":{"grams":160.0,"source":"scale","ts_mono":171.0,"ts_wall":1700000171.0,"type":"weight_stable"},"kind":"event","seq":182}
 {"actions":[],"kind":"actions","seq":182}
-{"event":{"grams":160.1,"source":"scale","ts_mono":175.0,"ts_wall":1700000175.0,"type":"weight_stable"},"kind":"event","seq":183}
+{"event":{"grams":160.1,"source":"scale","ts_mono":172.0,"ts_wall":1700000172.0,"type":"weight_stable"},"kind":"event","seq":183}
 {"actions":[],"kind":"actions","seq":183}
-{"event":{"confidence":1.0,"label":"all-purpose flour","source":"vision","tag_id":1,"ts_mono":175.8,"ts_wall":1700000175.8,"type":"container_presented"},"kind":"event","seq":184}
-{"actions":[{"key":"pour","priority":30,"text":"Great, the all-purpose flour. Pour it into the bowl now.","type":"speak"},{"type":"tare"},{"target_grams":270.0,"tolerance_g":8.1,"type":"start_weight_tracking"}],"kind":"actions","seq":184}
-{"event":{"grams":-0.0,"source":"scale","ts_mono":176.0,"ts_wall":1700000176.0,"type":"weight_stable"},"kind":"event","seq":185}
+{"event":{"grams":160.1,"source":"scale","ts_mono":173.0,"ts_wall":1700000173.0,"type":"weight_stable"},"kind":"event","seq":184}
+{"actions":[],"kind":"actions","seq":184}
+{"event":{"grams":160.0,"source":"scale","ts_mono":174.0,"ts_wall":1700000174.0,"type":"weight_stable"},"kind":"event","seq":185}
 {"actions":[],"kind":"actions","seq":185}
-{"event":{"eta_s":null,"grams":-0.0,"rate_g_s":0.0,"source":"scale","target_grams":270.0,"ts_mono":176.0,"ts_wall":1700000176.0,"type":"pour_progress"},"kind":"event","seq":186}
+{"event":{"grams":160.1,"source":"scale","ts_mono":175.0,"ts_wall":1700000175.0,"type":"weight_stable"},"kind":"event","seq":186}
 {"actions":[],"kind":"actions","seq":186}
-{"event":{"eta_s":91.8,"grams":4.0,"rate_g_s":2.9,"source":"scale","target_grams":270.0,"ts_mono":177.0,"ts_wall":1700000177.0,"type":"pour_progress"},"kind":"event","seq":187}
+{"event":{"frames_seen":1,"ingredient":"all-purpose flour","marker_id":1,"source":"sim","ts_mono":175.0,"ts_wall":1700000175.0,"type":"ingredient_candidate_seen"},"kind":"event","seq":187}
 {"actions":[],"kind":"actions","seq":187}
-{"event":{"eta_s":12.2,"grams":20.8,"rate_g_s":20.4,"source":"scale","target_grams":270.0,"ts_mono":177.4,"ts_wall":1700000177.4,"type":"pour_progress"},"kind":"event","seq":188}
-{"actions":[],"kind":"actions","seq":188}
-{"event":{"eta_s":6.4,"grams":35.5,"rate_g_s":36.9,"source":"scale","target_grams":270.0,"ts_mono":177.8,"ts_wall":1700000177.8,"type":"pour_progress"},"kind":"event","seq":189}
+{"event":{"evidence":"simulated","frames_seen":5,"ingredient":"all-purpose flour","marker_id":1,"source":"sim","ts_mono":175.8,"ts_wall":1700000175.8,"type":"ingredient_confirmed"},"kind":"event","seq":188}
+{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":1},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"Great, the all-purpose flour. Pour it into the bowl now.","type":"speak"},{"type":"tare"},{"target_grams":270.0,"tolerance_g":8.1,"type":"start_weight_tracking"}],"kind":"actions","seq":188}
+{"event":{"grams":-0.0,"source":"scale","ts_mono":176.0,"ts_wall":1700000176.0,"type":"weight_stable"},"kind":"event","seq":189}
 {"actions":[],"kind":"actions","seq":189}
-{"event":{"eta_s":5.5,"grams":52.1,"rate_g_s":39.8,"source":"scale","target_grams":270.0,"ts_mono":178.2,"ts_wall":1700000178.2,"type":"pour_progress"},"kind":"event","seq":190}
+{"event":{"eta_s":null,"grams":-0.0,"rate_g_s":0.0,"source":"scale","target_grams":270.0,"ts_mono":176.0,"ts_wall":1700000176.0,"type":"pour_progress"},"kind":"event","seq":190}
 {"actions":[],"kind":"actions","seq":190}
-{"event":{"eta_s":5.0,"grams":67.9,"rate_g_s":40.0,"source":"scale","target_grams":270.0,"ts_mono":178.6,"ts_wall":1700000178.6,"type":"pour_progress"},"kind":"event","seq":191}
+{"event":{"eta_s":91.8,"grams":4.0,"rate_g_s":2.9,"source":"scale","target_grams":270.0,"ts_mono":177.0,"ts_wall":1700000177.0,"type":"pour_progress"},"kind":"event","seq":191}
 {"actions":[],"kind":"actions","seq":191}
-{"event":{"eta_s":4.7,"grams":83.6,"rate_g_s":39.5,"source":"scale","target_grams":270.0,"ts_mono":179.0,"ts_wall":1700000179.0,"type":"pour_progress"},"kind":"event","seq":192}
+{"event":{"eta_s":12.2,"grams":20.8,"rate_g_s":20.4,"source":"scale","target_grams":270.0,"ts_mono":177.4,"ts_wall":1700000177.4,"type":"pour_progress"},"kind":"event","seq":192}
 {"actions":[],"kind":"actions","seq":192}
-{"event":{"eta_s":4.2,"grams":100.0,"rate_g_s":40.1,"source":"scale","target_grams":270.0,"ts_mono":179.4,"ts_wall":1700000179.4,"type":"pour_progress"},"kind":"event","seq":193}
+{"event":{"eta_s":6.4,"grams":35.5,"rate_g_s":36.9,"source":"scale","target_grams":270.0,"ts_mono":177.8,"ts_wall":1700000177.8,"type":"pour_progress"},"kind":"event","seq":193}
 {"actions":[],"kind":"actions","seq":193}
-{"event":{"eta_s":3.9,"grams":115.8,"rate_g_s":39.7,"source":"scale","target_grams":270.0,"ts_mono":179.8,"ts_wall":1700000179.8,"type":"pour_progress"},"kind":"event","seq":194}
+{"event":{"eta_s":5.5,"grams":52.1,"rate_g_s":39.8,"source":"scale","target_grams":270.0,"ts_mono":178.2,"ts_wall":1700000178.2,"type":"pour_progress"},"kind":"event","seq":194}
 {"actions":[],"kind":"actions","seq":194}
-{"event":{"eta_s":3.5,"grams":131.6,"rate_g_s":39.2,"source":"scale","target_grams":270.0,"ts_mono":180.2,"ts_wall":1700000180.2,"type":"pour_progress"},"kind":"event","seq":195}
+{"event":{"eta_s":5.0,"grams":67.9,"rate_g_s":40.0,"source":"scale","target_grams":270.0,"ts_mono":178.6,"ts_wall":1700000178.6,"type":"pour_progress"},"kind":"event","seq":195}
 {"actions":[],"kind":"actions","seq":195}
-{"event":{"eta_s":3.0,"grams":147.9,"rate_g_s":40.1,"source":"scale","target_grams":270.0,"ts_mono":180.6,"ts_wall":1700000180.6,"type":"pour_progress"},"kind":"event","seq":196}
+{"event":{"eta_s":4.7,"grams":83.6,"rate_g_s":39.5,"source":"scale","target_grams":270.0,"ts_mono":179.0,"ts_wall":1700000179.0,"type":"pour_progress"},"kind":"event","seq":196}
 {"actions":[],"kind":"actions","seq":196}
-{"event":{"eta_s":2.6,"grams":164.7,"rate_g_s":40.4,"source":"scale","target_grams":270.0,"ts_mono":181.0,"ts_wall":1700000181.0,"type":"pour_progress"},"kind":"event","seq":197}
+{"event":{"eta_s":4.2,"grams":100.0,"rate_g_s":40.1,"source":"scale","target_grams":270.0,"ts_mono":179.4,"ts_wall":1700000179.4,"type":"pour_progress"},"kind":"event","seq":197}
 {"actions":[],"kind":"actions","seq":197}
-{"event":{"eta_s":2.2,"grams":179.8,"rate_g_s":40.2,"source":"scale","target_grams":270.0,"ts_mono":181.4,"ts_wall":1700000181.4,"type":"pour_progress"},"kind":"event","seq":198}
+{"event":{"eta_s":3.9,"grams":115.8,"rate_g_s":39.7,"source":"scale","target_grams":270.0,"ts_mono":179.8,"ts_wall":1700000179.8,"type":"pour_progress"},"kind":"event","seq":198}
 {"actions":[],"kind":"actions","seq":198}
-{"event":{"eta_s":1.8,"grams":196.2,"rate_g_s":40.1,"source":"scale","target_grams":270.0,"ts_mono":181.8,"ts_wall":1700000181.8,"type":"pour_progress"},"kind":"event","seq":199}
+{"event":{"eta_s":3.5,"grams":131.6,"rate_g_s":39.2,"source":"scale","target_grams":270.0,"ts_mono":180.2,"ts_wall":1700000180.2,"type":"pour_progress"},"kind":"event","seq":199}
 {"actions":[],"kind":"actions","seq":199}
-{"event":{"eta_s":1.4,"grams":212.3,"rate_g_s":40.2,"source":"scale","target_grams":270.0,"ts_mono":182.2,"ts_wall":1700000182.2,"type":"pour_progress"},"kind":"event","seq":200}
+{"event":{"eta_s":3.0,"grams":147.9,"rate_g_s":40.1,"source":"scale","target_grams":270.0,"ts_mono":180.6,"ts_wall":1700000180.6,"type":"pour_progress"},"kind":"event","seq":200}
 {"actions":[],"kind":"actions","seq":200}
-{"event":{"eta_s":1.1,"grams":228.0,"rate_g_s":39.7,"source":"scale","target_grams":270.0,"ts_mono":182.6,"ts_wall":1700000182.6,"type":"pour_progress"},"kind":"event","seq":201}
-{"actions":[{"key":"cue","priority":20,"text":"Almost there.","type":"speak"}],"kind":"actions","seq":201}
-{"event":{"eta_s":0.7,"grams":243.8,"rate_g_s":39.7,"source":"scale","target_grams":270.0,"ts_mono":183.0,"ts_wall":1700000183.0,"type":"pour_progress"},"kind":"event","seq":202}
+{"event":{"eta_s":2.6,"grams":164.7,"rate_g_s":40.4,"source":"scale","target_grams":270.0,"ts_mono":181.0,"ts_wall":1700000181.0,"type":"pour_progress"},"kind":"event","seq":201}
+{"actions":[],"kind":"actions","seq":201}
+{"event":{"eta_s":2.2,"grams":179.8,"rate_g_s":40.2,"source":"scale","target_grams":270.0,"ts_mono":181.4,"ts_wall":1700000181.4,"type":"pour_progress"},"kind":"event","seq":202}
 {"actions":[],"kind":"actions","seq":202}
-{"event":{"eta_s":0.2,"grams":260.1,"rate_g_s":40.5,"source":"scale","target_grams":270.0,"ts_mono":183.4,"ts_wall":1700000183.4,"type":"pour_progress"},"kind":"event","seq":203}
-{"actions":[{"key":"cue","priority":20,"text":"Slowly now, just a little more.","type":"speak"}],"kind":"actions","seq":203}
-{"event":{"eta_s":null,"grams":270.1,"rate_g_s":35.9,"source":"scale","target_grams":270.0,"ts_mono":183.8,"ts_wall":1700000183.8,"type":"pour_progress"},"kind":"event","seq":204}
+{"event":{"eta_s":1.8,"grams":196.2,"rate_g_s":40.1,"source":"scale","target_grams":270.0,"ts_mono":181.8,"ts_wall":1700000181.8,"type":"pour_progress"},"kind":"event","seq":203}
+{"actions":[],"kind":"actions","seq":203}
+{"event":{"eta_s":1.4,"grams":212.3,"rate_g_s":40.2,"source":"scale","target_grams":270.0,"ts_mono":182.2,"ts_wall":1700000182.2,"type":"pour_progress"},"kind":"event","seq":204}
 {"actions":[],"kind":"actions","seq":204}
-{"event":{"grams":270.2,"source":"scale","ts_mono":184.4,"ts_wall":1700000184.4,"type":"weight_stable"},"kind":"event","seq":205}
-{"actions":[],"kind":"actions","seq":205}
-{"event":{"grams":270.2,"source":"scale","target_grams":270.0,"ts_mono":184.4,"ts_wall":1700000184.4,"type":"target_reached"},"kind":"event","seq":206}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 270 grams.","type":"speak"},{"instruction_text":"Add 1 teaspoon baking soda.","order":10,"step_id":"baking_soda","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Add 6 grams of baking soda. That's about 1 teaspoon.","type":"speak"},{"ingredient_id":"baking_soda","ingredient_name":"baking soda","tag_id":13,"type":"expect_container"}],"kind":"actions","seq":206}
-{"event":{"grams":270.1,"source":"scale","ts_mono":185.0,"ts_wall":1700000185.0,"type":"weight_stable"},"kind":"event","seq":207}
-{"actions":[],"kind":"actions","seq":207}
-{"event":{"grams":269.9,"source":"scale","ts_mono":186.0,"ts_wall":1700000186.0,"type":"weight_stable"},"kind":"event","seq":208}
+{"event":{"eta_s":1.1,"grams":228.0,"rate_g_s":39.7,"source":"scale","target_grams":270.0,"ts_mono":182.6,"ts_wall":1700000182.6,"type":"pour_progress"},"kind":"event","seq":205}
+{"actions":[{"key":"cue","priority":20,"text":"Almost there.","type":"speak"}],"kind":"actions","seq":205}
+{"event":{"eta_s":0.7,"grams":243.8,"rate_g_s":39.7,"source":"scale","target_grams":270.0,"ts_mono":183.0,"ts_wall":1700000183.0,"type":"pour_progress"},"kind":"event","seq":206}
+{"actions":[],"kind":"actions","seq":206}
+{"event":{"eta_s":0.2,"grams":260.1,"rate_g_s":40.5,"source":"scale","target_grams":270.0,"ts_mono":183.4,"ts_wall":1700000183.4,"type":"pour_progress"},"kind":"event","seq":207}
+{"actions":[{"key":"cue","priority":20,"text":"Slowly now, just a little more.","type":"speak"}],"kind":"actions","seq":207}
+{"event":{"eta_s":null,"grams":270.1,"rate_g_s":35.9,"source":"scale","target_grams":270.0,"ts_mono":183.8,"ts_wall":1700000183.8,"type":"pour_progress"},"kind":"event","seq":208}
 {"actions":[],"kind":"actions","seq":208}
-{"event":{"confidence":1.0,"label":"baking soda","source":"vision","tag_id":13,"ts_mono":186.8,"ts_wall":1700000186.8,"type":"container_presented"},"kind":"event","seq":209}
-{"actions":[{"key":"pour","priority":30,"text":"Got the baking soda. Pour it into the bowl.","type":"speak"},{"type":"tare"},{"target_grams":6.0,"tolerance_g":1.0,"type":"start_weight_tracking"}],"kind":"actions","seq":209}
-{"event":{"grams":0.1,"source":"scale","ts_mono":187.0,"ts_wall":1700000187.0,"type":"weight_stable"},"kind":"event","seq":210}
-{"actions":[],"kind":"actions","seq":210}
-{"event":{"eta_s":null,"grams":0.1,"rate_g_s":0.0,"source":"scale","target_grams":6.0,"ts_mono":187.0,"ts_wall":1700000187.0,"type":"pour_progress"},"kind":"event","seq":211}
+{"event":{"grams":270.2,"source":"scale","ts_mono":184.4,"ts_wall":1700000184.4,"type":"weight_stable"},"kind":"event","seq":209}
+{"actions":[],"kind":"actions","seq":209}
+{"event":{"grams":270.2,"source":"scale","target_grams":270.0,"ts_mono":184.4,"ts_wall":1700000184.4,"type":"target_reached"},"kind":"event","seq":210}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 270 grams.","type":"speak"},{"instruction_text":"Add 1 teaspoon baking soda.","order":10,"step_id":"baking_soda","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Add 6 grams of baking soda. That's about 1 teaspoon.","type":"speak"},{"ingredient_id":"baking_soda","ingredient_name":"baking soda","tag_id":13,"type":"expect_container"}],"kind":"actions","seq":210}
+{"event":{"grams":270.1,"source":"scale","ts_mono":185.0,"ts_wall":1700000185.0,"type":"weight_stable"},"kind":"event","seq":211}
 {"actions":[],"kind":"actions","seq":211}
-{"event":{"grams":0.3,"source":"scale","ts_mono":188.0,"ts_wall":1700000188.0,"type":"weight_stable"},"kind":"event","seq":212}
+{"event":{"grams":269.9,"source":"scale","ts_mono":186.0,"ts_wall":1700000186.0,"type":"weight_stable"},"kind":"event","seq":212}
 {"actions":[],"kind":"actions","seq":212}
-{"event":{"eta_s":4.7,"grams":1.3,"rate_g_s":1.0,"source":"scale","target_grams":6.0,"ts_mono":188.4,"ts_wall":1700000188.4,"type":"pour_progress"},"kind":"event","seq":213}
+{"event":{"frames_seen":1,"ingredient":"baking soda","marker_id":13,"source":"sim","ts_mono":186.0,"ts_wall":1700000186.0,"type":"ingredient_candidate_seen"},"kind":"event","seq":213}
 {"actions":[],"kind":"actions","seq":213}
-{"event":{"grams":1.8,"source":"scale","ts_mono":189.0,"ts_wall":1700000189.0,"type":"weight_stable"},"kind":"event","seq":214}
-{"actions":[],"kind":"actions","seq":214}
-{"event":{"eta_s":2.8,"grams":1.8,"rate_g_s":1.5,"source":"scale","target_grams":6.0,"ts_mono":189.0,"ts_wall":1700000189.0,"type":"pour_progress"},"kind":"event","seq":215}
+{"event":{"evidence":"simulated","frames_seen":5,"ingredient":"baking soda","marker_id":13,"source":"sim","ts_mono":186.8,"ts_wall":1700000186.8,"type":"ingredient_confirmed"},"kind":"event","seq":214}
+{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":13},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"Got the baking soda. Pour it into the bowl.","type":"speak"},{"type":"tare"},{"target_grams":6.0,"tolerance_g":1.0,"type":"start_weight_tracking"}],"kind":"actions","seq":214}
+{"event":{"grams":0.1,"source":"scale","ts_mono":187.0,"ts_wall":1700000187.0,"type":"weight_stable"},"kind":"event","seq":215}
 {"actions":[],"kind":"actions","seq":215}
-{"event":{"eta_s":1.7,"grams":2.9,"rate_g_s":1.8,"source":"scale","target_grams":6.0,"ts_mono":189.4,"ts_wall":1700000189.4,"type":"pour_progress"},"kind":"event","seq":216}
+{"event":{"eta_s":null,"grams":0.1,"rate_g_s":0.0,"source":"scale","target_grams":6.0,"ts_mono":187.0,"ts_wall":1700000187.0,"type":"pour_progress"},"kind":"event","seq":216}
 {"actions":[],"kind":"actions","seq":216}
-{"event":{"eta_s":0.8,"grams":4.0,"rate_g_s":2.5,"source":"scale","target_grams":6.0,"ts_mono":189.8,"ts_wall":1700000189.8,"type":"pour_progress"},"kind":"event","seq":217}
+{"event":{"grams":0.3,"source":"scale","ts_mono":188.0,"ts_wall":1700000188.0,"type":"weight_stable"},"kind":"event","seq":217}
 {"actions":[],"kind":"actions","seq":217}
-{"event":{"eta_s":0.5,"grams":4.9,"rate_g_s":2.1,"source":"scale","target_grams":6.0,"ts_mono":190.2,"ts_wall":1700000190.2,"type":"pour_progress"},"kind":"event","seq":218}
-{"actions":[{"key":"cue","priority":20,"text":"Nearly there.","type":"speak"}],"kind":"actions","seq":218}
-{"event":{"grams":5.6,"source":"scale","ts_mono":191.0,"ts_wall":1700000191.0,"type":"weight_stable"},"kind":"event","seq":219}
+{"event":{"eta_s":4.7,"grams":1.3,"rate_g_s":1.0,"source":"scale","target_grams":6.0,"ts_mono":188.4,"ts_wall":1700000188.4,"type":"pour_progress"},"kind":"event","seq":218}
+{"actions":[],"kind":"actions","seq":218}
+{"event":{"grams":1.8,"source":"scale","ts_mono":189.0,"ts_wall":1700000189.0,"type":"weight_stable"},"kind":"event","seq":219}
 {"actions":[],"kind":"actions","seq":219}
-{"event":{"grams":5.6,"source":"scale","target_grams":6.0,"ts_mono":191.0,"ts_wall":1700000191.0,"type":"target_reached"},"kind":"event","seq":220}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. 5.6 grams, perfect.","type":"speak"},{"instruction_text":"Add 1 teaspoon table salt.","order":11,"step_id":"salt","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Add 6 grams of table salt. That's about 1 teaspoon.","type":"speak"},{"ingredient_id":"salt","ingredient_name":"table salt","tag_id":14,"type":"expect_container"}],"kind":"actions","seq":220}
-{"event":{"grams":5.9,"source":"scale","ts_mono":192.0,"ts_wall":1700000192.0,"type":"weight_stable"},"kind":"event","seq":221}
+{"event":{"eta_s":2.8,"grams":1.8,"rate_g_s":1.5,"source":"scale","target_grams":6.0,"ts_mono":189.0,"ts_wall":1700000189.0,"type":"pour_progress"},"kind":"event","seq":220}
+{"actions":[],"kind":"actions","seq":220}
+{"event":{"eta_s":1.7,"grams":2.9,"rate_g_s":1.8,"source":"scale","target_grams":6.0,"ts_mono":189.4,"ts_wall":1700000189.4,"type":"pour_progress"},"kind":"event","seq":221}
 {"actions":[],"kind":"actions","seq":221}
-{"event":{"grams":5.9,"source":"scale","ts_mono":193.0,"ts_wall":1700000193.0,"type":"weight_stable"},"kind":"event","seq":222}
+{"event":{"eta_s":0.8,"grams":4.0,"rate_g_s":2.5,"source":"scale","target_grams":6.0,"ts_mono":189.8,"ts_wall":1700000189.8,"type":"pour_progress"},"kind":"event","seq":222}
 {"actions":[],"kind":"actions","seq":222}
-{"event":{"grams":5.9,"source":"scale","ts_mono":194.0,"ts_wall":1700000194.0,"type":"weight_stable"},"kind":"event","seq":223}
-{"actions":[],"kind":"actions","seq":223}
-{"event":{"confidence":1.0,"label":"table salt","source":"vision","tag_id":14,"ts_mono":194.8,"ts_wall":1700000194.8,"type":"container_presented"},"kind":"event","seq":224}
-{"actions":[{"key":"pour","priority":30,"text":"That's the table salt. Pour it into the bowl.","type":"speak"},{"type":"tare"},{"target_grams":6.0,"tolerance_g":1.0,"type":"start_weight_tracking"}],"kind":"actions","seq":224}
-{"event":{"grams":0.1,"source":"scale","ts_mono":195.0,"ts_wall":1700000195.0,"type":"weight_stable"},"kind":"event","seq":225}
-{"actions":[],"kind":"actions","seq":225}
-{"event":{"eta_s":null,"grams":0.1,"rate_g_s":0.0,"source":"scale","target_grams":6.0,"ts_mono":195.0,"ts_wall":1700000195.0,"type":"pour_progress"},"kind":"event","seq":226}
+{"event":{"eta_s":0.5,"grams":4.9,"rate_g_s":2.1,"source":"scale","target_grams":6.0,"ts_mono":190.2,"ts_wall":1700000190.2,"type":"pour_progress"},"kind":"event","seq":223}
+{"actions":[{"key":"cue","priority":20,"text":"Nearly there.","type":"speak"}],"kind":"actions","seq":223}
+{"event":{"grams":5.6,"source":"scale","ts_mono":191.0,"ts_wall":1700000191.0,"type":"weight_stable"},"kind":"event","seq":224}
+{"actions":[],"kind":"actions","seq":224}
+{"event":{"grams":5.6,"source":"scale","target_grams":6.0,"ts_mono":191.0,"ts_wall":1700000191.0,"type":"target_reached"},"kind":"event","seq":225}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. 5.6 grams, perfect.","type":"speak"},{"instruction_text":"Add 1 teaspoon table salt.","order":11,"step_id":"salt","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Add 6 grams of table salt. That's about 1 teaspoon.","type":"speak"},{"ingredient_id":"salt","ingredient_name":"table salt","tag_id":14,"type":"expect_container"}],"kind":"actions","seq":225}
+{"event":{"grams":5.9,"source":"scale","ts_mono":192.0,"ts_wall":1700000192.0,"type":"weight_stable"},"kind":"event","seq":226}
 {"actions":[],"kind":"actions","seq":226}
-{"event":{"grams":-0.1,"source":"scale","ts_mono":196.0,"ts_wall":1700000196.0,"type":"weight_stable"},"kind":"event","seq":227}
+{"event":{"grams":5.9,"source":"scale","ts_mono":193.0,"ts_wall":1700000193.0,"type":"weight_stable"},"kind":"event","seq":227}
 {"actions":[],"kind":"actions","seq":227}
-{"event":{"eta_s":4.3,"grams":1.5,"rate_g_s":1.0,"source":"scale","target_grams":6.0,"ts_mono":196.4,"ts_wall":1700000196.4,"type":"pour_progress"},"kind":"event","seq":228}
+{"event":{"grams":5.9,"source":"scale","ts_mono":194.0,"ts_wall":1700000194.0,"type":"weight_stable"},"kind":"event","seq":228}
 {"actions":[],"kind":"actions","seq":228}
-{"event":{"grams":1.8,"source":"scale","ts_mono":197.0,"ts_wall":1700000197.0,"type":"weight_stable"},"kind":"event","seq":229}
+{"event":{"frames_seen":1,"ingredient":"table salt","marker_id":14,"source":"sim","ts_mono":194.0,"ts_wall":1700000194.0,"type":"ingredient_candidate_seen"},"kind":"event","seq":229}
 {"actions":[],"kind":"actions","seq":229}
-{"event":{"eta_s":2.2,"grams":2.2,"rate_g_s":1.7,"source":"scale","target_grams":6.0,"ts_mono":197.2,"ts_wall":1700000197.2,"type":"pour_progress"},"kind":"event","seq":230}
-{"actions":[],"kind":"actions","seq":230}
-{"event":{"eta_s":1.7,"grams":3.0,"rate_g_s":1.8,"source":"scale","target_grams":6.0,"ts_mono":197.6,"ts_wall":1700000197.6,"type":"pour_progress"},"kind":"event","seq":231}
+{"event":{"evidence":"simulated","frames_seen":5,"ingredient":"table salt","marker_id":14,"source":"sim","ts_mono":194.8,"ts_wall":1700000194.8,"type":"ingredient_confirmed"},"kind":"event","seq":230}
+{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":14},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"That's the table salt. Pour it into the bowl.","type":"speak"},{"type":"tare"},{"target_grams":6.0,"tolerance_g":1.0,"type":"start_weight_tracking"}],"kind":"actions","seq":230}
+{"event":{"grams":0.1,"source":"scale","ts_mono":195.0,"ts_wall":1700000195.0,"type":"weight_stable"},"kind":"event","seq":231}
 {"actions":[],"kind":"actions","seq":231}
-{"event":{"eta_s":0.8,"grams":4.0,"rate_g_s":2.4,"source":"scale","target_grams":6.0,"ts_mono":198.0,"ts_wall":1700000198.0,"type":"pour_progress"},"kind":"event","seq":232}
+{"event":{"eta_s":null,"grams":0.1,"rate_g_s":0.0,"source":"scale","target_grams":6.0,"ts_mono":195.0,"ts_wall":1700000195.0,"type":"pour_progress"},"kind":"event","seq":232}
 {"actions":[],"kind":"actions","seq":232}
-{"event":{"grams":4.5,"source":"scale","ts_mono":198.4,"ts_wall":1700000198.4,"type":"weight_stable"},"kind":"event","seq":233}
+{"event":{"grams":-0.1,"source":"scale","ts_mono":196.0,"ts_wall":1700000196.0,"type":"weight_stable"},"kind":"event","seq":233}
 {"actions":[],"kind":"actions","seq":233}
-{"event":{"eta_s":0.4,"grams":5.3,"rate_g_s":1.9,"source":"scale","target_grams":6.0,"ts_mono":198.6,"ts_wall":1700000198.6,"type":"pour_progress"},"kind":"event","seq":234}
-{"actions":[{"key":"cue","priority":20,"text":"Getting close.","type":"speak"}],"kind":"actions","seq":234}
-{"event":{"grams":5.8,"source":"scale","ts_mono":199.2,"ts_wall":1700000199.2,"type":"weight_stable"},"kind":"event","seq":235}
+{"event":{"eta_s":4.3,"grams":1.5,"rate_g_s":1.0,"source":"scale","target_grams":6.0,"ts_mono":196.4,"ts_wall":1700000196.4,"type":"pour_progress"},"kind":"event","seq":234}
+{"actions":[],"kind":"actions","seq":234}
+{"event":{"grams":1.8,"source":"scale","ts_mono":197.0,"ts_wall":1700000197.0,"type":"weight_stable"},"kind":"event","seq":235}
 {"actions":[],"kind":"actions","seq":235}
-{"event":{"grams":5.8,"source":"scale","target_grams":6.0,"ts_mono":199.2,"ts_wall":1700000199.2,"type":"target_reached"},"kind":"event","seq":236}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 5.8 grams, right on.","type":"speak"},{"instruction_text":"Mix on low until just combined.","order":12,"step_id":"combine","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Mix on low speed until the flour just disappears. Don't overmix.","type":"speak"},{"detector":null,"max_seconds":90.0,"min_seconds":20.0,"type":"start_mixing_detection"},{"kind":"internal","label":"mixing max","seconds":90.0,"timer_id":"mixmax:combine","type":"start_timer"}],"kind":"actions","seq":236}
-{"event":{"grams":6.2,"source":"scale","ts_mono":200.0,"ts_wall":1700000200.0,"type":"weight_stable"},"kind":"event","seq":237}
+{"event":{"eta_s":2.2,"grams":2.2,"rate_g_s":1.7,"source":"scale","target_grams":6.0,"ts_mono":197.2,"ts_wall":1700000197.2,"type":"pour_progress"},"kind":"event","seq":236}
+{"actions":[],"kind":"actions","seq":236}
+{"event":{"eta_s":1.7,"grams":3.0,"rate_g_s":1.8,"source":"scale","target_grams":6.0,"ts_mono":197.6,"ts_wall":1700000197.6,"type":"pour_progress"},"kind":"event","seq":237}
 {"actions":[],"kind":"actions","seq":237}
-{"event":{"grams":6.0,"source":"scale","ts_mono":201.0,"ts_wall":1700000201.0,"type":"weight_stable"},"kind":"event","seq":238}
+{"event":{"eta_s":0.8,"grams":4.0,"rate_g_s":2.4,"source":"scale","target_grams":6.0,"ts_mono":198.0,"ts_wall":1700000198.0,"type":"pour_progress"},"kind":"event","seq":238}
 {"actions":[],"kind":"actions","seq":238}
-{"event":{"grams":6.1,"source":"scale","ts_mono":202.0,"ts_wall":1700000202.0,"type":"weight_stable"},"kind":"event","seq":239}
+{"event":{"grams":4.5,"source":"scale","ts_mono":198.4,"ts_wall":1700000198.4,"type":"weight_stable"},"kind":"event","seq":239}
 {"actions":[],"kind":"actions","seq":239}
-{"event":{"source":"vision","ts_mono":202.6,"ts_wall":1700000202.6,"type":"mixing_started"},"kind":"event","seq":240}
-{"actions":[{"timer_id":"mixmax:combine","type":"cancel_timer"},{"kind":"internal","label":"mixing max","seconds":90.0,"timer_id":"mixmax:combine","type":"start_timer"}],"kind":"actions","seq":240}
-{"event":{"grams":6.0,"source":"scale","ts_mono":203.0,"ts_wall":1700000203.0,"type":"weight_stable"},"kind":"event","seq":241}
+{"event":{"eta_s":0.4,"grams":5.3,"rate_g_s":1.9,"source":"scale","target_grams":6.0,"ts_mono":198.6,"ts_wall":1700000198.6,"type":"pour_progress"},"kind":"event","seq":240}
+{"actions":[{"key":"cue","priority":20,"text":"Getting close.","type":"speak"}],"kind":"actions","seq":240}
+{"event":{"grams":5.8,"source":"scale","ts_mono":199.2,"ts_wall":1700000199.2,"type":"weight_stable"},"kind":"event","seq":241}
 {"actions":[],"kind":"actions","seq":241}
-{"event":{"grams":5.9,"source":"scale","ts_mono":204.0,"ts_wall":1700000204.0,"type":"weight_stable"},"kind":"event","seq":242}
-{"actions":[],"kind":"actions","seq":242}
-{"event":{"grams":6.0,"source":"scale","ts_mono":205.0,"ts_wall":1700000205.0,"type":"weight_stable"},"kind":"event","seq":243}
+{"event":{"grams":5.8,"source":"scale","target_grams":6.0,"ts_mono":199.2,"ts_wall":1700000199.2,"type":"target_reached"},"kind":"event","seq":242}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 5.8 grams, right on.","type":"speak"},{"instruction_text":"Mix on low until just combined.","order":12,"step_id":"combine","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Mix on low speed until the flour just disappears. Don't overmix.","type":"speak"},{"detector":null,"max_seconds":90.0,"min_seconds":20.0,"type":"start_mixing_detection"},{"kind":"internal","label":"mixing max","seconds":90.0,"timer_id":"mixmax:combine","type":"start_timer"}],"kind":"actions","seq":242}
+{"event":{"grams":6.2,"source":"scale","ts_mono":200.0,"ts_wall":1700000200.0,"type":"weight_stable"},"kind":"event","seq":243}
 {"actions":[],"kind":"actions","seq":243}
-{"event":{"grams":6.0,"source":"scale","ts_mono":206.0,"ts_wall":1700000206.0,"type":"weight_stable"},"kind":"event","seq":244}
+{"event":{"grams":6.0,"source":"scale","ts_mono":201.0,"ts_wall":1700000201.0,"type":"weight_stable"},"kind":"event","seq":244}
 {"actions":[],"kind":"actions","seq":244}
-{"event":{"grams":5.7,"source":"scale","ts_mono":207.0,"ts_wall":1700000207.0,"type":"weight_stable"},"kind":"event","seq":245}
+{"event":{"grams":6.1,"source":"scale","ts_mono":202.0,"ts_wall":1700000202.0,"type":"weight_stable"},"kind":"event","seq":245}
 {"actions":[],"kind":"actions","seq":245}
-{"event":{"grams":5.8,"source":"scale","ts_mono":208.0,"ts_wall":1700000208.0,"type":"weight_stable"},"kind":"event","seq":246}
-{"actions":[],"kind":"actions","seq":246}
-{"event":{"grams":6.0,"source":"scale","ts_mono":209.0,"ts_wall":1700000209.0,"type":"weight_stable"},"kind":"event","seq":247}
+{"event":{"source":"vision","ts_mono":202.6,"ts_wall":1700000202.6,"type":"mixing_started"},"kind":"event","seq":246}
+{"actions":[{"timer_id":"mixmax:combine","type":"cancel_timer"},{"kind":"internal","label":"mixing max","seconds":90.0,"timer_id":"mixmax:combine","type":"start_timer"}],"kind":"actions","seq":246}
+{"event":{"grams":6.0,"source":"scale","ts_mono":203.0,"ts_wall":1700000203.0,"type":"weight_stable"},"kind":"event","seq":247}
 {"actions":[],"kind":"actions","seq":247}
-{"event":{"grams":5.7,"source":"scale","ts_mono":210.0,"ts_wall":1700000210.0,"type":"weight_stable"},"kind":"event","seq":248}
+{"event":{"grams":5.9,"source":"scale","ts_mono":204.0,"ts_wall":1700000204.0,"type":"weight_stable"},"kind":"event","seq":248}
 {"actions":[],"kind":"actions","seq":248}
-{"event":{"grams":6.0,"source":"scale","ts_mono":211.0,"ts_wall":1700000211.0,"type":"weight_stable"},"kind":"event","seq":249}
+{"event":{"grams":6.0,"source":"scale","ts_mono":205.0,"ts_wall":1700000205.0,"type":"weight_stable"},"kind":"event","seq":249}
 {"actions":[],"kind":"actions","seq":249}
-{"event":{"grams":5.9,"source":"scale","ts_mono":212.0,"ts_wall":1700000212.0,"type":"weight_stable"},"kind":"event","seq":250}
+{"event":{"grams":6.0,"source":"scale","ts_mono":206.0,"ts_wall":1700000206.0,"type":"weight_stable"},"kind":"event","seq":250}
 {"actions":[],"kind":"actions","seq":250}
-{"event":{"grams":6.1,"source":"scale","ts_mono":213.0,"ts_wall":1700000213.0,"type":"weight_stable"},"kind":"event","seq":251}
+{"event":{"grams":5.7,"source":"scale","ts_mono":207.0,"ts_wall":1700000207.0,"type":"weight_stable"},"kind":"event","seq":251}
 {"actions":[],"kind":"actions","seq":251}
-{"event":{"grams":5.6,"source":"scale","ts_mono":214.0,"ts_wall":1700000214.0,"type":"weight_stable"},"kind":"event","seq":252}
+{"event":{"grams":5.8,"source":"scale","ts_mono":208.0,"ts_wall":1700000208.0,"type":"weight_stable"},"kind":"event","seq":252}
 {"actions":[],"kind":"actions","seq":252}
-{"event":{"grams":6.0,"source":"scale","ts_mono":215.0,"ts_wall":1700000215.0,"type":"weight_stable"},"kind":"event","seq":253}
+{"event":{"grams":6.0,"source":"scale","ts_mono":209.0,"ts_wall":1700000209.0,"type":"weight_stable"},"kind":"event","seq":253}
 {"actions":[],"kind":"actions","seq":253}
-{"event":{"grams":5.9,"source":"scale","ts_mono":216.0,"ts_wall":1700000216.0,"type":"weight_stable"},"kind":"event","seq":254}
+{"event":{"grams":5.7,"source":"scale","ts_mono":210.0,"ts_wall":1700000210.0,"type":"weight_stable"},"kind":"event","seq":254}
 {"actions":[],"kind":"actions","seq":254}
-{"event":{"grams":6.0,"source":"scale","ts_mono":217.0,"ts_wall":1700000217.0,"type":"weight_stable"},"kind":"event","seq":255}
+{"event":{"grams":6.0,"source":"scale","ts_mono":211.0,"ts_wall":1700000211.0,"type":"weight_stable"},"kind":"event","seq":255}
 {"actions":[],"kind":"actions","seq":255}
-{"event":{"grams":5.9,"source":"scale","ts_mono":218.0,"ts_wall":1700000218.0,"type":"weight_stable"},"kind":"event","seq":256}
+{"event":{"grams":5.9,"source":"scale","ts_mono":212.0,"ts_wall":1700000212.0,"type":"weight_stable"},"kind":"event","seq":256}
 {"actions":[],"kind":"actions","seq":256}
-{"event":{"grams":5.9,"source":"scale","ts_mono":219.0,"ts_wall":1700000219.0,"type":"weight_stable"},"kind":"event","seq":257}
+{"event":{"grams":6.1,"source":"scale","ts_mono":213.0,"ts_wall":1700000213.0,"type":"weight_stable"},"kind":"event","seq":257}
 {"actions":[],"kind":"actions","seq":257}
-{"event":{"grams":6.1,"source":"scale","ts_mono":220.0,"ts_wall":1700000220.0,"type":"weight_stable"},"kind":"event","seq":258}
+{"event":{"grams":5.6,"source":"scale","ts_mono":214.0,"ts_wall":1700000214.0,"type":"weight_stable"},"kind":"event","seq":258}
 {"actions":[],"kind":"actions","seq":258}
-{"event":{"grams":6.2,"source":"scale","ts_mono":221.0,"ts_wall":1700000221.0,"type":"weight_stable"},"kind":"event","seq":259}
+{"event":{"grams":6.0,"source":"scale","ts_mono":215.0,"ts_wall":1700000215.0,"type":"weight_stable"},"kind":"event","seq":259}
 {"actions":[],"kind":"actions","seq":259}
-{"event":{"grams":5.9,"source":"scale","ts_mono":222.0,"ts_wall":1700000222.0,"type":"weight_stable"},"kind":"event","seq":260}
+{"event":{"grams":5.9,"source":"scale","ts_mono":216.0,"ts_wall":1700000216.0,"type":"weight_stable"},"kind":"event","seq":260}
 {"actions":[],"kind":"actions","seq":260}
-{"event":{"score":0.93,"source":"vision","ts_mono":222.8,"ts_wall":1700000222.8,"type":"mixing_plateau"},"kind":"event","seq":261}
+{"event":{"grams":6.0,"source":"scale","ts_mono":217.0,"ts_wall":1700000217.0,"type":"weight_stable"},"kind":"event","seq":261}
 {"actions":[],"kind":"actions","seq":261}
-{"event":{"grams":6.0,"source":"scale","ts_mono":223.0,"ts_wall":1700000223.0,"type":"weight_stable"},"kind":"event","seq":262}
+{"event":{"grams":5.9,"source":"scale","ts_mono":218.0,"ts_wall":1700000218.0,"type":"weight_stable"},"kind":"event","seq":262}
 {"actions":[],"kind":"actions","seq":262}
-{"event":{"grams":5.9,"source":"scale","ts_mono":224.0,"ts_wall":1700000224.0,"type":"weight_stable"},"kind":"event","seq":263}
+{"event":{"grams":5.9,"source":"scale","ts_mono":219.0,"ts_wall":1700000219.0,"type":"weight_stable"},"kind":"event","seq":263}
 {"actions":[],"kind":"actions","seq":263}
-{"event":{"grams":5.5,"source":"scale","ts_mono":225.0,"ts_wall":1700000225.0,"type":"weight_stable"},"kind":"event","seq":264}
+{"event":{"grams":6.1,"source":"scale","ts_mono":220.0,"ts_wall":1700000220.0,"type":"weight_stable"},"kind":"event","seq":264}
 {"actions":[],"kind":"actions","seq":264}
-{"event":{"confidence":0.95,"source":"vision","ts_mono":225.8,"ts_wall":1700000225.8,"type":"mixing_done"},"kind":"event","seq":265}
-{"actions":[{"code":"mixing_detected","data":{"confidence":0.95},"message":"Vision heuristic reported mixing done","type":"log_note"},{"timer_id":"mixmax:combine","type":"cancel_timer"},{"type":"stop_mixing_detection"},{"key":"mix_stop","priority":30,"text":"That's well mixed. Stop there.","type":"speak"},{"instruction_text":"Add 2 cups (one 12 oz bag) chocolate chips.","order":13,"step_id":"chips","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Add the semisweet chocolate chips: 340 grams, which is about a whole bag.","type":"speak"},{"ingredient_id":"chocolate_chips","ingredient_name":"semisweet chocolate chips","tag_id":15,"type":"expect_container"}],"kind":"actions","seq":265}
-{"event":{"grams":6.1,"source":"scale","ts_mono":226.0,"ts_wall":1700000226.0,"type":"weight_stable"},"kind":"event","seq":266}
+{"event":{"grams":6.2,"source":"scale","ts_mono":221.0,"ts_wall":1700000221.0,"type":"weight_stable"},"kind":"event","seq":265}
+{"actions":[],"kind":"actions","seq":265}
+{"event":{"grams":5.9,"source":"scale","ts_mono":222.0,"ts_wall":1700000222.0,"type":"weight_stable"},"kind":"event","seq":266}
 {"actions":[],"kind":"actions","seq":266}
-{"event":{"grams":6.0,"source":"scale","ts_mono":227.0,"ts_wall":1700000227.0,"type":"weight_stable"},"kind":"event","seq":267}
+{"event":{"score":0.93,"source":"vision","ts_mono":222.8,"ts_wall":1700000222.8,"type":"mixing_plateau"},"kind":"event","seq":267}
 {"actions":[],"kind":"actions","seq":267}
-{"event":{"grams":6.1,"source":"scale","ts_mono":228.0,"ts_wall":1700000228.0,"type":"weight_stable"},"kind":"event","seq":268}
+{"event":{"grams":6.0,"source":"scale","ts_mono":223.0,"ts_wall":1700000223.0,"type":"weight_stable"},"kind":"event","seq":268}
 {"actions":[],"kind":"actions","seq":268}
-{"event":{"grams":5.9,"source":"scale","ts_mono":229.0,"ts_wall":1700000229.0,"type":"weight_stable"},"kind":"event","seq":269}
+{"event":{"grams":5.9,"source":"scale","ts_mono":224.0,"ts_wall":1700000224.0,"type":"weight_stable"},"kind":"event","seq":269}
 {"actions":[],"kind":"actions","seq":269}
-{"event":{"grams":5.8,"source":"scale","ts_mono":230.0,"ts_wall":1700000230.0,"type":"weight_stable"},"kind":"event","seq":270}
+{"event":{"grams":5.5,"source":"scale","ts_mono":225.0,"ts_wall":1700000225.0,"type":"weight_stable"},"kind":"event","seq":270}
 {"actions":[],"kind":"actions","seq":270}
-{"event":{"grams":5.9,"source":"scale","ts_mono":231.0,"ts_wall":1700000231.0,"type":"weight_stable"},"kind":"event","seq":271}
-{"actions":[],"kind":"actions","seq":271}
-{"event":{"grams":5.8,"source":"scale","ts_mono":232.0,"ts_wall":1700000232.0,"type":"weight_stable"},"kind":"event","seq":272}
+{"event":{"confidence":0.95,"source":"vision","ts_mono":225.8,"ts_wall":1700000225.8,"type":"mixing_done"},"kind":"event","seq":271}
+{"actions":[{"code":"mixing_detected","data":{"confidence":0.95},"message":"Vision heuristic reported mixing done","type":"log_note"},{"timer_id":"mixmax:combine","type":"cancel_timer"},{"type":"stop_mixing_detection"},{"key":"mix_stop","priority":30,"text":"That's well mixed. Stop there.","type":"speak"},{"instruction_text":"Add 2 cups (one 12 oz bag) chocolate chips.","order":13,"step_id":"chips","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Add the semisweet chocolate chips: 340 grams, which is about a whole bag.","type":"speak"},{"ingredient_id":"chocolate_chips","ingredient_name":"semisweet chocolate chips","tag_id":15,"type":"expect_container"}],"kind":"actions","seq":271}
+{"event":{"grams":6.1,"source":"scale","ts_mono":226.0,"ts_wall":1700000226.0,"type":"weight_stable"},"kind":"event","seq":272}
 {"actions":[],"kind":"actions","seq":272}
-{"event":{"confidence":1.0,"label":"semisweet chocolate chips","source":"vision","tag_id":15,"ts_mono":232.8,"ts_wall":1700000232.8,"type":"container_presented"},"kind":"event","seq":273}
-{"actions":[{"key":"pour","priority":30,"text":"Great, the semisweet chocolate chips. Pour it into the bowl now.","type":"speak"},{"type":"tare"},{"target_grams":340.0,"tolerance_g":17.0,"type":"start_weight_tracking"}],"kind":"actions","seq":273}
-{"event":{"grams":-0.1,"source":"scale","ts_mono":233.0,"ts_wall":1700000233.0,"type":"weight_stable"},"kind":"event","seq":274}
+{"event":{"grams":6.0,"source":"scale","ts_mono":227.0,"ts_wall":1700000227.0,"type":"weight_stable"},"kind":"event","seq":273}
+{"actions":[],"kind":"actions","seq":273}
+{"event":{"grams":6.1,"source":"scale","ts_mono":228.0,"ts_wall":1700000228.0,"type":"weight_stable"},"kind":"event","seq":274}
 {"actions":[],"kind":"actions","seq":274}
-{"event":{"eta_s":null,"grams":-0.1,"rate_g_s":0.0,"source":"scale","target_grams":340.0,"ts_mono":233.0,"ts_wall":1700000233.0,"type":"pour_progress"},"kind":"event","seq":275}
+{"event":{"grams":5.9,"source":"scale","ts_mono":229.0,"ts_wall":1700000229.0,"type":"weight_stable"},"kind":"event","seq":275}
 {"actions":[],"kind":"actions","seq":275}
-{"event":{"eta_s":90.3,"grams":5.0,"rate_g_s":3.7,"source":"scale","target_grams":340.0,"ts_mono":234.0,"ts_wall":1700000234.0,"type":"pour_progress"},"kind":"event","seq":276}
+{"event":{"grams":5.8,"source":"scale","ts_mono":230.0,"ts_wall":1700000230.0,"type":"weight_stable"},"kind":"event","seq":276}
 {"actions":[],"kind":"actions","seq":276}
-{"event":{"eta_s":12.6,"grams":25.2,"rate_g_s":25.1,"source":"scale","target_grams":340.0,"ts_mono":234.4,"ts_wall":1700000234.4,"type":"pour_progress"},"kind":"event","seq":277}
+{"event":{"grams":5.9,"source":"scale","ts_mono":231.0,"ts_wall":1700000231.0,"type":"weight_stable"},"kind":"event","seq":277}
 {"actions":[],"kind":"actions","seq":277}
-{"event":{"eta_s":6.4,"grams":45.1,"rate_g_s":46.4,"source":"scale","target_grams":340.0,"ts_mono":234.8,"ts_wall":1700000234.8,"type":"pour_progress"},"kind":"event","seq":278}
+{"event":{"grams":5.8,"source":"scale","ts_mono":232.0,"ts_wall":1700000232.0,"type":"weight_stable"},"kind":"event","seq":278}
 {"actions":[],"kind":"actions","seq":278}
-{"event":{"eta_s":5.5,"grams":65.0,"rate_g_s":50.0,"source":"scale","target_grams":340.0,"ts_mono":235.2,"ts_wall":1700000235.2,"type":"pour_progress"},"kind":"event","seq":279}
+{"event":{"frames_seen":1,"ingredient":"semisweet chocolate chips","marker_id":15,"source":"sim","ts_mono":232.0,"ts_wall":1700000232.0,"type":"ingredient_candidate_seen"},"kind":"event","seq":279}
 {"actions":[],"kind":"actions","seq":279}
-{"event":{"eta_s":5.1,"grams":85.2,"rate_g_s":50.0,"source":"scale","target_grams":340.0,"ts_mono":235.6,"ts_wall":1700000235.6,"type":"pour_progress"},"kind":"event","seq":280}
-{"actions":[],"kind":"actions","seq":280}
-{"event":{"eta_s":4.7,"grams":105.4,"rate_g_s":50.1,"source":"scale","target_grams":340.0,"ts_mono":236.0,"ts_wall":1700000236.0,"type":"pour_progress"},"kind":"event","seq":281}
+{"event":{"evidence":"simulated","frames_seen":5,"ingredient":"semisweet chocolate chips","marker_id":15,"source":"sim","ts_mono":232.8,"ts_wall":1700000232.8,"type":"ingredient_confirmed"},"kind":"event","seq":280}
+{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":15},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"Great, the semisweet chocolate chips. Pour it into the bowl now.","type":"speak"},{"type":"tare"},{"target_grams":340.0,"tolerance_g":17.0,"type":"start_weight_tracking"}],"kind":"actions","seq":280}
+{"event":{"grams":-0.1,"source":"scale","ts_mono":233.0,"ts_wall":1700000233.0,"type":"weight_stable"},"kind":"event","seq":281}
 {"actions":[],"kind":"actions","seq":281}
-{"event":{"eta_s":4.3,"grams":125.3,"rate_g_s":50.4,"source":"scale","target_grams":340.0,"ts_mono":236.4,"ts_wall":1700000236.4,"type":"pour_progress"},"kind":"event","seq":282}
+{"event":{"eta_s":null,"grams":-0.1,"rate_g_s":0.0,"source":"scale","target_grams":340.0,"ts_mono":233.0,"ts_wall":1700000233.0,"type":"pour_progress"},"kind":"event","seq":282}
 {"actions":[],"kind":"actions","seq":282}
-{"event":{"eta_s":3.9,"grams":144.8,"rate_g_s":49.7,"source":"scale","target_grams":340.0,"ts_mono":236.8,"ts_wall":1700000236.8,"type":"pour_progress"},"kind":"event","seq":283}
+{"event":{"eta_s":90.3,"grams":5.0,"rate_g_s":3.7,"source":"scale","target_grams":340.0,"ts_mono":234.0,"ts_wall":1700000234.0,"type":"pour_progress"},"kind":"event","seq":283}
 {"actions":[],"kind":"actions","seq":283}
-{"event":{"eta_s":3.5,"grams":165.0,"rate_g_s":49.5,"source":"scale","target_grams":340.0,"ts_mono":237.2,"ts_wall":1700000237.2,"type":"pour_progress"},"kind":"event","seq":284}
+{"event":{"eta_s":12.6,"grams":25.2,"rate_g_s":25.1,"source":"scale","target_grams":340.0,"ts_mono":234.4,"ts_wall":1700000234.4,"type":"pour_progress"},"kind":"event","seq":284}
 {"actions":[],"kind":"actions","seq":284}
-{"event":{"eta_s":3.1,"grams":185.2,"rate_g_s":50.3,"source":"scale","target_grams":340.0,"ts_mono":237.6,"ts_wall":1700000237.6,"type":"pour_progress"},"kind":"event","seq":285}
+{"event":{"eta_s":6.4,"grams":45.1,"rate_g_s":46.4,"source":"scale","target_grams":340.0,"ts_mono":234.8,"ts_wall":1700000234.8,"type":"pour_progress"},"kind":"event","seq":285}
 {"actions":[],"kind":"actions","seq":285}
-{"event":{"eta_s":2.7,"grams":204.8,"rate_g_s":49.9,"source":"scale","target_grams":340.0,"ts_mono":238.0,"ts_wall":1700000238.0,"type":"pour_progress"},"kind":"event","seq":286}
+{"event":{"eta_s":5.5,"grams":65.0,"rate_g_s":50.0,"source":"scale","target_grams":340.0,"ts_mono":235.2,"ts_wall":1700000235.2,"type":"pour_progress"},"kind":"event","seq":286}
 {"actions":[],"kind":"actions","seq":286}
-{"event":{"eta_s":2.3,"grams":224.8,"rate_g_s":49.3,"source":"scale","target_grams":340.0,"ts_mono":238.4,"ts_wall":1700000238.4,"type":"pour_progress"},"kind":"event","seq":287}
+{"event":{"eta_s":5.1,"grams":85.2,"rate_g_s":50.0,"source":"scale","target_grams":340.0,"ts_mono":235.6,"ts_wall":1700000235.6,"type":"pour_progress"},"kind":"event","seq":287}
 {"actions":[],"kind":"actions","seq":287}
-{"event":{"eta_s":1.9,"grams":244.8,"rate_g_s":49.6,"source":"scale","target_grams":340.0,"ts_mono":238.8,"ts_wall":1700000238.8,"type":"pour_progress"},"kind":"event","seq":288}
+{"event":{"eta_s":4.7,"grams":105.4,"rate_g_s":50.1,"source":"scale","target_grams":340.0,"ts_mono":236.0,"ts_wall":1700000236.0,"type":"pour_progress"},"kind":"event","seq":288}
 {"actions":[],"kind":"actions","seq":288}
-{"event":{"eta_s":1.5,"grams":265.2,"rate_g_s":50.5,"source":"scale","target_grams":340.0,"ts_mono":239.2,"ts_wall":1700000239.2,"type":"pour_progress"},"kind":"event","seq":289}
+{"event":{"eta_s":4.3,"grams":125.3,"rate_g_s":50.4,"source":"scale","target_grams":340.0,"ts_mono":236.4,"ts_wall":1700000236.4,"type":"pour_progress"},"kind":"event","seq":289}
 {"actions":[],"kind":"actions","seq":289}
-{"event":{"eta_s":1.1,"grams":285.4,"rate_g_s":50.2,"source":"scale","target_grams":340.0,"ts_mono":239.6,"ts_wall":1700000239.6,"type":"pour_progress"},"kind":"event","seq":290}
-{"actions":[{"key":"cue","priority":20,"text":"Almost there.","type":"speak"}],"kind":"actions","seq":290}
-{"event":{"eta_s":0.7,"grams":305.2,"rate_g_s":49.6,"source":"scale","target_grams":340.0,"ts_mono":240.0,"ts_wall":1700000240.0,"type":"pour_progress"},"kind":"event","seq":291}
+{"event":{"eta_s":3.9,"grams":144.8,"rate_g_s":49.7,"source":"scale","target_grams":340.0,"ts_mono":236.8,"ts_wall":1700000236.8,"type":"pour_progress"},"kind":"event","seq":290}
+{"actions":[],"kind":"actions","seq":290}
+{"event":{"eta_s":3.5,"grams":165.0,"rate_g_s":49.5,"source":"scale","target_grams":340.0,"ts_mono":237.2,"ts_wall":1700000237.2,"type":"pour_progress"},"kind":"event","seq":291}
 {"actions":[],"kind":"actions","seq":291}
-{"event":{"eta_s":0.3,"grams":325.3,"rate_g_s":49.9,"source":"scale","target_grams":340.0,"ts_mono":240.4,"ts_wall":1700000240.4,"type":"pour_progress"},"kind":"event","seq":292}
-{"actions":[{"key":"cue","priority":20,"text":"Just a touch more.","type":"speak"}],"kind":"actions","seq":292}
-{"event":{"eta_s":0.0,"grams":339.8,"rate_g_s":46.1,"source":"scale","target_grams":340.0,"ts_mono":240.8,"ts_wall":1700000240.8,"type":"pour_progress"},"kind":"event","seq":293}
+{"event":{"eta_s":3.1,"grams":185.2,"rate_g_s":50.3,"source":"scale","target_grams":340.0,"ts_mono":237.6,"ts_wall":1700000237.6,"type":"pour_progress"},"kind":"event","seq":292}
+{"actions":[],"kind":"actions","seq":292}
+{"event":{"eta_s":2.7,"grams":204.8,"rate_g_s":49.9,"source":"scale","target_grams":340.0,"ts_mono":238.0,"ts_wall":1700000238.0,"type":"pour_progress"},"kind":"event","seq":293}
 {"actions":[],"kind":"actions","seq":293}
-{"event":{"grams":339.9,"source":"scale","ts_mono":241.4,"ts_wall":1700000241.4,"type":"weight_stable"},"kind":"event","seq":294}
+{"event":{"eta_s":2.3,"grams":224.8,"rate_g_s":49.3,"source":"scale","target_grams":340.0,"ts_mono":238.4,"ts_wall":1700000238.4,"type":"pour_progress"},"kind":"event","seq":294}
 {"actions":[],"kind":"actions","seq":294}
-{"event":{"grams":339.9,"source":"scale","target_grams":340.0,"ts_mono":241.4,"ts_wall":1700000241.4,"type":"target_reached"},"kind":"event","seq":295}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 340 grams.","type":"speak"},{"instruction_text":"Stir in the chips by hand.","order":14,"step_id":"fold","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Stir the chips in with a spatula until they're evenly spread.","type":"speak"},{"detector":null,"max_seconds":60.0,"min_seconds":10.0,"type":"start_mixing_detection"},{"kind":"internal","label":"mixing max","seconds":60.0,"timer_id":"mixmax:fold","type":"start_timer"}],"kind":"actions","seq":295}
-{"event":{"grams":340.0,"source":"scale","ts_mono":242.0,"ts_wall":1700000242.0,"type":"weight_stable"},"kind":"event","seq":296}
+{"event":{"eta_s":1.9,"grams":244.8,"rate_g_s":49.6,"source":"scale","target_grams":340.0,"ts_mono":238.8,"ts_wall":1700000238.8,"type":"pour_progress"},"kind":"event","seq":295}
+{"actions":[],"kind":"actions","seq":295}
+{"event":{"eta_s":1.5,"grams":265.2,"rate_g_s":50.5,"source":"scale","target_grams":340.0,"ts_mono":239.2,"ts_wall":1700000239.2,"type":"pour_progress"},"kind":"event","seq":296}
 {"actions":[],"kind":"actions","seq":296}
-{"event":{"source":"vision","ts_mono":242.2,"ts_wall":1700000242.2,"type":"mixing_started"},"kind":"event","seq":297}
-{"actions":[{"timer_id":"mixmax:fold","type":"cancel_timer"},{"kind":"internal","label":"mixing max","seconds":60.0,"timer_id":"mixmax:fold","type":"start_timer"}],"kind":"actions","seq":297}
-{"event":{"grams":340.3,"source":"scale","ts_mono":243.0,"ts_wall":1700000243.0,"type":"weight_stable"},"kind":"event","seq":298}
+{"event":{"eta_s":1.1,"grams":285.4,"rate_g_s":50.2,"source":"scale","target_grams":340.0,"ts_mono":239.6,"ts_wall":1700000239.6,"type":"pour_progress"},"kind":"event","seq":297}
+{"actions":[{"key":"cue","priority":20,"text":"Almost there.","type":"speak"}],"kind":"actions","seq":297}
+{"event":{"eta_s":0.7,"grams":305.2,"rate_g_s":49.6,"source":"scale","target_grams":340.0,"ts_mono":240.0,"ts_wall":1700000240.0,"type":"pour_progress"},"kind":"event","seq":298}
 {"actions":[],"kind":"actions","seq":298}
-{"event":{"grams":340.3,"source":"scale","ts_mono":244.0,"ts_wall":1700000244.0,"type":"weight_stable"},"kind":"event","seq":299}
-{"actions":[],"kind":"actions","seq":299}
-{"event":{"grams":340.1,"source":"scale","ts_mono":245.0,"ts_wall":1700000245.0,"type":"weight_stable"},"kind":"event","seq":300}
+{"event":{"eta_s":0.3,"grams":325.3,"rate_g_s":49.9,"source":"scale","target_grams":340.0,"ts_mono":240.4,"ts_wall":1700000240.4,"type":"pour_progress"},"kind":"event","seq":299}
+{"actions":[{"key":"cue","priority":20,"text":"Just a touch more.","type":"speak"}],"kind":"actions","seq":299}
+{"event":{"eta_s":0.0,"grams":339.8,"rate_g_s":46.1,"source":"scale","target_grams":340.0,"ts_mono":240.8,"ts_wall":1700000240.8,"type":"pour_progress"},"kind":"event","seq":300}
 {"actions":[],"kind":"actions","seq":300}
-{"event":{"grams":340.2,"source":"scale","ts_mono":246.0,"ts_wall":1700000246.0,"type":"weight_stable"},"kind":"event","seq":301}
+{"event":{"grams":339.9,"source":"scale","ts_mono":241.4,"ts_wall":1700000241.4,"type":"weight_stable"},"kind":"event","seq":301}
 {"actions":[],"kind":"actions","seq":301}
-{"event":{"grams":340.0,"source":"scale","ts_mono":247.0,"ts_wall":1700000247.0,"type":"weight_stable"},"kind":"event","seq":302}
-{"actions":[],"kind":"actions","seq":302}
-{"event":{"grams":340.2,"source":"scale","ts_mono":248.0,"ts_wall":1700000248.0,"type":"weight_stable"},"kind":"event","seq":303}
+{"event":{"grams":339.9,"source":"scale","target_grams":340.0,"ts_mono":241.4,"ts_wall":1700000241.4,"type":"target_reached"},"kind":"event","seq":302}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 340 grams.","type":"speak"},{"instruction_text":"Stir in the chips by hand.","order":14,"step_id":"fold","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Stir the chips in with a spatula until they're evenly spread.","type":"speak"},{"detector":null,"max_seconds":60.0,"min_seconds":10.0,"type":"start_mixing_detection"},{"kind":"internal","label":"mixing max","seconds":60.0,"timer_id":"mixmax:fold","type":"start_timer"}],"kind":"actions","seq":302}
+{"event":{"grams":340.0,"source":"scale","ts_mono":242.0,"ts_wall":1700000242.0,"type":"weight_stable"},"kind":"event","seq":303}
 {"actions":[],"kind":"actions","seq":303}
-{"event":{"grams":340.2,"source":"scale","ts_mono":249.0,"ts_wall":1700000249.0,"type":"weight_stable"},"kind":"event","seq":304}
-{"actions":[],"kind":"actions","seq":304}
-{"event":{"grams":340.1,"source":"scale","ts_mono":250.0,"ts_wall":1700000250.0,"type":"weight_stable"},"kind":"event","seq":305}
+{"event":{"source":"vision","ts_mono":242.2,"ts_wall":1700000242.2,"type":"mixing_started"},"kind":"event","seq":304}
+{"actions":[{"timer_id":"mixmax:fold","type":"cancel_timer"},{"kind":"internal","label":"mixing max","seconds":60.0,"timer_id":"mixmax:fold","type":"start_timer"}],"kind":"actions","seq":304}
+{"event":{"grams":340.3,"source":"scale","ts_mono":243.0,"ts_wall":1700000243.0,"type":"weight_stable"},"kind":"event","seq":305}
 {"actions":[],"kind":"actions","seq":305}
-{"event":{"grams":340.1,"source":"scale","ts_mono":251.0,"ts_wall":1700000251.0,"type":"weight_stable"},"kind":"event","seq":306}
+{"event":{"grams":340.3,"source":"scale","ts_mono":244.0,"ts_wall":1700000244.0,"type":"weight_stable"},"kind":"event","seq":306}
 {"actions":[],"kind":"actions","seq":306}
-{"event":{"grams":340.2,"source":"scale","ts_mono":252.0,"ts_wall":1700000252.0,"type":"weight_stable"},"kind":"event","seq":307}
+{"event":{"grams":340.1,"source":"scale","ts_mono":245.0,"ts_wall":1700000245.0,"type":"weight_stable"},"kind":"event","seq":307}
 {"actions":[],"kind":"actions","seq":307}
-{"event":{"grams":340.2,"source":"scale","ts_mono":253.0,"ts_wall":1700000253.0,"type":"weight_stable"},"kind":"event","seq":308}
+{"event":{"grams":340.2,"source":"scale","ts_mono":246.0,"ts_wall":1700000246.0,"type":"weight_stable"},"kind":"event","seq":308}
 {"actions":[],"kind":"actions","seq":308}
-{"event":{"grams":340.1,"source":"scale","ts_mono":254.0,"ts_wall":1700000254.0,"type":"weight_stable"},"kind":"event","seq":309}
+{"event":{"grams":340.0,"source":"scale","ts_mono":247.0,"ts_wall":1700000247.0,"type":"weight_stable"},"kind":"event","seq":309}
 {"actions":[],"kind":"actions","seq":309}
-{"event":{"grams":340.2,"source":"scale","ts_mono":255.0,"ts_wall":1700000255.0,"type":"weight_stable"},"kind":"event","seq":310}
+{"event":{"grams":340.2,"source":"scale","ts_mono":248.0,"ts_wall":1700000248.0,"type":"weight_stable"},"kind":"event","seq":310}
 {"actions":[],"kind":"actions","seq":310}
-{"event":{"grams":340.2,"source":"scale","ts_mono":256.0,"ts_wall":1700000256.0,"type":"weight_stable"},"kind":"event","seq":311}
+{"event":{"grams":340.2,"source":"scale","ts_mono":249.0,"ts_wall":1700000249.0,"type":"weight_stable"},"kind":"event","seq":311}
 {"actions":[],"kind":"actions","seq":311}
-{"event":{"score":0.949,"source":"vision","ts_mono":258.4,"ts_wall":1700000258.4,"type":"mixing_plateau"},"kind":"event","seq":312}
+{"event":{"grams":340.1,"source":"scale","ts_mono":250.0,"ts_wall":1700000250.0,"type":"weight_stable"},"kind":"event","seq":312}
 {"actions":[],"kind":"actions","seq":312}
-{"event":{"confidence":0.95,"source":"vision","ts_mono":261.4,"ts_wall":1700000261.4,"type":"mixing_done"},"kind":"event","seq":313}
-{"actions":[{"code":"mixing_detected","data":{"confidence":0.95},"message":"Vision heuristic reported mixing done","type":"log_note"},{"timer_id":"mixmax:fold","type":"cancel_timer"},{"type":"stop_mixing_detection"},{"key":"mix_stop","priority":30,"text":"That looks well mixed. You can stop.","type":"speak"},{"instruction_text":"Drop rounded tablespoons of dough onto ungreased baking sheets, about 2 inches apart.","order":15,"step_id":"scoop","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Scoop rounded tablespoons of dough onto ungreased baking sheets, about 2 inches apart. Say done when the tray is ready.","type":"speak"}],"kind":"actions","seq":313}
-{"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":265.0,"ts_wall":1700000265.0,"type":"voice_command","value":null},"kind":"event","seq":314}
-{"actions":[{"instruction_text":"Bake 9 to 11 minutes, until golden brown.","order":16,"step_id":"bake","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Into the oven. I'll time 10 minutes. Look for golden brown edges.","type":"speak"},{"kind":"step","label":"Cookies","seconds":600.0,"timer_id":"step:bake","type":"start_timer"}],"kind":"actions","seq":314}
-{"event":{"label":"Oven preheat","source":"timer","timer_id":"oven_preheat","ts_mono":600.6,"ts_wall":1700000600.6,"type":"timer_fired"},"kind":"event","seq":315}
-{"actions":[{"key":"timer_fired","priority":50,"text":"Oven preheat timer is done!","type":"speak"},{"key":"reminder","priority":30,"text":"Back to step 16. Into the oven. I'll time 10 minutes. Look for golden brown edges.","type":"speak"}],"kind":"actions","seq":315}
-{"event":{"label":"Cookies","source":"timer","timer_id":"step:bake","ts_mono":865.0,"ts_wall":1700000865.0,"type":"timer_fired"},"kind":"event","seq":316}
-{"actions":[{"key":"timer_fired","priority":50,"text":"Cookies timer is done!","type":"speak"},{"instruction_text":"Cool on the baking sheets for 2 minutes.","order":17,"step_id":"cool","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Take the tray out and let the cookies rest on the sheet for 2 minutes.","type":"speak"},{"kind":"step","label":"Cooling","seconds":120.0,"timer_id":"step:cool","type":"start_timer"}],"kind":"actions","seq":316}
-{"event":{"label":"Cooling","source":"timer","timer_id":"step:cool","ts_mono":985.0,"ts_wall":1700000985.0,"type":"timer_fired"},"kind":"event","seq":317}
-{"actions":[{"key":"timer_fired","priority":50,"text":"Cooling timer is done!","type":"speak"},{"instruction_text":"Move to wire racks to cool completely.","order":18,"step_id":"rack","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Move the cookies to a wire rack to cool completely. Say done when you're finished.","type":"speak"}],"kind":"actions","seq":317}
-{"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":1010.0,"ts_wall":1700001010.0,"type":"voice_command","value":null},"kind":"event","seq":318}
-{"actions":[{"key":"finished","priority":30,"text":"That's the last step. Enjoy your Chocolate Chip Cookies!","type":"speak"},{"reason":"completed","type":"end_session"}],"kind":"actions","seq":318}
+{"event":{"grams":340.1,"source":"scale","ts_mono":251.0,"ts_wall":1700000251.0,"type":"weight_stable"},"kind":"event","seq":313}
+{"actions":[],"kind":"actions","seq":313}
+{"event":{"grams":340.2,"source":"scale","ts_mono":252.0,"ts_wall":1700000252.0,"type":"weight_stable"},"kind":"event","seq":314}
+{"actions":[],"kind":"actions","seq":314}
+{"event":{"grams":340.2,"source":"scale","ts_mono":253.0,"ts_wall":1700000253.0,"type":"weight_stable"},"kind":"event","seq":315}
+{"actions":[],"kind":"actions","seq":315}
+{"event":{"grams":340.1,"source":"scale","ts_mono":254.0,"ts_wall":1700000254.0,"type":"weight_stable"},"kind":"event","seq":316}
+{"actions":[],"kind":"actions","seq":316}
+{"event":{"grams":340.2,"source":"scale","ts_mono":255.0,"ts_wall":1700000255.0,"type":"weight_stable"},"kind":"event","seq":317}
+{"actions":[],"kind":"actions","seq":317}
+{"event":{"grams":340.2,"source":"scale","ts_mono":256.0,"ts_wall":1700000256.0,"type":"weight_stable"},"kind":"event","seq":318}
+{"actions":[],"kind":"actions","seq":318}
+{"event":{"score":0.949,"source":"vision","ts_mono":258.4,"ts_wall":1700000258.4,"type":"mixing_plateau"},"kind":"event","seq":319}
+{"actions":[],"kind":"actions","seq":319}
+{"event":{"confidence":0.95,"source":"vision","ts_mono":261.4,"ts_wall":1700000261.4,"type":"mixing_done"},"kind":"event","seq":320}
+{"actions":[{"code":"mixing_detected","data":{"confidence":0.95},"message":"Vision heuristic reported mixing done","type":"log_note"},{"timer_id":"mixmax:fold","type":"cancel_timer"},{"type":"stop_mixing_detection"},{"key":"mix_stop","priority":30,"text":"That looks well mixed. You can stop.","type":"speak"},{"instruction_text":"Drop rounded tablespoons of dough onto ungreased baking sheets, about 2 inches apart.","order":15,"step_id":"scoop","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Scoop rounded tablespoons of dough onto ungreased baking sheets, about 2 inches apart. Say done when the tray is ready.","type":"speak"}],"kind":"actions","seq":320}
+{"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":265.0,"ts_wall":1700000265.0,"type":"voice_command","value":null},"kind":"event","seq":321}
+{"actions":[{"instruction_text":"Bake 9 to 11 minutes, until golden brown.","order":16,"step_id":"bake","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Into the oven. I'll time 10 minutes. Look for golden brown edges.","type":"speak"},{"kind":"step","label":"Cookies","seconds":600.0,"timer_id":"step:bake","type":"start_timer"}],"kind":"actions","seq":321}
+{"event":{"label":"Oven preheat","source":"timer","timer_id":"oven_preheat","ts_mono":600.6,"ts_wall":1700000600.6,"type":"timer_fired"},"kind":"event","seq":322}
+{"actions":[{"key":"timer_fired","priority":50,"text":"Oven preheat timer is done!","type":"speak"},{"key":"reminder","priority":30,"text":"Back to step 16. Into the oven. I'll time 10 minutes. Look for golden brown edges.","type":"speak"}],"kind":"actions","seq":322}
+{"event":{"label":"Cookies","source":"timer","timer_id":"step:bake","ts_mono":865.0,"ts_wall":1700000865.0,"type":"timer_fired"},"kind":"event","seq":323}
+{"actions":[{"key":"timer_fired","priority":50,"text":"Cookies timer is done!","type":"speak"},{"instruction_text":"Cool on the baking sheets for 2 minutes.","order":17,"step_id":"cool","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Take the tray out and let the cookies rest on the sheet for 2 minutes.","type":"speak"},{"kind":"step","label":"Cooling","seconds":120.0,"timer_id":"step:cool","type":"start_timer"}],"kind":"actions","seq":323}
+{"event":{"label":"Cooling","source":"timer","timer_id":"step:cool","ts_mono":985.0,"ts_wall":1700000985.0,"type":"timer_fired"},"kind":"event","seq":324}
+{"actions":[{"key":"timer_fired","priority":50,"text":"Cooling timer is done!","type":"speak"},{"instruction_text":"Move to wire racks to cool completely.","order":18,"step_id":"rack","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Move the cookies to a wire rack to cool completely. Say done when you're finished.","type":"speak"}],"kind":"actions","seq":324}
+{"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":1010.0,"ts_wall":1700001010.0,"type":"voice_command","value":null},"kind":"event","seq":325}
+{"actions":[{"key":"finished","priority":30,"text":"That's the last step. Enjoy your Chocolate Chip Cookies!","type":"speak"},{"reason":"completed","type":"end_session"}],"kind":"actions","seq":325}

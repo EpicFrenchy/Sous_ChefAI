@@ -36,7 +36,14 @@ from app.domain.actions import (
     StartMixingDetection,
     StartWeightTracking,
 )
-from app.domain.events import CameraLost, EventBase, ScaleDisconnected, SessionStarted
+from app.domain.events import (
+    CameraLost,
+    EventBase,
+    Intent,
+    ScaleDisconnected,
+    SessionStarted,
+    VoiceCommand,
+)
 from app.domain.recipe import Recipe
 from app.engine.config import EngineConfig
 from app.engine.flow import current_plan
@@ -93,6 +100,7 @@ class CookingSession:
         speed: float = 1.0,
         config: EngineConfig | None = None,
         hardware: Any | None = None,
+        hardware_factory: Callable[[TextIO | None], Any] | None = None,
         fast_timers: bool = False,
     ) -> None:
         self.id = session_id
@@ -112,14 +120,18 @@ class CookingSession:
         self.log_path = log_path
         self._log: TextIO | None = None
         self._task: asyncio.Task[None] | None = None
+        self._loop: asyncio.AbstractEventLoop | None = None
         self._plans: list[_Plan] = []
         self._subscribers: list[Send] = []
         self._pending: list[EventBase] = []
         cfg = config or EngineConfig()
+        self.config = cfg
         writer = None
         if log_path is not None:
             log_path.parent.mkdir(parents=True, exist_ok=True)
             self._log = log_path.open("w")
+        if log_path is not None and mode == "sim":
+            assert self._log is not None
             writer = SessionLogWriter(
                 self._log,
                 recipe,
@@ -127,6 +139,8 @@ class CookingSession:
                 meta={"session": session_id, "mode": mode, "capabilities": self.caps.__dict__},
             )
         self.sim: Simulation | None = None
+        if hardware is None and hardware_factory is not None:
+            hardware = hardware_factory(self._log)  # the live session writes the log
         self.live = hardware
         if mode == "sim":
             self.sim = Simulation(recipe, config=cfg, recorder=writer, signals=writer is not None)
@@ -157,6 +171,15 @@ class CookingSession:
         """Queue an event (voice, buttons) for the engine's next tick."""
         if self.sim is not None:
             self.sim.inject(self.sim.now, ev)
+            return
+        loop = self._loop
+        try:
+            running = asyncio.get_running_loop()
+        except RuntimeError:
+            running = None
+        if loop is not None and running is not loop:
+            # Buttons arrive on a worker thread (sync endpoints): hand over to the session loop.
+            loop.call_soon_threadsafe(self.runtime.post, ev)
         else:
             self.runtime.post(ev)
 
@@ -180,6 +203,17 @@ class CookingSession:
             self.end_reason = a.reason
         if self.autopilot != "off" and self.sim is not None:
             self._autopilot(a)
+        sim_scale = getattr(self.live, "sim_scale", None)
+        if sim_scale is not None and isinstance(a, StartWeightTracking):
+            # Simulated scale in a real-camera session: it can only start "pouring" after the
+            # engine asked for weight tracking, i.e. after the container was really confirmed.
+            target = a.target_grams
+            clock = self.runtime.clock
+            with contextlib.suppress(RuntimeError):
+                asyncio.get_running_loop().call_later(
+                    1.0,
+                    lambda: sim_scale.pour(clock.monotonic(), target, rate=max(20.0, target / 5)),
+                )
 
     def _later(self, dt: float, fn: Callable[[], None], key: str = "") -> None:
         if key and any(p.key == key for p in self._plans):
@@ -208,12 +242,28 @@ class CookingSession:
             return True
         if s.mix_phase is MixPhase.FALLBACK:
             return True
-        if s.weight_phase is WeightPhase.AWAIT_CONTAINER and not self.caps.camera:
-            return True
+        if s.weight_phase is WeightPhase.AWAIT_CONTAINER:
+            from app.engine.handlers.weight import manual_allowed
+
+            # Simulated hands for an untagged ingredient (or no camera): say "this is X".
+            return manual_allowed(s, self.now)
         return (
             s.weight_phase in (WeightPhase.POURING, WeightPhase.AWAIT_CONTAINER)
             and not s.scale_connected
         )
+
+    def _autopilot_confirm(self, s: EngineState, t: float) -> None:
+        """Simulated user: "this is X" while a container is awaited, else "done"."""
+        sim = self.sim
+        assert sim is not None
+        if s.weight_phase is WeightPhase.AWAIT_CONTAINER:
+            ing = current_plan(s).ingredient
+            name = ing.name if ing else ""
+            self.on_heard(f"this is {name} (autopilot)")
+            sim.inject(t, VoiceCommand(intent=Intent.OVERRIDE_CONTAINER, slot=name, source="sim"))
+            return
+        self.on_heard("done (autopilot)")
+        sim.inject(t, to_command("done"))
 
     def _only_timer_waiting(self, s: EngineState) -> bool:
         if self._plans:
@@ -231,7 +281,8 @@ class CookingSession:
     async def start(self) -> None:
         """Start the session (non-blocking)."""
         if self._task is None:
-            self._task = asyncio.get_running_loop().create_task(self._run())
+            self._loop = asyncio.get_running_loop()
+            self._task = self._loop.create_task(self._run())
 
     async def _run(self) -> None:
         try:
@@ -267,12 +318,12 @@ class CookingSession:
                     self._plans.remove(p)
                     p.fn()
                 if self.autopilot == "full":
-                    if self._needs_confirmation(sim.runtime.state):
+                    st = sim.runtime.state
+                    if self._needs_confirmation(st):
                         confirm_due = confirm_due if confirm_due is not None else t + 2.5
                         if t >= confirm_due:
                             confirm_due = None
-                            self.on_heard("done (autopilot)")
-                            sim.inject(t, to_command("done"))
+                            self._autopilot_confirm(st, t)
                     else:
                         confirm_due = None
                 if t >= next_push:
@@ -396,9 +447,64 @@ class CookingSession:
                 "captions": [c.__dict__ for c in list(self.captions)[-30:]],
                 "detections": self.detections(),
                 "paused": s.hold is not None,
+                **self._vision_state(s),
             }
         )
         return base
+
+    def _vision_state(self, s: EngineState) -> dict[str, Any]:
+        """What the screen needs to say about identification. Never claims a detection without
+        an event behind it: "confirmed" only once the engine has moved past the container."""
+        from app.engine.handlers.weight import manual_allowed
+
+        vision = self.config.vision_mode
+        sim = self.sim
+        rec = sim.fusion.recognizer if sim is not None else getattr(self.live, "recognizer", None)
+        plan_ing = None
+        if s.status is Status.RUNNING and s.weight_phase is not None:
+            plan_ing = current_plan(s).ingredient
+        expected = None
+        if plan_ing is not None:
+            expected = {"ingredient": plan_ing.name, "marker_id": plan_ing.container_tag_id}
+        if s.weight_phase is WeightPhase.AWAIT_CONTAINER:
+            wrong = s.last_wrong
+            state = "looking"
+            if (
+                rec is not None
+                and rec.candidate
+                and rec.candidate["marker_id"] == (plan_ing.container_tag_id if plan_ing else None)
+            ):
+                state = "candidate"
+            elif wrong is not None:
+                state = "wrong"
+        elif s.weight_phase is not None:
+            state = "confirmed"
+        else:
+            state = "idle"
+        cam = getattr(self.live, "camera", None)
+        receiving = s.camera_ok if sim is not None else bool(cam is not None and s.camera_ok)
+        fps = cam.fps_in() if cam is not None and hasattr(cam, "fps_in") else None
+        return {
+            "vision_mode": vision,
+            "camera_simulated": vision == "simulated",
+            "scale_simulated": sim is not None or getattr(self.live, "sim_scale", None) is not None,
+            "expected": expected,
+            "detection": {
+                "state": state,
+                "candidate": rec.candidate if rec is not None else None,
+                "wrong": {"marker_id": s.last_wrong[0], "ingredient": s.last_wrong[1]}
+                if s.last_wrong
+                else None,
+                "unregistered": sorted(rec.unregistered_seen)[-5:] if rec is not None else [],
+            },
+            "camera": {
+                "receiving": receiving,
+                "fps": fps,
+                "frame_size": getattr(self.live, "frame_size", None),
+                "quality": getattr(self.live, "quality", None),
+            },
+            "manual_allowed": manual_allowed(s, self.now),
+        }
 
 
 @dataclass
@@ -421,6 +527,9 @@ class SessionRegistry:
     def has_live_hardware(self, user_id: str) -> bool:
         """True while one of the user's hardware sessions is running (it holds the scale)."""
         return any(
-            s.mode == "hardware" and not s.ended and self.owners.get(sid) == user_id
+            s.mode == "hardware"
+            and getattr(s.live, "sim_scale", None) is None
+            and not s.ended
+            and self.owners.get(sid) == user_id
             for sid, s in self.sessions.items()
         )

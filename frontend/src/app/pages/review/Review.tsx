@@ -213,7 +213,7 @@ export function Review() {
         <div className="row wrap">
           <div className="grow">
             <h1>{session?.recipe_title ?? "Review"}</h1>
-            {session && <p className="muted">{formatDate(session.started_at)} · {formatDuration(m.total_s ?? 0)} · {session.mode === "sim" ? "Simulated sensors" : "Real scale"}</p>}
+            {session && <p className="muted">{formatDate(session.started_at)} · {formatDuration(m.total_s ?? 0)} · {session.mode === "sim" ? "SIMULATED sensors" : session.mode === "manual" ? "Manual confirmation allowed" : "Real camera"}</p>}
           </div>
           <Button variant="primary" onClick={() => nav("/")}>Done</Button>
         </div>

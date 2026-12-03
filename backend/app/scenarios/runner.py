@@ -53,7 +53,7 @@ def build_simulation(
 ) -> Simulation:
     """Create a Simulation for ``sc`` and load its timeline into the simulators."""
     recipe = load_recipe(find_recipe(sc.recipe))
-    config = EngineConfig.model_validate(sc.config)
+    config = scenario_config(sc)
     sim = Simulation(
         recipe,
         seed=sc.seed,
@@ -104,9 +104,17 @@ def build_simulation(
     return sim
 
 
+def scenario_config(sc: Scenario) -> EngineConfig:
+    """The engine config for a scenario: simulated vision (the whole kitchen is simulated)
+    unless the scenario sets ``vision_mode`` (for example manual)."""
+    return EngineConfig.model_validate({"vision_mode": "simulated", **sc.config})
+
+
 def _matches(exp: Expectation, item: TraceItem) -> bool:
     a = item.action
     if exp.by is not None and item.t > exp.by + 1e-9:
+        return False
+    if exp.after is not None and item.t < exp.after - 1e-9:
         return False
     if exp.speak is not None:
         if not isinstance(a, Speak) or exp.speak not in a.text:

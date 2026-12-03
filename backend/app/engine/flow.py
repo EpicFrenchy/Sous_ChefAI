@@ -35,6 +35,11 @@ def step_timer_id(step_id: str) -> str:
     return f"step:{step_id}"
 
 
+def manual_offer_id(step_id: str) -> str:
+    """Internal timer: offer manual confirmation after the camera has been lost a while."""
+    return f"manual:{step_id}"
+
+
 def mix_min_id(step_id: str) -> str:
     """Internal timer: the mixing minimum window."""
     return f"mixmin:{step_id}"
@@ -63,6 +68,19 @@ def cancel_timer(tx: Txn, timer_id: str) -> None:
         return
     tx.set(timers=tuple(t for t in tx.state.timers if t.id != timer_id))
     tx.emit(CancelTimer(timer_id=timer_id))
+
+
+def arm_manual_offer(tx: Txn, ingredient: str) -> None:
+    """Camera not delivering frames while a container is expected: say so, and offer manual
+    confirmation once it has been gone ``manual_after_camera_lost_s`` (an internal timer)."""
+    s = tx.state
+    lost_for = 0.0 if s.camera_lost_at is None else tx.now - s.camera_lost_at
+    wait = s.config.manual_after_camera_lost_s - lost_for
+    if wait <= 0:
+        tx.say(T.MANUAL_OFFER.format(ingredient=ingredient), P.CORRECTION, "manual_offer")
+        return
+    tx.say(T.CAMERA_LOST_CONTAINER.format(ingredient=ingredient), P.CORRECTION, "camera_lost")
+    start_timer(tx, manual_offer_id(s.step.id), "manual offer", wait, TimerKind.INTERNAL, s.step.id)
 
 
 def begin_pour(tx: Txn, plan: StepPlan) -> None:
@@ -133,21 +151,18 @@ def enter_step(tx: Txn, index: int, review_only: bool = False) -> None:
         if leaf.kind == "weight_reached":
             ing = plan.ingredient
             assert ing is not None
-            if ing.container_tag_id is not None:
-                tx.set(weight_phase=WeightPhase.AWAIT_CONTAINER)
-                tx.emit(
-                    ExpectContainer(
-                        ingredient_id=ing.id, ingredient_name=ing.name, tag_id=ing.container_tag_id
-                    )
+            # Identity first, always: the tag seen by the camera, or the user's explicit
+            # confirmation. An untagged ingredient or a missing camera never counts as "seen".
+            tx.set(weight_phase=WeightPhase.AWAIT_CONTAINER)
+            tx.emit(
+                ExpectContainer(
+                    ingredient_id=ing.id, ingredient_name=ing.name, tag_id=ing.container_tag_id
                 )
-                if not tx.state.camera_ok:
-                    tx.say(
-                        T.CAMERA_LOST_CONTAINER.format(ingredient=ing.name),
-                        P.CORRECTION,
-                        "camera_lost",
-                    )
-            else:
-                begin_pour(tx, plan)
+            )
+            if ing.container_tag_id is None:
+                tx.say(T.NO_TAG.format(ingredient=ing.name), P.CORRECTION, "no_tag")
+            elif not tx.state.camera_ok:
+                arm_manual_offer(tx, ing.name)
         elif isinstance(leaf, TimerElapsed):
             label = leaf.label or f"Step {step.order}"
             start_timer(tx, step_timer_id(step.id), label, leaf.seconds, TimerKind.STEP, step.id)

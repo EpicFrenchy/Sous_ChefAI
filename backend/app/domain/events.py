@@ -73,30 +73,47 @@ class VoiceCommand(EventBase):
     confidence: float = Field(default=1.0, ge=0, le=1)
 
 
-class ContainerPresented(EventBase):
-    """An ArUco-tagged container was seen by the camera."""
-
-    type: Literal["container_presented"] = "container_presented"
-    tag_id: int
-    label: str
-    #: Fraction of recent frames in which this marker was the primary one (1.0 when scripted).
-    confidence: float = Field(default=1.0, ge=0, le=1)
+#: Where the evidence for an ingredient came from. ``camera``: its tag was decoded in enough
+#: consecutive real frames. ``manual``: the user explicitly confirmed it (button or "this is
+#: sugar"). ``simulated``: the simulator showed it (simulated mode only, always labelled).
+Evidence = Literal["camera", "manual", "simulated"]
 
 
-class ContainerRemoved(EventBase):
-    """The presented container left the camera's view (the engine records it; no speech)."""
+class IngredientCandidateSeen(EventBase):
+    """A registered tag started showing up; not yet stable (for the screen and the log only)."""
 
-    type: Literal["container_removed"] = "container_removed"
-    tag_id: int
+    type: Literal["ingredient_candidate_seen"] = "ingredient_candidate_seen"
+    marker_id: int
+    ingredient: str
+    frames_seen: int = Field(ge=1)
 
 
-class WrongContainer(EventBase):
-    """Perception layer reports a container that is not the expected one."""
+class IngredientConfirmed(EventBase):
+    """The EXPECTED ingredient's container is confirmed. Never inferred from missing data: it
+    needs its tag in N consecutive frames (camera or simulator) or an explicit user action."""
 
-    type: Literal["wrong_container"] = "wrong_container"
-    tag_id: int
-    label: str
-    expected_tag_id: int | None = None
+    type: Literal["ingredient_confirmed"] = "ingredient_confirmed"
+    #: None only for a manual confirmation of an ingredient without a tag.
+    marker_id: int | None
+    ingredient: str
+    frames_seen: int = Field(default=0, ge=0)
+    evidence: Evidence
+
+
+class IngredientLost(EventBase):
+    """The confirmed container left the camera's view (logged; no speech)."""
+
+    type: Literal["ingredient_lost"] = "ingredient_lost"
+    marker_id: int
+
+
+class WrongIngredientShown(EventBase):
+    """A different registered container was held up steadily while another was expected."""
+
+    type: Literal["wrong_ingredient_shown"] = "wrong_ingredient_shown"
+    marker_id: int
+    ingredient: str
+    expected: str | None = None
 
 
 class WeightStable(EventBase):
@@ -248,9 +265,10 @@ class SessionEnded(EventBase):
 
 Event = Annotated[
     VoiceCommand
-    | ContainerPresented
-    | ContainerRemoved
-    | WrongContainer
+    | IngredientCandidateSeen
+    | IngredientConfirmed
+    | IngredientLost
+    | WrongIngredientShown
     | WeightStable
     | PourProgress
     | TargetReached

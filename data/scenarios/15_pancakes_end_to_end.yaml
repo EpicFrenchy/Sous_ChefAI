@@ -16,9 +16,11 @@ timeline:
   - {at: 29.5, pour: {grams: 12.4, rate: 4}}
   - {at: 36, mix: {duration: 30, converge_tau: 3}}
   - {at: 60, voice: "done"}                      # griddle on
-  - {at: 62, pour: {grams: 283.8, rate: 40}}     # milk, untagged carton
+  - {at: 61.4, voice: "this is milk"}            # milk, untagged carton
+  - {at: 62, pour: {grams: 283.8, rate: 40}}
   - {at: 72, voice: "done"}                      # egg
-  - {at: 74, pour: {grams: 42, rate: 10}}        # melted butter
+  - {at: 73.4, voice: "this is butter"}          # melted butter, untagged
+  - {at: 74, pour: {grams: 42, rate: 10}}
   - {at: 81, mix: {duration: 40, converge_tau: 4}}
   - {at: 200, voice: "how much time is left?"}
   - {at: 640, voice: "done"}                     # batter used up

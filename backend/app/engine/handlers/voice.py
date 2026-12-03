@@ -206,7 +206,7 @@ def _dispatch(tx: Txn, ev: VoiceCommand) -> None:
 def resume_or_continue(tx: Txn) -> None:
     """Release a pause/hold, accept an overshoot, or move on from a review-only step."""
     s = tx.state
-    if weight.resume_after_scale_pause(tx) or weight.continue_without_camera(tx, "continue"):
+    if weight.resume_after_scale_pause(tx):
         return
     if s.hold is not None:
         tx.set(hold=None)
@@ -221,6 +221,8 @@ def resume_or_continue(tx: Txn) -> None:
         return
     if s.weight_phase is WeightPhase.OVERSHOOT:
         weight.accept_weight(tx, "close_enough")  # "continue anyway"
+        return
+    if weight.refuse_unconfirmed(tx):  # "continue" never confirms an ingredient
         return
     tx.say(
         T.STATUS.format(order=s.step.order, instruction=s.last_instruction).strip(),
@@ -237,7 +239,7 @@ def done(tx: Txn) -> None:
     if s.review_only:
         advance(tx)
         return
-    if weight.continue_without_camera(tx, "done"):
+    if weight.refuse_unconfirmed(tx):
         return
     plan = current_plan(s)
     if plan.has("voice_confirm") and "voice_confirm" not in s.satisfied:

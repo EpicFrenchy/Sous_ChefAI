@@ -56,6 +56,7 @@ The app walks a person through a recipe at their own pace. It speaks one step at
 - `make validate-recipes`, `make golden` (regenerate replay golden files after an intended behavior change)
 - `cd backend && uv run python -m app.storage.replay [--signals] LOG.jsonl`: replay a session log (`--signals` re-derives sensor events from signal lines)
 - Frontend: `make api-types` (after any API change), `make fe-ci` (typecheck, lint, vitest, build), `make test-browser` (Chromium with fake mic), `make voice-dev` (serve the debug page at http://localhost:8000/debug.html)
+- Vision modes: `VISION_MODE=real|manual|simulated` (default real: the browser camera is streamed to `/ws/camera?session=` and only tags count; see `docs/detection_diagnosis.md`). `VISION_CONFIRM_FRAMES`, `VISION_CONFIRM_S`, `VISION_MAX_MISSED_FRAMES` tune confirmation
 - Audio problems: `make audio-check` (server side, step by step) and `/audio-check` in the browser (mic, connection, STT, TTS, playback); see `docs/audio_check.md`
 - Voice: `make models` (download Whisper + Piper + the dedupe embedding model into `~/.cache/sous_chef/models`), `make voice-report` (noise + latency benchmark → `docs/voice_report.md`), `make audio-fixtures`
 - Voice-only console: `cd backend && uv run python -m app.console --recipe pancakes --audio --script ../data/console/pancakes_voice.txt`

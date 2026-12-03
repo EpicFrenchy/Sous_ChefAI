@@ -32,7 +32,7 @@ from app.sensors.source import ScaleSource
 from app.sensors.weight_tracker import TrackerParams, WeightTracker
 from app.storage.session_log import SessionLogWriter
 from app.vision.camera import CameraSource
-from app.vision.markers import ContainerRecognizer, ContainerRegistry
+from app.vision.markers import ContainerRecognizer, ContainerRegistry, RecognizerParams
 from app.vision.markers_cli import draw_detections
 from app.vision.mixing import CameraMixingDetector
 from app.vision.mixing_features import draw_overlay
@@ -58,20 +58,27 @@ class LiveSession:
         speech: SpeechOutput | None = None,
         feed: DashboardFeed | None = None,
         preview_every_s: float = 0.5,
+        config: EngineConfig | None = None,
+        registry: ContainerRegistry | None = None,
+        log_meta: dict[str, Any] | None = None,
     ) -> None:
         self.recipe = recipe
         self.clock = clock
         self.scale = scale
         self.camera = camera
         self.feed = feed or DashboardFeed()
-        config = EngineConfig()
+        config = config or EngineConfig()
+        self.config = config
         self.writer = (
-            SessionLogWriter(log, recipe, config, meta={"source": "live"}) if log else None
+            SessionLogWriter(log, recipe, config, meta={"source": "live", **(log_meta or {})})
+            if log
+            else None
         )
         self.bus = EventBus(clock)
         self.tracker = WeightTracker(tracker_params or TrackerParams.for_hx711())
         self.recognizer = ContainerRecognizer(
-            ContainerRegistry.from_recipe(recipe, base=ContainerRegistry.from_file())
+            registry or ContainerRegistry.from_recipe(recipe, base=ContainerRegistry.from_file()),
+            RecognizerParams.from_env(),
         )
         self.mixing = CameraMixingDetector()
         self.rate = AdaptiveRate()
@@ -107,6 +114,10 @@ class LiveSession:
 
         self.runtime.on_action = on_action
         self.preview_every_s = preview_every_s
+        self.frame_size: tuple[int, int] | None = None
+        self.quality: dict[str, Any] | None = None
+        #: The simulated scale when no hardware scale is used (set by the session builder).
+        self.sim_scale: Any = None
         self._last_preview = -1e9
         self.pipeline: VisionPipeline | None = None
         if camera is not None:
@@ -121,6 +132,9 @@ class LiveSession:
             )
 
     def _on_frame(self, res: FrameResult) -> None:
+        self.frame_size = res.frame.size
+        q = self.recognizer.detector.last_quality
+        self.quality = q.as_dict() if q is not None else None
         self.fusion.on_frame_result(res)
         if res.frame.t - self._last_preview >= self.preview_every_s:
             self._last_preview = res.frame.t

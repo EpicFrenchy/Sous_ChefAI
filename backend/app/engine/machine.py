@@ -15,9 +15,10 @@ from app.domain.events import (
     BowlReplaced,
     CameraLost,
     CameraRestored,
-    ContainerPresented,
-    ContainerRemoved,
     EventBase,
+    IngredientCandidateSeen,
+    IngredientConfirmed,
+    IngredientLost,
     Intent,
     MixingDoneEvent,
     MixingInconclusive,
@@ -36,7 +37,7 @@ from app.domain.events import (
     UserDone,
     VoiceCommand,
     WeightStable,
-    WrongContainer,
+    WrongIngredientShown,
 )
 from app.domain.recipe import Recipe
 from app.engine import templates as T
@@ -85,11 +86,12 @@ def _user_done(tx: Txn, ev: UserDone) -> None:
 _HANDLERS: dict[type[EventBase], Callable[[Txn, Any], None]] = {
     VoiceCommand: voice.on_voice,
     UserDone: _user_done,
-    ContainerPresented: weight.on_container,
-    WrongContainer: weight.on_container,
+    IngredientConfirmed: weight.on_ingredient_confirmed,
+    WrongIngredientShown: weight.on_wrong_ingredient,
+    IngredientCandidateSeen: _ignore,  # screen and log only
     # Recorded in the log only. ``last_wrong`` is kept so a later "no, this is X" override
     # still logs which container was detected.
-    ContainerRemoved: _ignore,
+    IngredientLost: _ignore,
     PourProgress: weight.on_progress,
     TargetReached: weight.on_target,
     Overshoot: weight.on_overshoot,

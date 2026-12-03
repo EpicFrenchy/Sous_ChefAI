@@ -29,6 +29,7 @@ from typing import Any
 from app.domain.actions import (
     Action,
     ExpectContainer,
+    ShowStep,
     StartMixingDetection,
     StartWeightTracking,
     StopMixingDetection,
@@ -39,12 +40,13 @@ from app.domain.events import (
     BowlReplaced,
     CameraLost,
     CameraRestored,
-    ContainerPresented,
-    ContainerRemoved,
     EventBase,
+    IngredientCandidateSeen,
+    IngredientConfirmed,
+    IngredientLost,
     ScaleDisconnected,
     ScaleReconnected,
-    WrongContainer,
+    WrongIngredientShown,
 )
 from app.fusion.signals import SignalLogger, SignalSink
 from app.sensors.base import ScaleReading
@@ -57,6 +59,10 @@ from app.vision.pipeline import AdaptiveRate, FrameResult
 
 Post = Callable[[EventBase], None]
 Mixer = HeuristicMixingDetector | CameraMixingDetector
+
+
+#: Container events that a pour in progress ignores (race rule 2).
+MARKER_EVENTS = (IngredientCandidateSeen, IngredientConfirmed, IngredientLost, WrongIngredientShown)
 
 
 class SensorFusion:
@@ -91,24 +97,25 @@ class SensorFusion:
         if isinstance(a, ExpectContainer):
             self.expecting_container = True
             rec = self.recognizer
-            if rec is not None and rec.presented is not None and self.camera_ok:
-                # Held up early (e.g. during the previous pour, where it was dropped): the
-                # recognizer won't announce it again while it stays in view, so re-announce.
-                self._rule(t, "container_already_presented", tag_id=rec.presented)
-                self._post(
-                    ContainerPresented(
-                        source="vision",
-                        tag_id=rec.presented,
-                        label=rec.registry.label(rec.presented),
-                    )
-                )
+            if rec is not None:
+                # The recognizer decides expected vs wrong. A container already held steadily
+                # (e.g. through the end of the previous pour) is evaluated now.
+                early = rec.expect(a.tag_id, a.ingredient_name, t)
+                if early and self.camera_ok:
+                    self._rule(t, "container_already_presented", tag_id=rec.presented)
+                    for ev in early:
+                        self._post(ev)
         elif isinstance(a, StartWeightTracking):
             self.pouring = True
             self.expecting_container = False
+            if self.recognizer is not None:
+                self.recognizer.expect(None, None)
         elif isinstance(a, StopWeightTracking):
             self.pouring = False
-        elif isinstance(a, StartMixingDetection | StopMixingDetection):
+        elif isinstance(a, StartMixingDetection | StopMixingDetection | ShowStep):
             self.expecting_container = False
+            if self.recognizer is not None:
+                self.recognizer.expect(None, None)  # a new step re-arms it if it needs one
         if self.rate is not None:
             mixing_armed = self.mixing is not None and self.mixing.armed
             self.rate.demand = (
@@ -121,9 +128,12 @@ class SensorFusion:
 
     def post(self, t: float, ev: EventBase) -> None:
         """Forward an event to the engine unless a race rule drops it."""
-        if isinstance(ev, ContainerPresented | WrongContainer | ContainerRemoved) and self.pouring:
+        if isinstance(ev, MARKER_EVENTS) and self.pouring:
             self._rule(
-                t, "marker_during_pour", tag_id=getattr(ev, "tag_id", None), event=type(ev).__name__
+                t,
+                "marker_during_pour",
+                marker_id=getattr(ev, "marker_id", None),
+                event=type(ev).__name__,
             )
             return
         if isinstance(ev, BowlLifted) and self.mixing is not None and self.mixing.armed:

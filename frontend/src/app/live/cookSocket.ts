@@ -6,7 +6,26 @@ export interface Detection {
   tag: number;
   simulated?: boolean;
   presented?: boolean;
-  box: [number, number, number, number];
+  /** Simulated detections: a normalized box [x, y, w, h]. */
+  box?: [number, number, number, number];
+  /** Real detections: the tag's four corners in camera-frame pixels. */
+  corners?: [number, number][];
+}
+
+export type VisionMode = "real" | "simulated" | "manual";
+
+export interface DetectionState {
+  state: "idle" | "looking" | "candidate" | "wrong" | "confirmed";
+  candidate: { marker_id: number; ingredient: string; frames: number; needed: number } | null;
+  wrong: { marker_id: number; ingredient: string } | null;
+  unregistered: number[];
+}
+
+export interface CameraState {
+  receiving: boolean;
+  fps: number | null;
+  frame_size: [number, number] | null;
+  quality: { brightness: number; glare_fraction: number; glare: boolean; dark: boolean } | null;
 }
 
 export interface StepLine {
@@ -38,6 +57,13 @@ export interface Snapshot {
   timers: TimerLine[];
   captions: CaptionLine[];
   detections: Detection[];
+  vision_mode?: VisionMode;
+  camera_simulated?: boolean;
+  scale_simulated?: boolean;
+  expected?: { ingredient: string; marker_id: number | null } | null;
+  detection?: DetectionState;
+  camera?: CameraState;
+  manual_allowed?: boolean;
 }
 
 export type CookStatus = "connecting" | "open" | "reconnecting" | "closed" | "not_found";

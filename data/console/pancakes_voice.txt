@@ -12,9 +12,11 @@ say: done
 :fill
 :mix 30
 say: done
+say: this is milk
 :fill
 say: repeat that
 say: done
+say: this is butter
 :fill
 :mix 30
 say: how much time is left

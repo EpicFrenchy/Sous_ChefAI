@@ -7,9 +7,8 @@ from fractions import Fraction
 
 from app.domain.recipe import Ingredient, Step
 
-WRONG_CONTAINER = "That's {detected}. Please get the {expected}."
+WRONG_CONTAINER = "That looks like {detected}, I need {expected}."
 POUR = "Got the {ingredient}. Pour it into the bowl."
-POUR_NO_CONTAINER = "Pour the {ingredient} into the bowl."
 CUES = ("Almost there.", "Slowly now, just a little more.")
 STOP = "Stop. That's {grams} grams."
 STOP_WHILE_HELD = "Stop, that's enough. I'll wait until you say continue."
@@ -36,9 +35,22 @@ SCALE_LOST_PAUSED = (
 )
 SCALE_BACK_PAUSED = "The scale is back. Say continue to carry on."
 CAMERA_LOST_CONTAINER = (
-    "I can't see the camera. Say continue when you're holding the {ingredient}, then pour. "
-    "I'll still weigh it."
+    "The camera isn't sending video, so I can't check the {ingredient} tag yet. I'll wait."
 )
+#: Identity of a loose ingredient comes only from its tag, or from the user explicitly.
+NEED_CONTAINER = "Show the {ingredient} container's tag to the camera first."
+NEED_CONTAINER_MANUAL = (
+    "Show the {ingredient} tag to the camera, or say this is {ingredient} to confirm it yourself."
+)
+NO_TAG = (
+    "The {ingredient} has no tag yet. Say this is {ingredient} when you're holding it, "
+    "or assign a tag in Settings, Containers."
+)
+MANUAL_OFFER = (
+    "The camera still isn't sending video. Say this is {ingredient}, or press confirm, to carry on."
+)
+MANUAL_CONFIRMED = "Okay, {ingredient}, confirmed by you. Start pouring."
+MANUAL_NOT_ALLOWED = "I can only tell the {ingredient} by its tag. Show the tag to the camera."
 MIX_STOP = "That looks well mixed. You can stop."
 MIX_KEEP_GOING = "Keep mixing for about {seconds} more."
 MIX_FALLBACK = (
@@ -64,7 +76,6 @@ BACK_ALREADY_ADDED = (
 )
 STATUS = "We're on step {order}. {instruction}"
 UNKNOWN = "Sorry, I didn't catch that. You can say repeat, skip, back, pause, or time left."
-OVERRIDE_ACCEPTED = "Okay, I'll treat that as the {expected}. Pour it into the bowl."
 OVERRIDE_MISMATCH = "Okay, that's {claimed}. This step needs the {expected}."
 FINISHED = "That's the last step. Enjoy your {title}!"
 FINISHED_WAITING = "That's the last step. I'll let you know when the {labels} timer is done."

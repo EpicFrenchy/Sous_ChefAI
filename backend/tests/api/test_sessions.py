@@ -70,7 +70,7 @@ def ws_cookie(c: TestClient) -> dict[str, str]:
 
 
 def start(c: TestClient, rid: str, **kw: Any) -> dict[str, Any]:
-    body = {"recipe_id": rid, "autopilot": "full", "speed": 0, **kw}
+    body = {"recipe_id": rid, "vision": "simulated", "autopilot": "full", "speed": 0, **kw}
     r = c.post("/api/sessions", json=body, headers=csrf(c))
     assert r.status_code == 201, r.text
     return dict(r.json())
@@ -109,14 +109,18 @@ def test_buttons_drive_the_engine(app: FastAPI) -> None:
         sid = s["id"]
         cs = app.state.cooking.sessions[sid]
         wait_for(lambda: cs.runtime.state.status.value == "running")
+        # Step 1 waits for the flour's tag: Next ("done") must not confirm it.
         assert (
             c.post(
                 f"/api/sessions/{sid}/command", json={"text": "next"}, headers=csrf(c)
             ).status_code
             == 204
         )
-        wait_for(lambda: cs.runtime.state.step_index >= 1)
+        wait_for(lambda: any("tag to the camera" in cap.text for cap in cs.captions))
+        assert cs.runtime.state.step_index == 0
         assert any(cap.who == "you" and "next" in cap.text for cap in cs.captions)
+        c.post(f"/api/sessions/{sid}/command", json={"text": "skip"}, headers=csrf(c))
+        wait_for(lambda: cs.runtime.state.step_index >= 1)
         c.post(f"/api/sessions/{sid}/command", json={"text": "pause"}, headers=csrf(c))
         wait_for(lambda: cs.runtime.state.hold == "paused")
         assert c.post(f"/api/sessions/{sid}/end", headers=csrf(c)).json()["status"] == "abandoned"

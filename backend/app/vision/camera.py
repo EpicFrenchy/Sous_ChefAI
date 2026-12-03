@@ -20,6 +20,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+from collections import deque
 from collections.abc import AsyncIterator, Callable, Iterable, Sequence
 from concurrent.futures import Executor, ThreadPoolExecutor
 from dataclasses import dataclass
@@ -343,6 +344,18 @@ class BrowserStreamSource:
         self._latest: tuple[float, int, bytes] | None = None
         self._event = asyncio.Event()
         self._closed = False
+        self._arrivals: deque[float] = deque(maxlen=64)
+
+    def fps_in(self, now: float | None = None, window_s: float = 2.0) -> float:
+        """Frames per second actually arriving from the browser (0 when none lately)."""
+        now = self.clock.monotonic() if now is None else now
+        recent = [t for t in self._arrivals if now - t <= window_s]
+        return round(len(recent) / window_s, 1)
+
+    @property
+    def last_frame_t(self) -> float | None:
+        """Host time of the newest frame (None if none yet)."""
+        return self._arrivals[-1] if self._arrivals else None
 
     def set_fps(self, fps: float) -> None:
         """Ask the browser for a different rate (sent as a ``rate`` message)."""
@@ -356,7 +369,9 @@ class BrowserStreamSource:
         self.received += 1
         if self._latest is not None:
             self.dropped += 1
-        self._latest = (self.clock.monotonic() if t is None else t, seq, jpeg)
+        now = self.clock.monotonic() if t is None else t
+        self._arrivals.append(now)
+        self._latest = (now, seq, jpeg)
         self._event.set()
 
     async def frames(self) -> AsyncIterator[ImageFrame | None]:

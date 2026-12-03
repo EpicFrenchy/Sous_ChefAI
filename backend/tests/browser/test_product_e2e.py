@@ -154,7 +154,7 @@ def test_full_product_flow(
     page.get_by_role("button", name="Continue").wait_for()
     axe(page, "overview")
     rid = page.url.rsplit("/", 1)[-1]
-    page.goto(f"{base}/record/setup/{rid}?autopilot=full&speed=20")
+    page.goto(f"{base}/record/setup/{rid}?vision=simulated&autopilot=full&speed=20")
     start = page.get_by_role("button", name="Start cooking")
     start.wait_for(timeout=15000)
     axe(page, "setup check")

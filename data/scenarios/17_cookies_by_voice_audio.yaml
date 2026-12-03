@@ -2,7 +2,9 @@ name: cookies_by_voice_audio
 description: >
   The full cookie recipe driven only by synthesized speech (test-user voice) through the real
   VAD, Whisper and intent router. Covers "done", "repeat that", "skip" (with the low-confidence
-  confirmation if it is asked), "how much time is left" and "no, this is flour".
+  confirmation if it is asked), "how much time is left", "this is butter" (an untagged
+  ingredient, confirmed by the cook) and "no, this is flour" (refused: the flour must be shown
+  by its tag, which happens next).
 recipe: chocolate_chip_cookies
 requires_models: true
 duration: 1050
@@ -10,41 +12,45 @@ timeline:
   - {at: 0.5, say_audio: "let's start"}
   - {at: 3.5, say_audio: "repeat that"}
   - {at: 6.5, say_audio: "done"}                    # oven on -> butter
-  - {at: 8.5, pour: {grams: 227, rate: 40}}
-  - {at: 17, show_tag: 11}
-  - {at: 18.5, pour: {grams: 148.5, rate: 30}}
-  - {at: 26, show_tag: 12}
-  - {at: 27.5, pour: {grams: 159.8, rate: 30}}
+  - {at: 9.5, say_audio: "this is butter"}          # untagged: the cook confirms it
+  - {at: 13, pour: {grams: 227, rate: 40}}
+  - {at: 21, show_tag: 11}
+  - {at: 22.5, pour: {grams: 148.5, rate: 30}}
+  - {at: 30, show_tag: 12}
+  - {at: 31.5, pour: {grams: 159.8, rate: 30}}
   - {at: 35, mix: {duration: 150, converge_tau: 20}}
   - {at: 132, say_audio: "how much time is left"}
   - {at: 136, say_audio: "done"}                     # vanilla
   - {at: 140, say_audio: "done"}                     # eggs
   - {at: 143, mix: {duration: 60, converge_tau: 5}}
   - {at: 178, show_tag: 11}                          # wrong container for flour
-  - {at: 180, say_audio: "no, this is flour"}
-  - {at: 183, pour: {grams: 270, rate: 40}}
-  - {at: 193, show_tag: 13}
-  - {at: 194.5, pour: {grams: 6, rate: 2}}
-  - {at: 201, show_tag: 14}
-  - {at: 202.5, pour: {grams: 6, rate: 2}}
-  - {at: 209, mix: {duration: 60, converge_tau: 5}}
-  - {at: 236, show_tag: 15}
-  - {at: 237.5, pour: {grams: 340, rate: 50}}
-  - {at: 248, say_audio: "skip"}                     # skip the fold step
-  - {at: 252, say_audio: "yes"}                      # confirms if a confirmation was asked
-  - {at: 257, say_audio: "done"}                     # tray scooped -> bake
+  - {at: 180, say_audio: "no, this is flour"}        # refused: needs the flour's tag
+  - {at: 184, show_tag: 1}                           # the flour, by its tag
+  - {at: 186, pour: {grams: 270, rate: 40}}
+  - {at: 196, show_tag: 13}
+  - {at: 197.5, pour: {grams: 6, rate: 2}}
+  - {at: 204, show_tag: 14}
+  - {at: 205.5, pour: {grams: 6, rate: 2}}
+  - {at: 212, mix: {duration: 60, converge_tau: 5}}
+  - {at: 239, show_tag: 15}
+  - {at: 240.5, pour: {grams: 340, rate: 50}}
+  - {at: 251, say_audio: "skip"}                     # skip the fold step
+  - {at: 255, say_audio: "yes"}                      # confirms if a confirmation was asked
+  - {at: 260, say_audio: "done"}                     # tray scooped -> bake
   - {at: 985, say_audio: "done"}                     # moved to rack
 expect:
   - step: preheat
   - speak: "Let's start by preheating the oven"
   - speak: "Let's start by preheating the oven"      # repeat that (verbatim)
   - step: butter
+  - note: ingredient_manual
   - step: cream
   - speak: "Oven preheat:"                           # time left
   - step: eggs
   - step: flour
-  - speak: "Please get the all-purpose flour"
-  - note: container_override
+  - speak: "I need all-purpose flour"
+  - speak: "I can only tell the all-purpose flour by its tag"
+  - speak: "the all-purpose flour. Pour it"
   - step: baking_soda
   - step: fold
   - step: scoop

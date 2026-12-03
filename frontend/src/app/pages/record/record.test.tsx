@@ -67,7 +67,7 @@ describe("setup", () => {
         return new Response(JSON.stringify({ id: "s1" }), { status: 201, headers: { "content-type": "application/json" } });
       },
     });
-    at("/record/setup/a?autopilot=full&speed=20", <RecordRoutes liveSlots={undefined} />);
+    at("/record/setup/a?vision=simulated&autopilot=full&speed=20", <RecordRoutes liveSlots={undefined} />);
     expect(await screen.findByText(/Camera access is blocked/)).toBeInTheDocument();
     expect(screen.getByText(/Microphone access is blocked/)).toBeInTheDocument();
     expect(await screen.findByText(/marker 3/)).toBeInTheDocument();
@@ -75,7 +75,7 @@ describe("setup", () => {
     expect(screen.getByText(/No microphone: use the on-screen buttons/)).toBeInTheDocument();
     vi.stubGlobal("WebSocket", class { static OPEN = 1; readyState = 0; close() {} send() {} });
     await userEvent.click(go);
-    expect(bodies[0]).toMatchObject({ recipe_id: "a", mode: "sim", scale: true, camera: true, voice: false, autopilot: "full", speed: 20 });
+    expect(bodies[0]).toMatchObject({ recipe_id: "a", vision: "simulated", scale: true, camera: true, voice: false, autopilot: "full", speed: 20 });
   });
 });
 
@@ -106,6 +106,9 @@ class FakeWS {
 function base(): Snapshot {
   return {
     type: "snapshot", t: 3, session_id: "s1", simulated: true, capabilities: { scale: true, camera: true, voice: false },
+    vision_mode: "simulated", camera_simulated: true, scale_simulated: true, expected: null,
+    detection: { state: "idle", candidate: null, wrong: null, unregistered: [] },
+    camera: { receiving: true, fps: null, frame_size: null, quality: null }, manual_allowed: false,
     ended: false, end_reason: "", paused: false, weight: { connected: true, net: 120, target: 200 }, left_to_add: 80,
     engine: { step: 2, steps: 3, step_text: "Add the flour." }, mixing: {},
     steps: [{ order: 1, text: "Melt the butter.", state: "done" }, { order: 2, text: "Add the flour.", state: "current" }, { order: 3, text: "Whisk.", state: "todo" }],
@@ -114,6 +117,87 @@ function base(): Snapshot {
     detections: [{ label: "Flour", tag: 3, simulated: true, presented: true, box: [0.3, 0.2, 0.2, 0.3] }],
   };
 }
+
+describe("setup defaults", () => {
+  it("starts a real-camera session by default", async () => {
+    vi.stubGlobal("navigator", { ...navigator, mediaDevices: { getUserMedia: () => Promise.reject(Object.assign(new Error("x"), { name: "NotFoundError" })) } });
+    const bodies: unknown[] = [];
+    fakeApi({
+      "GET /api/setup/check": () => ({ scale: { ok: true, simulated: true, detail: "No USB scale found, so a SIMULATED scale is used." }, tags: [], tags_ok: true, tags_detail: "" }),
+      "POST /api/sessions": async (_u, req) => {
+        bodies.push(await req.json());
+        return new Response(JSON.stringify({ id: "s1" }), { status: 201, headers: { "content-type": "application/json" } });
+      },
+    });
+    at("/record/setup/a");
+    expect(await screen.findByRole("radio", { name: "Real camera" })).toBeChecked();
+    expect(screen.getByText(/Nothing is confirmed without a tag in view/)).toBeInTheDocument();
+    expect(await screen.findByText(/SIMULATED scale is used/)).toBeInTheDocument();
+    vi.stubGlobal("WebSocket", class { static OPEN = 1; readyState = 0; close() {} send() {} });
+    await userEvent.click(await screen.findByRole("button", { name: /Continue with reduced capabilities|Start cooking/ }));
+    expect(bodies[0]).toMatchObject({ vision: "real", scale_source: "auto", autopilot: "off", camera: false });
+  });
+});
+
+describe("vision panel", () => {
+  function live() {
+    vi.stubGlobal("WebSocket", FakeWS);
+    fakeApi({ "POST /api/sessions/s1/confirm-ingredient": () => new Response(null, { status: 204 }) });
+    at("/record/live/s1", <Routes><Route path="live/:sid" element={<Live makeSocket={(u) => new FakeWS(u) as unknown as WebSocket} />} /></Routes>);
+    return FakeWS.last!;
+  }
+  const realSnap = (extra: Partial<Snapshot>): Partial<Snapshot> => ({
+    simulated: false, vision_mode: "real", camera_simulated: false, scale_simulated: false, detections: [],
+    engine: { step: 1, steps: 3, step_text: "Add the flour.", weight_phase: "await_container" },
+    expected: { ingredient: "flour", marker_id: 1 },
+    detection: { state: "looking", candidate: null, wrong: null, unregistered: [] },
+    camera: { receiving: true, fps: 10, frame_size: [640, 480], quality: null }, manual_allowed: false,
+    ...extra,
+  });
+
+  it("says what it is looking for and never claims a detection without evidence", () => {
+    const ws = live();
+    act(() => ws.push(realSnap({})));
+    expect(screen.getByRole("heading", { name: "Looking for: flour" })).toBeInTheDocument();
+    expect(screen.getByText("Show the flour container to the camera.")).toBeInTheDocument();
+    expect(screen.queryByText(/detected ✓/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/SIMULATED/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Pour onto the scale")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /manually/ })).not.toBeInTheDocument();
+  });
+
+  it("shows progress, a wrong container, glare, and unassigned tags", () => {
+    const ws = live();
+    act(() => ws.push(realSnap({ detection: { state: "candidate", candidate: { marker_id: 1, ingredient: "flour", frames: 4, needed: 8 }, wrong: null, unregistered: [33] },
+      camera: { receiving: true, fps: 10, frame_size: [640, 480], quality: { brightness: 180, glare_fraction: 0.05, glare: true, dark: false } } })));
+    expect(screen.getByRole("progressbar", { name: "Recognizing the flour tag" })).toHaveAttribute("aria-valuenow", "4");
+    expect(screen.getByText(/Tag #33 isn't assigned/)).toBeInTheDocument();
+    expect(screen.getByText(/Glare on the picture/)).toBeInTheDocument();
+    act(() => ws.push(realSnap({ detection: { state: "wrong", candidate: null, wrong: { marker_id: 2, ingredient: "sugar" }, unregistered: [] } })));
+    expect(screen.getByText("That's the sugar. This step needs the flour.")).toBeInTheDocument();
+  });
+
+  it("camera not receiving: waits, then offers manual confirmation", async () => {
+    const ws = live();
+    act(() => ws.push(realSnap({ camera: { receiving: false, fps: 0, frame_size: null, quality: null } })));
+    expect(screen.getByText(/Camera not receiving video/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /manually/ })).not.toBeInTheDocument();
+    act(() => ws.push(realSnap({ camera: { receiving: false, fps: 0, frame_size: null, quality: null }, manual_allowed: true })));
+    const calls = (globalThis.fetch as unknown as { mock: { calls: unknown[][] } }).mock.calls;
+    await userEvent.click(screen.getByRole("button", { name: "Confirm flour manually" }));
+    await vi.waitFor(() => expect(calls.some((c) => String((c[0] as Request).url).endsWith("/api/sessions/s1/confirm-ingredient"))).toBe(true));
+  });
+
+  it("outlines real tags and says detected only after confirmation", () => {
+    const ws = live();
+    act(() => ws.push(realSnap({ detections: [{ label: "flour", tag: 1, presented: true, corners: [[10, 10], [110, 10], [110, 110], [10, 110]] }] })));
+    expect(document.querySelector(".tag-overlay polygon")).not.toBeNull();
+    expect(screen.getByText("#1 flour")).toBeInTheDocument();
+    act(() => ws.push(realSnap({ engine: { step: 1, steps: 3, step_text: "Add the flour.", weight_phase: "pouring" }, detection: { state: "confirmed", candidate: null, wrong: null, unregistered: [] } })));
+    expect(screen.getByText(/Flour detected ✓/)).toBeInTheDocument();
+    expect(screen.getByText("Pour onto the scale")).toBeInTheDocument();
+  });
+});
 
 describe("live cooking", () => {
   it("renders the snapshot and sends button and keyboard commands", async () => {
@@ -132,7 +216,8 @@ describe("live cooking", () => {
     expect(screen.getByText("80 g")).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "Amount added" })).toHaveAttribute("aria-valuenow", "60");
     expect(screen.getByText("Flour ✓")).toBeInTheDocument();
-    expect(screen.getByText("Simulated sensors")).toBeInTheDocument();
+    expect(screen.getByText("SIMULATED camera")).toBeInTheDocument();
+    expect(screen.getByText(/SIMULATED camera and scale: containers are shown by the simulator/)).toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "Timers" })).getByText("1:15")).toBeInTheDocument();
     expect(screen.getByText("Now 200 grams of flour.")).toBeInTheDocument();
     expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Add the flour.");

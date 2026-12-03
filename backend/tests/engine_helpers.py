@@ -10,7 +10,7 @@ from app.domain.events import EventBase, Intent, SessionStarted, VoiceCommand
 from app.domain.recipe import ActionType, Ingredient, Recipe, Source, Step, TimerSpec
 from app.engine.config import EngineConfig
 from app.engine.machine import initial_state, step
-from app.engine.state import EngineState
+from app.engine.state import EngineState, WeightPhase
 from app.engine.validate import check_invariants
 
 
@@ -156,3 +156,8 @@ def of_type(actions: list[Action], cls: type[Any]) -> list[Any]:
 def has_priority(actions: list[Action], p: SpeechPriority) -> bool:
     """Any Speak with priority ``p``."""
     return any(s.priority is p for s in speaks(actions))
+
+
+def phase(d: Driver) -> WeightPhase | None:
+    """The weight phase now (a call, so type narrowing from earlier asserts doesn't stick)."""
+    return d.state.weight_phase

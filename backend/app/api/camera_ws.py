@@ -34,6 +34,21 @@ def browser_camera(ws: WebSocket) -> BrowserStreamSource:
     return src
 
 
+def _source_for(ws: WebSocket) -> BrowserStreamSource | None:
+    """``?session=<id>``: that cooking session's camera (owner only). Otherwise the app-wide
+    source used by the sensors dashboard."""
+    sid = ws.query_params.get("session")
+    if not sid:
+        return browser_camera(ws)
+    from app.auth.deps import ACCESS_COOKIE
+    from app.auth.tokens import read_access
+
+    uid = read_access(ws.cookies.get(ACCESS_COOKIE) or "", ws.app.state.settings.jwt_secret)
+    cs = ws.app.state.cooking.get(sid, uid) if uid else None
+    cam = getattr(getattr(cs, "live", None), "camera", None)
+    return cam if isinstance(cam, BrowserStreamSource) else None
+
+
 @router.websocket("/ws/camera")
 async def camera_ws(ws: WebSocket) -> None:
     """One browser tab's camera stream."""
@@ -47,7 +62,14 @@ async def camera_ws(ws: WebSocket) -> None:
             )
             await ws.close(code=4000)
         return
-    src = browser_camera(ws)
+    src = _source_for(ws)
+    if src is None:
+        with contextlib.suppress(Exception):
+            await ws.send_text(
+                camera_message("error", code="not_found", message="no such session", fatal=True)
+            )
+            await ws.close(code=4004)
+        return
     loop = asyncio.get_running_loop()
     sends: set[asyncio.Task[None]] = set()
 

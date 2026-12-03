@@ -1,18 +1,21 @@
 name: rapid_duplicate_events
-description: A flickering container, a double "done", and duplicate raw TargetReached events must each act only once.
+description: A flickering container never confirms; held steadily it confirms once. A double "done" and duplicate raw TargetReached events must each act only once.
 recipe: test_mini
 duration: 30
 timeline:
   - {at: 0.5, voice: "start"}
-  - {at: 2, show_tag: 1, show_for: 0.4}
-  - {at: 2.5, show_tag: 1, show_for: 0.4}
-  - {at: 4, pour: {grams: 120, rate: 30}}
+  - {at: 2, show_tag: 1, show_for: 0.3}   # flicker: 3 frames on, 3 off, 3 on
+  - {at: 2.6, show_tag: 1, show_for: 0.3}
+  - {at: 3.5, show_tag: 1, show_for: 1.5} # held steadily: confirmed
+  - {at: 5, pour: {grams: 120, rate: 30}}
   - {at: 12, event: {type: target_reached, grams: 120, target_grams: 120}}
   - {at: 12, event: {type: target_reached, grams: 120, target_grams: 120}}
   - {at: 14, voice: "skip"}
   - {at: 16, voice: "done"}
   - {at: 16.3, voice: "done"}
 expect:
+  - speak: "Got the all-purpose flour"   # only from the steady hold, never the flicker
+    after: 4
   - step: sugar
   - step: salt
   - step: matcha

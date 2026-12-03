@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from app.engine.config import EngineConfig  # noqa: E402
 from app.recipes.loader import find_recipe, load_recipe  # noqa: E402
 from app.scenarios.dsl import Scenario, load_scenario  # noqa: E402
-from app.scenarios.runner import run_scenario_async  # noqa: E402
+from app.scenarios.runner import run_scenario_async, scenario_config  # noqa: E402
 from app.storage.session_log import SessionLogWriter  # noqa: E402
 
 SCENARIOS = ROOT / "data" / "scenarios"
@@ -40,7 +40,7 @@ def render(sc: Scenario) -> str:
     buf = io.StringIO()
     recipe = load_recipe(find_recipe(sc.recipe))
     writer = SessionLogWriter(
-        buf, recipe, EngineConfig.model_validate(sc.config), meta={"scenario": sc.name}
+        buf, recipe, scenario_config(sc), meta={"scenario": sc.name}
     )
     asyncio.run(run_scenario_async(sc, writer))
     return buf.getvalue()

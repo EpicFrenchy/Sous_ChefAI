@@ -26,7 +26,8 @@ needs ``make models``), ``audio`` (a WAV file played into the mic).
 
 Ordered expectations (each must match after the previous one): ``speak`` (substring, optional
 ``priority``), ``step`` (step id shown), ``note`` (LogNote code), ``action`` (action type),
-``ended`` (EndSession reason). Any of them may add ``by`` (latest time, in seconds). Global
+``ended`` (EndSession reason). Any of them may add ``by`` (latest time, in seconds) or
+``after`` (earliest time). Global
 expectations: ``no_speak`` (substring never spoken), ``count`` ({speak, n}: exact count).
 """
 
@@ -123,6 +124,8 @@ class Expectation(_M):
     action: str | None = None
     ended: str | None = None
     by: float | None = None
+    #: Earliest time (seconds) at which this may match.
+    after: float | None = None
     no_speak: str | None = None
     count: CountSpec | None = None
 

@@ -24,7 +24,7 @@ class ArucoContainerDetector:
     """Simulated tags -> container events, via ``ContainerRecognizer``."""
 
     def __init__(self, registry: ContainerRegistry, params: RecognizerParams | None = None) -> None:
-        self.recognizer = ContainerRecognizer(registry, params)
+        self.recognizer = ContainerRecognizer(registry, params, evidence="simulated")
         self.registry = registry
 
     def process(self, frame: Frame) -> list[EventBase]:

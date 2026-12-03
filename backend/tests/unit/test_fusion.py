@@ -18,16 +18,16 @@ from app.domain.events import (
     BowlReplaced,
     CameraLost,
     CameraRestored,
-    ContainerPresented,
     EventBase,
+    IngredientConfirmed,
+    WrongIngredientShown,
 )
-from app.engine.config import EngineConfig
 from app.fusion.hub import SensorFusion
 from app.fusion.rederive import rederive
 from app.fusion.signals import SignalLogger
 from app.recipes.loader import find_recipe, load_recipe
 from app.scenarios.dsl import load_scenario
-from app.scenarios.runner import run_scenario
+from app.scenarios.runner import run_scenario, scenario_config
 from app.sensors.base import ScaleReading
 from app.sensors.weight_tracker import WeightTracker
 from app.storage.replay import main as replay_main
@@ -62,14 +62,14 @@ def test_marker_during_pour_is_dropped_and_logged() -> None:
     f.on_action(0, StartWeightTracking(target_grams=100, tolerance_g=3))
     for i in range(15):
         f.on_sim_frame(Frame(t=i / 10, tags=(2,)))
-    assert not [e for e in posted if isinstance(e, ContainerPresented)]
+    assert not [e for e in posted if isinstance(e, IngredientConfirmed | WrongIngredientShown)]
     assert "marker_during_pour" in [r for _, r in f.dropped]
     assert any(n == "fusion" and d["rule"] == "marker_during_pour" for _, n, d in lines)
     f.on_action(2, StopWeightTracking())
     f.on_action(2, ExpectContainer(ingredient_id="sugar", ingredient_name="sugar", tag_id=2))
     for i in range(20, 35):
         f.on_sim_frame(Frame(t=i / 10, tags=(2,)))
-    assert [e.tag_id for e in posted if isinstance(e, ContainerPresented)] == [2]
+    assert [e.marker_id for e in posted if isinstance(e, IngredientConfirmed)] == [2]
     assert any(n == "marker_frame" for _, n, _ in lines)
 
 
@@ -155,7 +155,7 @@ def test_race_rule_scenarios(name: str) -> None:
 def _logged(name: str) -> str:
     sc = load_scenario(SCEN / f"{name}.yaml")
     buf = io.StringIO()
-    w = SessionLogWriter(buf, load_recipe(find_recipe(sc.recipe)), EngineConfig())
+    w = SessionLogWriter(buf, load_recipe(find_recipe(sc.recipe)), scenario_config(sc))
     run_scenario(sc, w, signals=True)
     return buf.getvalue()
 
@@ -173,7 +173,7 @@ def _logged(name: str) -> str:
 )
 def test_signals_rederive_the_same_events(name: str) -> None:
     log = parse_log(_logged(name))
-    assert log.schema_version == 3 and log.signals
+    assert log.schema_version == 4 and log.signals
     r = rederive(log)
     assert r.ok, (r.missing, r.extra)
     assert r.logged  # something was compared
@@ -188,13 +188,15 @@ def test_replay_cli_with_signals(tmp_path: Path, capsys: pytest.CaptureFixture[s
     plain = tmp_path / "plain.jsonl"
     buf = io.StringIO()
     sc = load_scenario(SCEN / "01_happy_path.yaml")
-    run_scenario(sc, SessionLogWriter(buf, load_recipe(find_recipe(sc.recipe)), EngineConfig()))
+    run_scenario(
+        sc, SessionLogWriter(buf, load_recipe(find_recipe(sc.recipe)), scenario_config(sc))
+    )
     plain.write_text(buf.getvalue())
     assert replay_main(["--signals", str(plain)]) == 1  # no signals recorded
     assert read_log(plain).signals == []
 
 
 def test_v2_logs_rejected_with_hint() -> None:
-    text = _logged("01_happy_path").replace('"schema_version":3', '"schema_version":2', 1)
+    text = _logged("01_happy_path").replace('"schema_version":4', '"schema_version":2', 1)
     with pytest.raises(LogFormatError, match="v2 logs predate"):
         parse_log(text)

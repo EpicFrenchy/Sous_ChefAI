@@ -6,9 +6,10 @@ from app.domain.actions import Speak, SpeechPriority
 from app.domain.events import (
     BowlLifted,
     BowlReplaced,
-    ContainerPresented,
-    ContainerRemoved,
     EventBase,
+    IngredientCandidateSeen,
+    IngredientConfirmed,
+    IngredientLost,
     MixingDoneEvent,
     MixingPlateau,
     MixingStarted,
@@ -19,6 +20,7 @@ from app.domain.events import (
     SessionStarted,
     TargetReached,
     WeightStable,
+    WrongIngredientShown,
 )
 from app.events.bus import EventBus
 from app.events.clock import FakeClock
@@ -183,28 +185,49 @@ def _run_tags(
     return [e for t, tags in seq for e in det.process(Frame(t=t, tags=tags))]
 
 
-def test_aruco_debounce_and_reannounce() -> None:
+def test_aruco_needs_consecutive_frames_and_reannounces() -> None:
     det = ArucoContainerDetector(ContainerRegistry({1: "flour"}))
-    # Held up for 1.2 s at 10 fps with one dropped frame: one announcement after ~0.8 s.
+    det.recognizer.expect(1, "flour")
+    # Held up at 10 fps with one blurred frame (t=0.4): tolerated, but it adds nothing, so the
+    # eighth decode (and the confirmation) is at t=0.9.
     seq: list[tuple[float, tuple[int, ...]]] = [
         (round(i * 0.1, 1), () if i == 4 else (1,)) for i in range(1, 13)
     ]
     out = _run_tags(det, seq)
-    assert len(out) == 1 and isinstance(out[0], ContainerPresented)
-    assert out[0].label == "flour" and out[0].confidence >= 0.8
-    # Absent > 1 s: removed, then announced again when shown again.
+    confirmed = [e for e in out if isinstance(e, IngredientConfirmed)]
+    assert len(confirmed) == 1 and confirmed[0].ts_mono == 0.0
+    assert confirmed[0].ingredient == "flour" and confirmed[0].evidence == "simulated"
+    assert confirmed[0].frames_seen == 8
+    assert [e.frames_seen for e in out if isinstance(e, IngredientCandidateSeen)] == [1]
+    # Absent > 1 s: lost, then confirmed again when shown again (and expected again).
     later = _run_tags(det, [(round(1.2 + i * 0.1, 1), ()) for i in range(1, 13)])
-    assert [type(e) for e in later] == [ContainerRemoved]
+    assert [type(e) for e in later] == [IngredientLost]
+    det.recognizer.expect(1, "flour")
     again = _run_tags(det, [(round(2.5 + i * 0.1, 1), (1,)) for i in range(1, 11)])
-    assert len(again) == 1
+    assert len([e for e in again if isinstance(e, IngredientConfirmed)]) == 1
+
+
+def test_aruco_nothing_expected_posts_nothing() -> None:
+    det = ArucoContainerDetector(ContainerRegistry({1: "flour", 2: "sugar"}))
+    out = _run_tags(det, [(round(i * 0.1, 1), (2,)) for i in range(1, 20)])
+    assert not [e for e in out if isinstance(e, IngredientConfirmed | WrongIngredientShown)]
+    # The engine now asks for flour while sugar is still held: wrong container, once.
+    assert [type(e) for e in det.recognizer.expect(1, "flour")] == [WrongIngredientShown]
+    more = _run_tags(det, [(round(2 + i * 0.1, 1), (2,)) for i in range(1, 10)])
+    assert not [e for e in more if isinstance(e, WrongIngredientShown)]
 
 
 def test_aruco_single_frame_glimpse_ignored() -> None:
     det = ArucoContainerDetector(ContainerRegistry({1: "flour"}))
-    assert det.process(Frame(t=0.1, tags=(1,))) == []
+    det.recognizer.expect(1, "flour")
+
+    def decided(evs: list[EventBase]) -> list[EventBase]:
+        return [e for e in evs if not isinstance(e, IngredientCandidateSeen)]
+
+    assert decided(det.process(Frame(t=0.1, tags=(1,)))) == []
     assert det.process(Frame(t=0.2, tags=())) == []
     # A 0.5 s glimpse is not enough either.
-    assert _run_tags(det, [(round(1 + i * 0.1, 1), (1,)) for i in range(5)]) == []
+    assert decided(_run_tags(det, [(round(1 + i * 0.1, 1), (1,)) for i in range(5)])) == []
 
 
 def test_registry_unknown_tag() -> None:

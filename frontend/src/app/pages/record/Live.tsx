@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../../api/client";
-import { CookSocket, type CookStatus, type Detection, type Snapshot, type TimerLine } from "../../live/cookSocket";
+import { CookSocket, type CookStatus, type Snapshot, type TimerLine } from "../../live/cookSocket";
 import { audioRunning, onAudioState, unlockAudio } from "../../audio/context";
 import { LiveVoice, type VoiceState } from "../../live/voice";
-import { formatWeight } from "../../format";
+import { formatWeight, sentence } from "../../format";
+import { useCameraUplink } from "../../live/useCameraUplink";
 import { useMedia } from "../../state/media";
 import { useSettings } from "../../state/settings";
 import { Button } from "../../ui/controls";
@@ -16,25 +17,86 @@ export function mmss(s: number): string {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
 }
 
-function CameraView({ detections, simulated }: { detections: Detection[]; simulated: boolean }) {
+function CameraView({ snap }: { snap: Snapshot | null }) {
   const camera = useMedia((s) => s.camera);
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     if (ref.current && camera) ref.current.srcObject = camera;
   }, [camera]);
+  const detections = snap?.detections ?? [];
+  const simulatedCam = !!snap?.camera_simulated;
+  const size = snap?.camera?.frame_size;
+  const real = detections.filter((d) => d.corners && d.corners.length === 4);
+  const boxes = detections.filter((d) => d.box);
   return (
     <div className="camera-view">
       {camera ? <video ref={ref} autoPlay muted playsInline aria-label="Camera" /> : <div className="camera-off muted"><Icon name="camera" size={40} /><span>Camera off</span></div>}
+      {size && real.length > 0 && (
+        <svg className="tag-overlay" viewBox={`0 0 ${size[0]} ${size[1]}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          {real.map((d, k) => {
+            const pts = d.corners!.map(([x, y]) => `${x},${y}`).join(" ");
+            const [lx, ly] = d.corners![0]!;
+            return (
+              <g key={`${d.tag}-${k}`} className={d.presented ? "tag presented" : "tag"}>
+                <polygon points={pts} />
+                <text x={lx} y={Math.max(14, ly - 8)}>#{d.tag} {d.label}</text>
+              </g>
+            );
+          })}
+        </svg>
+      )}
       <div className="boxes" aria-live="polite">
-        {detections.map((d, k) => (
+        {boxes.map((d, k) => (
           <div key={`${d.tag}-${k}`} className={`box${d.presented ? " presented" : ""}`}
-            style={{ left: `${d.box[0] * 100}%`, top: `${d.box[1] * 100}%`, width: `${d.box[2] * 100}%`, height: `${d.box[3] * 100}%` }}>
+            style={{ left: `${d.box![0] * 100}%`, top: `${d.box![1] * 100}%`, width: `${d.box![2] * 100}%`, height: `${d.box![3] * 100}%` }}>
             <span className="box-label">{d.label}{d.presented ? " ✓" : ""}</span>
           </div>
         ))}
       </div>
-      {simulated && <span className="sim-badge">Simulated sensors</span>}
+      {simulatedCam && <span className="sim-badge">SIMULATED camera</span>}
     </div>
+  );
+}
+
+/** What the camera is looking for, and only what has positive evidence. */
+function VisionPanel({ snap, onConfirm, uplink }: { snap: Snapshot; onConfirm: () => void; uplink: string }) {
+  const exp = snap.expected;
+  const det = snap.detection;
+  const cam = snap.camera;
+  const simulated = !!snap.camera_simulated;
+  const notReceiving = !simulated && cam && !cam.receiving;
+  const q = cam?.quality;
+  if (!exp || !det || det.state === "idle") {
+    return notReceiving ? <p className="notice warn" role="status"><Icon name="camera" /> Camera not receiving video{uplink === "error" ? " (the stream was refused; reload the page)" : ""}.</p> : null;
+  }
+  const name = exp.ingredient;
+  return (
+    <section className="card vision-panel" aria-labelledby="vision-h" aria-live="polite">
+      {det.state === "confirmed" ? (
+        <p id="vision-h" className="detected"><Icon name="check" /> {sentence(name)} detected ✓</p>
+      ) : (
+        <>
+          <h2 id="vision-h">Looking for: {name}</h2>
+          <p>{exp.marker_id === null ? `The ${name} has no tag. Confirm it yourself when you're holding it.` : `Show the ${name} container to the camera.`}</p>
+          {det.state === "candidate" && det.candidate && (
+            <div className="bar" role="progressbar" aria-label={`Recognizing the ${name} tag`} aria-valuemin={0} aria-valuemax={det.candidate.needed} aria-valuenow={Math.min(det.candidate.frames, det.candidate.needed)}>
+              <span style={{ width: `${Math.min(100, (det.candidate.frames / det.candidate.needed) * 100)}%` }} />
+            </div>
+          )}
+          {det.state === "wrong" && det.wrong && <p className="notice warn">That's the {det.wrong.ingredient}. This step needs the {name}.</p>}
+          {det.unregistered.length > 0 && (
+            <p className="muted small">Tag {det.unregistered.map((i) => `#${i}`).join(", ")} isn't assigned to an ingredient (Settings → Containers).</p>
+          )}
+          {notReceiving && <p className="notice warn" role="status"><Icon name="camera" /> Camera not receiving video.{snap.manual_allowed ? "" : " Waiting; manual confirmation is offered after 20 seconds."}</p>}
+          {!notReceiving && !simulated && q && (q.glare || q.dark) && (
+            <p className="notice warn small">{q.glare ? "Glare on the picture: tilt the container or move it out of the reflection." : "Too dark: turn on a light."}</p>
+          )}
+          {snap.manual_allowed && (
+            <Button onClick={onConfirm}>Confirm {name} manually</Button>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 
@@ -84,6 +146,9 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
   const { sid = "" } = useParams();
   const nav = useNavigate();
   const [snap, setSnap] = useState<Snapshot | null>(null);
+  const cameraStream = useMedia((m) => m.camera);
+  const realVision = !!snap && snap.vision_mode !== undefined && snap.vision_mode !== "simulated";
+  const uplink = useCameraUplink(sid, cameraStream, realVision && !snap?.ended);
   const [status, setStatus] = useState<CookStatus>("connecting");
   const [voice, setVoice] = useState<{ state: VoiceState; detail?: string }>({ state: "off" });
   const [soundOn, setSoundOn] = useState(audioRunning());
@@ -149,7 +214,9 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
   const current = snap?.steps.find((x) => x.state === "current");
   const stepNo = snap?.engine.step ?? 0;
   const total = snap?.engine.steps ?? snap?.steps.length ?? 0;
-  const hint = snap?.engine.weight_phase ? "Pour onto the scale" : snap?.engine.mix_phase ? "Mixing" : "";
+  const wp = snap?.engine.weight_phase;
+  const hint = wp === "pouring" || wp === "overshoot" ? "Pour onto the scale" : snap?.engine.mix_phase ? "Mixing" : "";
+  const simParts = [snap?.camera_simulated && "camera", snap?.scale_simulated && "scale"].filter(Boolean) as string[];
 
   return (
     <div className="live">
@@ -166,6 +233,11 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
           {snap?.ended ? "Finish" : "End session"}
         </Button>
       </header>
+      {simParts.length > 0 && (
+        <div className="sim-banner" role="status">
+          SIMULATED {simParts.join(" and ")}: {simParts.includes("camera") ? "containers are shown by the simulator, not seen by your camera" : "weights come from the simulator, not a real scale"}.
+        </div>
+      )}
       {wantsVoice && !soundOn && (
         <div className="notice warn row wrap live-notice" role="alert">
           <span className="grow">Sound is off in this tab, so the assistant can't speak or hear you. Browsers only turn it on after a tap.</span>
@@ -182,7 +254,8 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
       <main id="main" className="live-grid">
         <h1 className="visually-hidden">Cooking</h1>
         <section className="live-left" aria-label="Camera and scale">
-          <CameraView detections={snap?.detections ?? []} simulated={!!snap?.simulated} />
+          <CameraView snap={snap} />
+          {snap && <VisionPanel snap={snap} uplink={uplink} onConfirm={() => void api.POST("/api/sessions/{sid}/confirm-ingredient", { params: { path: { sid } } })} />}
           {snap && <WeightReadout s={snap} />}
           <section className="card transcript" aria-labelledby="tr-h">
             <h2 id="tr-h">Conversation</h2>

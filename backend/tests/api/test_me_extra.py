@@ -19,7 +19,7 @@ def _rid(c: TestClient, title: str = "Pancakes") -> str:
 
 
 def _session(c: TestClient, **kw: Any) -> str:
-    body = {"recipe_id": _rid(c), "autopilot": "full", "speed": 0, **kw}
+    body = {"recipe_id": _rid(c), "vision": "simulated", "autopilot": "full", "speed": 0, **kw}
     r = c.post("/api/sessions", json=body, headers=csrf(c))
     assert r.status_code == 201, r.text
     return str(r.json()["id"])

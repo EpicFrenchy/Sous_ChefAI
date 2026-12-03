@@ -12,7 +12,13 @@ import cv2
 import numpy as np
 import pytest
 
-from app.domain.events import ContainerPresented, ContainerRemoved, EventBase
+from app.domain.events import (
+    EventBase,
+    IngredientCandidateSeen,
+    IngredientConfirmed,
+    IngredientLost,
+    WrongIngredientShown,
+)
 from app.events.clock import FakeClock
 from app.recipes.loader import find_recipe, load_recipe
 from app.vision.camera import ArraySource, ImageFrame
@@ -20,6 +26,7 @@ from app.vision.markers import (
     ArucoDetector,
     ContainerRecognizer,
     ContainerRegistry,
+    RecognizerParams,
     marker_image,
     synthetic_detections,
 )
@@ -110,56 +117,113 @@ def frames(
     return [(round(t0 + i / fps, 3), tags) for i in range(n)]
 
 
-def test_presented_after_about_a_second_and_removed() -> None:
+def kinds(out: list[tuple[float, EventBase]]) -> list[tuple[str, int | None]]:
+    return [
+        (type(e).__name__, getattr(e, "marker_id", None))
+        for _, e in out
+        if not isinstance(e, IngredientCandidateSeen)
+    ]
+
+
+def test_confirmed_after_about_a_second_when_expected_and_lost() -> None:
     rec = ContainerRecognizer(reg())
+    rec.expect(1, "flour")
     out = feed(rec, frames(0, 2, (1,)) + frames(2, 4, ()))
-    pres = [(t, e) for t, e in out if isinstance(e, ContainerPresented)]
-    assert len(pres) == 1 and 0.6 <= pres[0][0] <= 1.0
-    rem = [(t, e) for t, e in out if isinstance(e, ContainerRemoved)]
-    assert len(rem) == 1 and rem[0][0] == pytest.approx(2.9, abs=0.15)
+    conf = [(t, e) for t, e in out if isinstance(e, IngredientConfirmed)]
+    assert len(conf) == 1 and 0.6 <= conf[0][0] <= 1.0
+    assert conf[0][1].evidence == "camera" and conf[0][1].frames_seen == 8
+    lost = [(t, e) for t, e in out if isinstance(e, IngredientLost)]
+    assert len(lost) == 1 and lost[0][0] == pytest.approx(2.9, abs=0.15)
 
 
 def test_no_marker_no_events() -> None:
     rec = ContainerRecognizer(reg())
+    rec.expect(1, "flour")
     assert feed(rec, frames(0, 5, ())) == []
 
 
-def test_flicker_debounced() -> None:
+def test_nothing_expected_posts_no_confirmation() -> None:
     rec = ContainerRecognizer(reg())
-    # Sugar misread in 1 of every 4 frames while flour is held: only flour is announced.
+    assert kinds(feed(rec, frames(0, 3, (1,)))) == []
+    assert rec.presented == 1  # remembered, and judged when the engine asks
+    assert [type(e).__name__ for e in rec.expect(1, "flour")] == ["IngredientConfirmed"]
+
+
+def test_flicker_never_confirms() -> None:
+    rec = ContainerRecognizer(reg())
+    rec.expect(1, "flour")
+    # Two frames on, two off, for 4 s: never one unbroken sighting.
+    seq: list[tuple[float, tuple[int, ...]]] = [
+        (round(i / 10, 2), (1,) if i % 4 < 2 else ()) for i in range(40)
+    ]
+    assert kinds(feed(rec, seq)) == []
+
+
+def test_one_blurred_frame_is_tolerated_two_are_not() -> None:
+    rec = ContainerRecognizer(reg())
+    rec.expect(1, "flour")
+    one: list[tuple[float, tuple[int, ...]]] = [
+        (round(i / 10, 2), () if i % 4 == 3 else (1,)) for i in range(30)
+    ]
+    assert kinds(feed(rec, one)) == [("IngredientConfirmed", 1)]
+    rec = ContainerRecognizer(reg())
+    rec.expect(1, "flour")
+    two: list[tuple[float, tuple[int, ...]]] = [
+        (round(i / 10, 2), () if i % 5 in (3, 4) else (1,)) for i in range(40)
+    ]
+    assert kinds(feed(rec, two)) == []
+    strict = ContainerRecognizer(reg(), RecognizerParams(max_missed=0))
+    strict.expect(1, "flour")
+    assert kinds(feed(strict, one)) == []
+
+
+def test_another_tag_breaks_the_sighting() -> None:
+    rec = ContainerRecognizer(reg())
+    rec.expect(1, "flour")
+    # Sugar decoded in 1 of every 4 frames while flour is held: ambiguous, so no decision.
     seq: list[tuple[float, tuple[int, ...]]] = [
         (round(i / 10, 2), (2,) if i % 4 == 3 else (1,)) for i in range(30)
     ]
-    out = feed(rec, seq)
-    assert [e.tag_id for _, e in out if isinstance(e, ContainerPresented)] == [1]
+    assert kinds(feed(rec, seq)) == []
 
 
-def test_switching_needs_full_evidence() -> None:
+def test_camera_stall_breaks_the_sighting() -> None:
     rec = ContainerRecognizer(reg())
-    out = feed(rec, frames(0, 1.5, (1,)) + frames(1.5, 2.0, (2,)) + frames(2.0, 3.0, (1,)))
-    assert [type(e).__name__ for _, e in out] == ["ContainerPresented"]  # 0.5 s of sugar: no switch
-    out = feed(rec, frames(3.0, 4.5, (2,)))
-    kinds = [(type(e).__name__, getattr(e, "tag_id", None)) for _, e in out]
-    assert kinds == [("ContainerRemoved", 1), ("ContainerPresented", 2)]
+    rec.expect(1, "flour")
+    seq = frames(0, 0.5, (1,)) + frames(1.0, 1.4, (1,))  # 0.5 s without any frame
+    assert kinds(feed(rec, seq)) == []
+
+
+def test_wrong_container_needs_the_same_evidence() -> None:
+    rec = ContainerRecognizer(reg())
+    rec.expect(1, "flour")
+    assert kinds(feed(rec, frames(0, 0.5, (2,)))) == []  # 0.5 s of sugar: undecided
+    out = feed(rec, frames(0.5, 2.0, (2,)))
+    assert kinds(out) == [("WrongIngredientShown", 2)]
+    wrong = next(e for _, e in out if isinstance(e, WrongIngredientShown))
+    assert wrong.ingredient == "sugar" and wrong.expected == "flour"
+    out = feed(rec, frames(2.0, 4.0, (1,)))
+    assert kinds(out) == [("IngredientLost", 2), ("IngredientConfirmed", 1)]
 
 
 def test_largest_most_central_wins() -> None:
     rec = ContainerRecognizer(reg())
+    rec.expect(2, "sugar")
     # synthetic_detections: first tag is centred and largest.
-    out = feed(rec, frames(0, 1.5, (2, 1)))
-    assert [e.tag_id for _, e in out] == [2]  # type: ignore[attr-defined]
+    assert kinds(feed(rec, frames(0, 1.5, (2, 1)))) == [("IngredientConfirmed", 2)]
 
 
-def test_unregistered_marker() -> None:
+def test_unregistered_marker_is_ignored_and_listed() -> None:
     rec = ContainerRecognizer(reg())
-    out = feed(rec, frames(0, 1.5, (33,)))
-    assert out and out[0][1].label == "an unlabeled container"  # type: ignore[attr-defined]
-    assert 33 in rec.unregistered_seen
+    rec.expect(1, "flour")
+    assert feed(rec, frames(0, 1.5, (33,))) == []
+    assert 33 in rec.unregistered_seen and rec.candidate is None
 
 
 def test_recognizer_on_synthetic_handheld_video() -> None:
     """The acceptance check: a container raised and held is recognized within 1-2 s."""
     rec = ContainerRecognizer(reg())
+    rec.expect(1, "flour")
     events: list[EventBase] = []
     times: list[float] = []
 
@@ -170,15 +234,19 @@ def test_recognizer_on_synthetic_handheld_video() -> None:
             _Clock(),
             [rec],
             post=events.append,
-            on_result=lambda r: times.append(r.frame.t) if r.events else None,
+            on_result=lambda r: (
+                times.append(r.frame.t)
+                if any(isinstance(e, IngredientConfirmed) for e in r.events)
+                else None
+            ),
         )
         await pipe.run(sequential=True)
 
     import asyncio
 
     asyncio.run(go())
-    assert [type(e) for e in events] == [ContainerPresented]
-    assert events[0].tag_id == 1  # type: ignore[attr-defined]
+    conf = [e for e in events if isinstance(e, IngredientConfirmed)]
+    assert len(conf) == 1 and conf[0].marker_id == 1
     assert 0.3 + 0.7 <= times[0] <= 0.3 + 2.0
 
 
@@ -204,6 +272,7 @@ def test_recorded_marker_videos() -> None:  # pragma: no cover - needs footage
     for v in vids:
         meta = json.loads(v.with_suffix(".json").read_text())
         rec = ContainerRecognizer(ContainerRegistry.from_file())
+        rec.expect(int(meta["marker_id"]), "recorded")
         events: list[EventBase] = []
 
         async def go(
@@ -213,8 +282,8 @@ def test_recorded_marker_videos() -> None:  # pragma: no cover - needs footage
             await pipe.run(sequential=True)
 
         asyncio.run(go())
-        pres = [e for e in events if isinstance(e, ContainerPresented)]
-        assert pres and pres[0].tag_id == meta["marker_id"], v.name
+        pres = [e for e in events if isinstance(e, IngredientConfirmed)]
+        assert pres and pres[0].marker_id == meta["marker_id"], v.name
 
 
 # --- registry, PDF, overlay ----------------------------------------------------------------
@@ -302,5 +371,5 @@ def test_markers_cli_on_video(tmp_path: Path) -> None:
     with redirect_stdout(buf):
         main(["--video", str(path), "--snapshot", str(snap)])
     out = buf.getvalue()
-    assert "EVENT ContainerPresented" in out and "presented: 11" in out
+    assert "EVENT IngredientCandidateSeen" in out and "presented: 11" in out
     assert snap.exists()

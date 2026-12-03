@@ -22,6 +22,7 @@ from app.scenarios.voice_input import OfflineVoice, Transcriber
 from app.sensors.sim_scale import SimulatedScale
 from app.sensors.weight_tracker import TrackerParams, WeightTracker
 from app.vision.aruco import ArucoContainerDetector, ContainerRegistry
+from app.vision.markers import RecognizerParams
 from app.vision.mixing import HeuristicMixingDetector, MixingParams
 from app.vision.sim_camera import SimulatedCamera
 from app.voice.intents import to_command
@@ -49,13 +50,23 @@ class Simulation:
     ) -> None:
         self.recipe = recipe
         self.tick = tick
+        # Everything here is simulated, including the camera: the engine is told so, and its
+        # confirmations carry ``evidence="simulated"`` (manual mode stays available for tests).
+        config = config or EngineConfig()
+        if config.vision_mode == "real":
+            config = config.model_copy(update={"vision_mode": "simulated"})
         self.clock = FakeClock()
         self.bus = EventBus(self.clock)
         self.scale = SimulatedScale(seed=seed, **(scale or {}))
         self.camera = SimulatedCamera(seed=seed + 1)
         self.voice = SimulatedVoice()
         self.tracker = WeightTracker(tracker_params)
-        self.aruco = ArucoContainerDetector(ContainerRegistry.from_recipe(recipe, containers))
+        # The simulated camera delivers one frame per tick: confirmation needs about 0.8 s of
+        # consecutive frames at that rate (8 frames at the real pipeline's 10 fps).
+        rec_params = RecognizerParams(confirm_frames=max(3, round(0.8 / tick)))
+        self.aruco = ArucoContainerDetector(
+            ContainerRegistry.from_recipe(recipe, containers), rec_params
+        )
         self.mixing = HeuristicMixingDetector(mixing_params)
         self.speech = RecordingSpeech(echo=echo)
         self.runtime = SessionRuntime(

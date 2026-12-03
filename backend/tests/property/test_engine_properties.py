@@ -9,8 +9,10 @@ from app.domain.actions import LogNote, Speak, SpeechPriority, TimerKind
 from app.domain.events import (
     BowlLifted,
     BowlReplaced,
-    ContainerPresented,
+    CameraLost,
+    CameraRestored,
     EventBase,
+    IngredientConfirmed,
     Intent,
     MixingDoneEvent,
     MixingPlateau,
@@ -28,7 +30,7 @@ from app.domain.events import (
     UserDone,
     VoiceCommand,
     WeightStable,
-    WrongContainer,
+    WrongIngredientShown,
 )
 from app.engine.machine import initial_state, step
 from app.engine.state import Status
@@ -51,11 +53,14 @@ events: st.SearchStrategy[EventBase] = st.one_of(
         value=st.sampled_from([None, 30.0, 300.0]),
     ),
     st.builds(
-        ContainerPresented,
-        tag_id=st.integers(1, 4),
-        label=st.sampled_from(["flour", "sugar", "salt"]),
+        IngredientConfirmed,
+        marker_id=st.one_of(st.none(), st.integers(1, 4)),
+        ingredient=st.sampled_from(["flour", "sugar", "salt"]),
+        evidence=st.sampled_from(["camera", "manual", "simulated"]),
     ),
-    st.builds(WrongContainer, tag_id=st.integers(1, 4), label=st.just("sugar")),
+    st.builds(WrongIngredientShown, marker_id=st.integers(1, 4), ingredient=st.just("sugar")),
+    st.builds(CameraLost),
+    st.builds(CameraRestored),
     st.builds(WeightStable, grams=GRAMS),
     st.builds(PourProgress, grams=GRAMS, target_grams=TARGETS),
     st.builds(TargetReached, grams=GRAMS, target_grams=TARGETS),

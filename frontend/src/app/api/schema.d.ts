@@ -704,6 +704,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{sid}/confirm-ingredient": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Ingredient
+         * @description The "Confirm sugar manually" button: an explicit user confirmation, logged as manual.
+         *     The engine only accepts it where manual confirmation is allowed (manual mode, an
+         *     ingredient without a tag, or a camera that has been lost for a while) and says so if not.
+         */
+        post: operations["confirm_ingredient_api_sessions__sid__confirm_ingredient_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sessions/{sid}/end": {
         parameters: {
             query?: never;
@@ -1406,6 +1428,10 @@ export interface components {
         /**
          * StartIn
          * @description Start a session.
+         *
+         *     ``vision``: real (your camera, streamed from this browser to the tag detector; the default),
+         *     manual (the camera plus explicit "confirm" for ingredients), or simulated (a simulator plays
+         *     the kitchen, always labelled SIMULATED). ``mode`` is the older name: "sim" means simulated.
          */
         StartIn: {
             /**
@@ -1424,12 +1450,8 @@ export interface components {
              * @default true
              */
             fast_timers: boolean;
-            /**
-             * Mode
-             * @default sim
-             * @enum {string}
-             */
-            mode: "sim" | "hardware";
+            /** Mode */
+            mode?: ("sim" | "hardware") | null;
             /** Recipe Id */
             recipe_id: string;
             /**
@@ -1438,10 +1460,18 @@ export interface components {
              */
             scale: boolean;
             /**
+             * Scale Source
+             * @default auto
+             * @enum {string}
+             */
+            scale_source: "auto" | "serial" | "simulated";
+            /**
              * Speed
              * @default 1
              */
             speed: number;
+            /** Vision */
+            vision?: ("real" | "simulated" | "manual") | null;
             /**
              * Voice
              * @default true
@@ -2766,6 +2796,35 @@ export interface operations {
                 "application/json": components["schemas"]["CommandIn"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_ingredient_api_sessions__sid__confirm_ingredient_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             204: {

@@ -163,20 +163,22 @@
       "title": "CameraRestored",
       "type": "object"
     },
-    "ContainerPresented": {
+    "IngredientCandidateSeen": {
       "additionalProperties": false,
-      "description": "An ArUco-tagged container was seen by the camera.",
+      "description": "A registered tag started showing up; not yet stable (for the screen and the log only).",
       "properties": {
-        "confidence": {
-          "default": 1.0,
-          "maximum": 1,
-          "minimum": 0,
-          "title": "Confidence",
-          "type": "number"
+        "frames_seen": {
+          "minimum": 1,
+          "title": "Frames Seen",
+          "type": "integer"
         },
-        "label": {
-          "title": "Label",
+        "ingredient": {
+          "title": "Ingredient",
           "type": "string"
+        },
+        "marker_id": {
+          "title": "Marker Id",
+          "type": "integer"
         },
         "source": {
           "default": "system",
@@ -193,10 +195,6 @@
           "title": "Source",
           "type": "string"
         },
-        "tag_id": {
-          "title": "Tag Id",
-          "type": "integer"
-        },
         "ts_mono": {
           "default": 0.0,
           "title": "Ts Mono",
@@ -208,23 +206,54 @@
           "type": "number"
         },
         "type": {
-          "const": "container_presented",
-          "default": "container_presented",
+          "const": "ingredient_candidate_seen",
+          "default": "ingredient_candidate_seen",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
-        "tag_id",
-        "label"
+        "marker_id",
+        "ingredient",
+        "frames_seen"
       ],
-      "title": "ContainerPresented",
+      "title": "IngredientCandidateSeen",
       "type": "object"
     },
-    "ContainerRemoved": {
+    "IngredientConfirmed": {
       "additionalProperties": false,
-      "description": "The presented container left the camera's view (the engine records it; no speech).",
+      "description": "The EXPECTED ingredient's container is confirmed. Never inferred from missing data: it\nneeds its tag in N consecutive frames (camera or simulator) or an explicit user action.",
       "properties": {
+        "evidence": {
+          "enum": [
+            "camera",
+            "manual",
+            "simulated"
+          ],
+          "title": "Evidence",
+          "type": "string"
+        },
+        "frames_seen": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Frames Seen",
+          "type": "integer"
+        },
+        "ingredient": {
+          "title": "Ingredient",
+          "type": "string"
+        },
+        "marker_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Marker Id"
+        },
         "source": {
           "default": "system",
           "enum": [
@@ -240,9 +269,53 @@
           "title": "Source",
           "type": "string"
         },
-        "tag_id": {
-          "title": "Tag Id",
+        "ts_mono": {
+          "default": 0.0,
+          "title": "Ts Mono",
+          "type": "number"
+        },
+        "ts_wall": {
+          "default": 0.0,
+          "title": "Ts Wall",
+          "type": "number"
+        },
+        "type": {
+          "const": "ingredient_confirmed",
+          "default": "ingredient_confirmed",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "marker_id",
+        "ingredient",
+        "evidence"
+      ],
+      "title": "IngredientConfirmed",
+      "type": "object"
+    },
+    "IngredientLost": {
+      "additionalProperties": false,
+      "description": "The confirmed container left the camera's view (logged; no speech).",
+      "properties": {
+        "marker_id": {
+          "title": "Marker Id",
           "type": "integer"
+        },
+        "source": {
+          "default": "system",
+          "enum": [
+            "voice",
+            "scale",
+            "vision",
+            "timer",
+            "user",
+            "system",
+            "sim",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
         },
         "ts_mono": {
           "default": 0.0,
@@ -255,16 +328,16 @@
           "type": "number"
         },
         "type": {
-          "const": "container_removed",
-          "default": "container_removed",
+          "const": "ingredient_lost",
+          "default": "ingredient_lost",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
-        "tag_id"
+        "marker_id"
       ],
-      "title": "ContainerRemoved",
+      "title": "IngredientLost",
       "type": "object"
     },
     "Intent": {
@@ -1147,25 +1220,29 @@
       "title": "WeightStable",
       "type": "object"
     },
-    "WrongContainer": {
+    "WrongIngredientShown": {
       "additionalProperties": false,
-      "description": "Perception layer reports a container that is not the expected one.",
+      "description": "A different registered container was held up steadily while another was expected.",
       "properties": {
-        "expected_tag_id": {
+        "expected": {
           "anyOf": [
             {
-              "type": "integer"
+              "type": "string"
             },
             {
               "type": "null"
             }
           ],
           "default": null,
-          "title": "Expected Tag Id"
+          "title": "Expected"
         },
-        "label": {
-          "title": "Label",
+        "ingredient": {
+          "title": "Ingredient",
           "type": "string"
+        },
+        "marker_id": {
+          "title": "Marker Id",
+          "type": "integer"
         },
         "source": {
           "default": "system",
@@ -1182,10 +1259,6 @@
           "title": "Source",
           "type": "string"
         },
-        "tag_id": {
-          "title": "Tag Id",
-          "type": "integer"
-        },
         "ts_mono": {
           "default": 0.0,
           "title": "Ts Mono",
@@ -1197,17 +1270,17 @@
           "type": "number"
         },
         "type": {
-          "const": "wrong_container",
-          "default": "wrong_container",
+          "const": "wrong_ingredient_shown",
+          "default": "wrong_ingredient_shown",
           "title": "Type",
           "type": "string"
         }
       },
       "required": [
-        "tag_id",
-        "label"
+        "marker_id",
+        "ingredient"
       ],
-      "title": "WrongContainer",
+      "title": "WrongIngredientShown",
       "type": "object"
     }
   },
@@ -1217,8 +1290,9 @@
       "bowl_replaced": "#/$defs/BowlReplaced",
       "camera_lost": "#/$defs/CameraLost",
       "camera_restored": "#/$defs/CameraRestored",
-      "container_presented": "#/$defs/ContainerPresented",
-      "container_removed": "#/$defs/ContainerRemoved",
+      "ingredient_candidate_seen": "#/$defs/IngredientCandidateSeen",
+      "ingredient_confirmed": "#/$defs/IngredientConfirmed",
+      "ingredient_lost": "#/$defs/IngredientLost",
       "mixing_done": "#/$defs/MixingDoneEvent",
       "mixing_inconclusive": "#/$defs/MixingInconclusive",
       "mixing_plateau": "#/$defs/MixingPlateau",
@@ -1236,7 +1310,7 @@
       "user_done": "#/$defs/UserDone",
       "voice_command": "#/$defs/VoiceCommand",
       "weight_stable": "#/$defs/WeightStable",
-      "wrong_container": "#/$defs/WrongContainer"
+      "wrong_ingredient_shown": "#/$defs/WrongIngredientShown"
     },
     "propertyName": "type"
   },
@@ -1245,13 +1319,16 @@
       "$ref": "#/$defs/VoiceCommand"
     },
     {
-      "$ref": "#/$defs/ContainerPresented"
+      "$ref": "#/$defs/IngredientCandidateSeen"
     },
     {
-      "$ref": "#/$defs/ContainerRemoved"
+      "$ref": "#/$defs/IngredientConfirmed"
     },
     {
-      "$ref": "#/$defs/WrongContainer"
+      "$ref": "#/$defs/IngredientLost"
+    },
+    {
+      "$ref": "#/$defs/WrongIngredientShown"
     },
     {
       "$ref": "#/$defs/WeightStable"

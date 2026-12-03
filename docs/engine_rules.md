@@ -23,8 +23,8 @@ The plan is fixed at step entry. A disconnect *mid*-step does not change the con
 told, and `done` accepts the amount (logged as `user_confirmed_weight`).
 
 ## 3. Weight steps
-1. Tagged ingredient: `ExpectContainer`, then wait for the matching ArUco tag. An untagged ingredient goes straight to step 2.
-2. Correct container: *"Got the X. Pour it into the bowl."*, then `Tare` and `StartWeightTracking(target, tolerance)`.
+1. Every weighed ingredient: `ExpectContainer`, then wait for **evidence** of identity (`IngredientConfirmed`). Accepted evidence: `camera` (the expected tag decoded in N consecutive frames; real and manual modes), `simulated` (simulated mode only), or `manual` (the confirm button or *"this is X"*), which is allowed only in manual mode, for an ingredient without a tag (*"The X has no tag yet..."*), or after the camera has been lost `manual_after_camera_lost_s` (20 s). A confirmation for another tag, or of a kind the vision mode doesn't allow, is logged `evidence_rejected` and ignored. `done`, `next` and `continue` never confirm an ingredient (*"Show the X container's tag to the camera first."*).
+2. Confirmed: *"Got the X. Pour it into the bowl."* (manual: *"Okay, X, confirmed by you. Start pouring."*; logged `ingredient_manual`), then `Tare` and `StartWeightTracking(target, tolerance)`.
 3. `PourProgress` crossing each `cue_thresholds` fraction (default 0.8, 0.95) gives one short CUE, once per threshold. A jump past several thresholds gives one cue.
 4. `TargetReached` (within tolerance, stable): *"Stop. That's N grams."*, then complete.
 5. `Overshoot`: one calm CORRECTION naming the excess and the options (*close enough* / spoon some out). `remove some` keeps tracking until a later `TargetReached` (*"That's right now."*). `close enough`, `continue` or `done` accept the amount and log it.
@@ -34,8 +34,9 @@ told, and `done` accepts the amount (logged as `user_confirmed_weight`).
 
 ## 4. Wrong container
 - Speak *"That's {detected}. Please get the {expected}."* (CORRECTION).
-- **Cooldown:** not again for the *same tag* within `wrong_container_cooldown_s` (default 10 s). A different wrong tag is spoken immediately.
-- **Override:** *"no, this is {X}"*. If X names the expected ingredient, accept and start the pour. Otherwise say what this step needs. Both outcomes write a `container_override` LogNote with the detected tag, the claim and the result.
+- `WrongIngredientShown` (another registered tag held up with the same evidence as a confirmation): *"That looks like X, I need Y."*
+- **Cooldown:** at most once per `wrong_container_cooldown_s` (default 10 s), whichever wrong container. Unregistered tags produce no event (an on-screen hint only); hands and other objects produce nothing.
+- **"(No,) this is {X}"** is a manual confirmation request: accepted only where manual confirmation is allowed (see 3.1) and X names the expected ingredient; otherwise *"I can only tell the X by its tag..."* or *"...This step needs the Y."*. Every outcome writes an `ingredient_manual` LogNote (claim, expected, allowed, accepted, the last wrong tag).
 
 ## 5. Mixing steps (HEURISTIC)
 - The mixing window starts on step entry and restarts once when vision reports `MixingStarted`.
@@ -72,7 +73,7 @@ told, and `done` accepts the amount (logged as `user_confirmed_weight`).
 | Scale **disconnects** mid-pour | User | **Pause the step** (`hold=paused`): *"I've lost the scale, so I've paused this step... say continue and I'll take your word for it."* **continue**/**done** accepts the amount (logged `user_confirmed_weight`). If the scale returns first: *"The scale is back. Say continue to carry on."*, then **continue** resumes weighing. Waiting for a container: *"...say done once the X is in"* (unchanged) |
 | **Marker** seen while a pour is being weighed | Pour | Fusion drops it (`fusion: marker_during_pour`); no wrong-container correction. When the next step expects a container, the one still in view is re-announced |
 | **Bowl lifted** during mixing | Mixing pauses | Fusion suspends the mixing detector; on replace it restarts its plateau window |
-| **Camera lost** while a container is expected | User | Said once: *"I can't see the camera. Say continue when you're holding the X, then pour. I'll still weigh it."* **continue**/**done** starts the pour (logged `container_unverified`); weighing is unchanged. Entering such a step with the camera out says the same |
+| **Camera lost** while a container is expected | Evidence | Said once: *"The camera isn't sending video, so I can't check the X tag yet. I'll wait."* The engine keeps waiting; **continue**/**done** confirm nothing. After 20 s (an internal timer) it offers manual confirmation (*"Say this is X, or press confirm..."*). Camera back: the offer is cancelled. Entering such a step with the camera out does the same |
 | **Camera lost** on a mixing step (or entering one without a camera) | Time | Same as `MixingInconclusive` with reason `vision_lost`: time cue |
 | Events after the session ended | None | Ignored, except a late `TimerFired`, which is logged |
 

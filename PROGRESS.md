@@ -592,6 +592,44 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
 
   Tests in `backend/tests/e2e/test_empty_table.py`: one passes, and three `xfail(strict=True)` reproduce A, C and D until M1. `app/vision/synthetic.py` gains `empty_table_video` and `write_video`. `tests/unit/test_no_paid_defaults.py` checks that the defaults use no paid service.
 
+- **M1 Evidence-based detection** (done).
+  - **Events** (`app/domain/events.py`): `IngredientCandidateSeen`, `IngredientConfirmed(marker_id, ingredient, frames_seen, evidence=camera|manual|simulated)`, `IngredientLost`, `WrongIngredientShown`. They replace the container events (an engine interface change, announced in the plan). Session log schema v4: v3 logs are rejected with a hint; golden logs regenerated.
+  - **Recognizer** (`markers.py`): confirms only the **expected** tag (set from `ExpectContainer` through the fusion hub). It needs 8 decodes in one unbroken sighting of at least 0.7 s, about one second at 10 fps (`VISION_CONFIRM_FRAMES`, `VISION_CONFIRM_S`).
+    - The sighting breaks on another tag, on 2 missed frames in a row, or on a camera stall.
+    - One blurred frame is tolerated (`VISION_MAX_MISSED_FRAMES=1`; 0 = strictly consecutive). **This is a deviation, flagged**: strictly consecutive frames never confirmed a handheld container with motion blur.
+    - Unregistered tags are listed for an on-screen hint, and never confirmed.
+    - A container not seen for 1 s is no longer "held" when the next step asks.
+  - **Engine** (pure):
+    - Evidence must match the vision mode, and the tag the expected one.
+    - Wrong container: "That looks like X, I need Y.", at most once per 10 s for all containers.
+    - Untagged ingredients wait ("The X has no tag yet...") instead of pouring.
+    - "done"/"next"/"continue" never confirm.
+    - Camera lost → wait; manual confirmation is offered after 20 s by an internal timer.
+    - Manual confirmation ("this is X" or the button) is logged `ingredient_manual`.
+    - `continue_without_camera` removed. `EngineConfig.vision_mode` and `manual_after_camera_lost_s` added.
+  - **Modes:** `VISION_MODE=real|manual|simulated` (default real), chosen on the setup screen (Real camera / Manual / Simulated; `?vision=`).
+    - Real and manual sessions run on `LiveSession` with the **browser camera streamed to `/ws/camera?session=<id>`** (per session, owner-checked) into the tag detector.
+    - The scale is the USB scale if found, else the simulated scale, which only pours after a real confirmation.
+    - Simulated sessions are the old simulator, with `evidence=simulated`, `source=sim`, the vision mode in the log header, and a permanent SIMULATED banner.
+  - **Screen:**
+    - "Looking for: X. Show the X container to the camera." with a progress bar while the tag is being recognized;
+    - real tag outlines (corners, id, ingredient);
+    - "X detected ✓" only after the engine confirmed;
+    - "Camera not receiving video";
+    - glare/dark warnings;
+    - unassigned-tag hint;
+    - "Confirm X manually" only when allowed (`POST /api/sessions/{id}/confirm-ingredient`).
+  - **Glare:** detector thresholds over 3–53 px windows in steps of 4, plus a CLAHE second pass when the frame has blown highlights and nothing was found. `frame_quality` (brightness, glare share) feeds the warnings.
+  - **Fixed on the way:**
+    - buttons crashed in live (non-simulated) sessions, because events were posted from a worker thread with no event loop;
+    - the console replaced the runtime hook that tells the fusion hub what the engine expects;
+    - the setup screen claimed a camera in simulated mode even when yours failed.
+  - **Verified:**
+    - the M0 tests now assert the fix (A–D), including a real-mode session fed empty-table frames over `/ws/camera`: 40 frames received and detected, 0 confirmations;
+    - new engine, recognizer, fusion and scenario tests (flicker, blur tolerance, another tag, stall, evidence kinds, manual mode, the 20 s offer);
+    - 6 Vitest tests for the vision panel and setup defaults;
+    - **Chromium with a fake camera**: the empty-table video is never confirmed, and a video of a tagged flour container is confirmed (`evidence: camera`, at least 8 frames) with its outline drawn.
+
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).
 - Dedupe thresholds (`app/recipes/dedupe.py`, report in `docs/dedupe_report.md`):

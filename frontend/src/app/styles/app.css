@@ -239,3 +239,14 @@ h1[tabindex="-1"]:focus { outline: none; }
 .check-prompt { font-weight: 700; font-size: var(--fs-lg); }
 .check-fix { font-size: var(--fs-sm); }
 .audio-check code { background: var(--surface-2); padding: 1px 6px; border-radius: 4px; }
+
+/* Evidence-based detection */
+.sim-banner { background: #7a3e00; color: #fff; font-weight: 700; text-align: center; padding: 6px var(--space-4); letter-spacing: 0.02em; }
+.camera-view video { object-fit: contain; }
+.tag-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tag-overlay polygon { fill: rgb(246 195 68 / 18%); stroke: #f6c344; stroke-width: 4; vector-effect: non-scaling-stroke; }
+.tag-overlay .presented polygon { fill: rgb(90 209 154 / 22%); stroke: #5ad19a; }
+.tag-overlay text { fill: #fff; font: 700 22px system-ui, sans-serif; paint-order: stroke; stroke: #000; stroke-width: 4px; }
+.vision-panel h2 { margin: 0 0 var(--space-1); font-size: var(--fs-lg); }
+.vision-panel p { margin: var(--space-1) 0; }
+.vision-panel .detected { font-size: var(--fs-lg); font-weight: 700; color: var(--ok); display: flex; align-items: center; gap: 8px; margin: 0; }

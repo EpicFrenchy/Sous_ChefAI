@@ -60,7 +60,7 @@ class Console:
         self.target: float | None = None
         self.ended = False
         self.audio: Any = None  # UserVoice when --audio is on
-        sim.runtime.on_action = self._on_action
+        sim.runtime.listeners.append(self._on_action)  # keep the fusion hub's hook
 
     def _print(self, text: str) -> None:
         self.out.write(text + "\n")
@@ -217,7 +217,7 @@ async def run_console(
     audio: bool = False,
 ) -> Console:
     """Run a console session. ``lines`` = scripted input; otherwise read interactively."""
-    config = EngineConfig()
+    config = EngineConfig(vision_mode="simulated")  # the console kitchen is simulated
     recorder = SessionLogWriter(log, recipe, config, meta={"source": "console"}) if log else None
     sim = Simulation(recipe, seed=seed, config=config, recorder=recorder, signals=log is not None)
     con = Console(sim, out)

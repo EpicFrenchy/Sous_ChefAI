@@ -6,7 +6,11 @@ export interface CameraStreamOptions {
   width?: number;
   height?: number;
   quality?: number;
+  /** Reuse a camera stream that is already open (it is not stopped by ``stop()``). */
+  stream?: MediaStream;
   onMessage?: (m: CameraServerMessage) => void;
+  /** The socket closed (the caller may reconnect). */
+  onClose?: () => void;
 }
 
 export class CameraStream {
@@ -26,12 +30,24 @@ export class CameraStream {
     this.canvas = document.createElement("canvas");
   }
 
+  private owned = false;
+
   async start(): Promise<void> {
-    const width = this.opts.width ?? 640;
-    const height = this.opts.height ?? 480;
-    this.stream = await navigator.mediaDevices.getUserMedia({ video: { width, height }, audio: false });
+    const maxW = this.opts.width ?? 640;
+    if (this.opts.stream) {
+      this.stream = this.opts.stream;
+    } else {
+      this.stream = await navigator.mediaDevices.getUserMedia({ video: { width: maxW, height: this.opts.height ?? 480 }, audio: false });
+      this.owned = true;
+    }
     this.video.srcObject = this.stream;
     await this.video.play();
+    // Keep the camera's aspect ratio; at most ``width`` pixels wide (detection needs ~14 px per tag).
+    const vw = this.video.videoWidth || maxW;
+    const vh = this.video.videoHeight || this.opts.height || 480;
+    const scale = Math.min(1, maxW / vw);
+    const width = Math.round(vw * scale);
+    const height = Math.round(vh * scale);
     this.canvas.width = width;
     this.canvas.height = height;
     const ws = new WebSocket(this.opts.url);
@@ -47,7 +63,10 @@ export class CameraStream {
       }
       this.opts.onMessage?.(m);
     };
-    ws.onclose = () => this.stopTimer();
+    ws.onclose = () => {
+      this.stopTimer();
+      if (this.ws === ws) this.opts.onClose?.();
+    };
   }
 
   private schedule(): void {
@@ -78,9 +97,11 @@ export class CameraStream {
 
   stop(): void {
     this.stopTimer();
-    this.ws?.close();
-    this.stream?.getTracks().forEach((t) => t.stop());
+    const ws = this.ws;
     this.ws = null;
+    ws?.close();
+    if (this.owned) this.stream?.getTracks().forEach((t) => t.stop());
+    this.video.srcObject = null;
     this.stream = null;
   }
 }

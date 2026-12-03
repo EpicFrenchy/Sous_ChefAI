@@ -8,6 +8,7 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -25,7 +26,7 @@ from app.cooking.session import Capabilities, CookingSession, SessionRegistry
 from app.db.models import ContainerTag, CookingSessionRow, RecordingMetadata, SessionNote, User
 from app.db.models import Recipe as RecipeRow
 from app.domain.actions import ShowStep, Speak, StartTimer, TimerKind
-from app.domain.events import TimerFired
+from app.domain.events import IngredientConfirmed, TimerFired
 from app.domain.recipe import Recipe
 from app.engine.config import EngineConfig
 from app.notes.metrics import compute_metrics
@@ -41,11 +42,31 @@ def registry(request: Request | WebSocket) -> SessionRegistry:
     return reg
 
 
+VisionMode = Literal["real", "simulated", "manual"]
+
+
+def default_vision_mode() -> VisionMode:
+    """``VISION_MODE`` (real | simulated | manual), default real."""
+    import os
+
+    v = os.environ.get("VISION_MODE", "real").strip().lower()
+    return v if v in ("real", "simulated", "manual") else "real"  # type: ignore[return-value]
+
+
 class StartIn(BaseModel):
-    """Start a session."""
+    """Start a session.
+
+    ``vision``: real (your camera, streamed from this browser to the tag detector; the default),
+    manual (the camera plus explicit "confirm" for ingredients), or simulated (a simulator plays
+    the kitchen, always labelled SIMULATED). ``mode`` is the older name: "sim" means simulated.
+    """
 
     recipe_id: str
-    mode: Literal["sim", "hardware"] = "sim"
+    vision: VisionMode | None = None
+    #: Where weights come from in real/manual mode: a USB scale if found ("auto"), or the
+    #: simulated scale (labelled SIMULATED) when none is connected or asked for.
+    scale_source: Literal["auto", "serial", "simulated"] = "auto"
+    mode: Literal["sim", "hardware"] | None = None
     scale: bool = True
     camera: bool = True
     voice: bool = True
@@ -99,19 +120,70 @@ def _with_user_tags(recipe: Recipe, tags: list[ContainerTag]) -> Recipe:
     return recipe.model_copy(update={"ingredients": ings})
 
 
-def _hardware(request: Request, recipe: Recipe) -> Any:
-    import os
+def resolve_vision(body: StartIn) -> VisionMode:
+    """Explicit ``vision``, else the legacy ``mode``, else ``VISION_MODE`` (default real)."""
+    if body.vision is not None:
+        return body.vision
+    if body.mode == "sim":
+        return "simulated"
+    if body.mode == "hardware":
+        return "real"
+    return default_vision_mode()
 
-    from app.dashboard.live import LiveSession
-    from app.sensors.serial_scale import SerialScale
-    from app.vision.camera import WebcamSource
+
+def _registry(recipe: Recipe, tags: list[ContainerTag]) -> Any:
+    """Marker -> ingredient: data/containers.json, overridden by the user's own tags, plus any
+    tagged recipe ingredient."""
+    from app.vision.markers import Container, ContainerRegistry
+
+    base = ContainerRegistry.from_file()
+    for t in tags:
+        base.containers[t.marker_id] = Container(t.marker_id, t.ingredient, t.label or t.ingredient)
+    return ContainerRegistry.from_recipe(recipe, base=base)
+
+
+def _scale(request: Request, source: str) -> tuple[Any, Any]:
+    """(ScaleSource, the SimulatedScale when simulated else None)."""
+    from app.sensors.serial_scale import SerialScale, candidate_ports, list_serial_ports
+    from app.sensors.sim_scale import SimulatedScale
+    from app.sensors.source import SimulatedScaleSource
 
     clock = request.app.state.clock
-    cam = os.environ.get("SOUS_CHEF_CAMERA", "0")
-    camera = None if cam == "none" else WebcamSource(clock, int(cam) if cam.isdigit() else cam)
-    return LiveSession(
-        recipe, clock, SerialScale(clock, os.environ.get("SOUS_CHEF_SCALE_PORT") or None), camera
+    port = os.environ.get("SOUS_CHEF_SCALE_PORT") or None
+    if source == "serial" or (source == "auto" and (port or candidate_ports(list_serial_ports()))):
+        return SerialScale(clock, port), None
+    sim = SimulatedScale(seed=7, bowl_g=0.0, noise_g=0.3)
+    return SimulatedScaleSource(sim, clock), sim
+
+
+def _live(
+    request: Request,
+    recipe: Recipe,
+    vision: VisionMode,
+    scale_source: str,
+    config: EngineConfig,
+    registry: Any,
+    log: Any,
+    meta: dict[str, Any],
+) -> Any:
+    """A real-time session: this browser's camera through the tag detector, and the scale."""
+    from app.dashboard.live import LiveSession
+    from app.vision.camera import BrowserStreamSource, WebcamSource
+
+    clock = request.app.state.clock
+    cam_env = os.environ.get("SOUS_CHEF_CAMERA", "browser")
+    if cam_env == "none":
+        camera: Any = None
+    elif cam_env == "browser":
+        camera = BrowserStreamSource(clock, name="browser")
+    else:
+        camera = WebcamSource(clock, int(cam_env) if cam_env.isdigit() else cam_env)
+    scale, sim_scale = _scale(request, scale_source)
+    live = LiveSession(
+        recipe, clock, scale, camera, config=config, registry=registry, log=log, log_meta=meta
     )
+    live.sim_scale = sim_scale
+    return live
 
 
 @router.post("/api/sessions", status_code=201)
@@ -128,26 +200,33 @@ async def start_session(body: StartIn, request: Request, user: CurrentUser, db: 
         user_id=user.id,
         recipe_id=rrow.id,
         recipe_title=rrow.title,
-        mode=body.mode,
+        mode="sim" if resolve_vision(body) == "simulated" else resolve_vision(body),
         capabilities=caps.__dict__,
     )
     db.add(row)
     db.flush()
     log_path = get_settings(request).session_log_dir / user.id / f"{row.id}.jsonl"
     row.log_path = str(log_path)
-    hw = _hardware(request, recipe) if body.mode == "hardware" else None
+    vision = resolve_vision(body)
     prefs = user_settings(user.settings)
+    config = EngineConfig(verbosity=prefs.verbosity, vision_mode=vision)
+    reg = _registry(recipe, tags)
+    meta = {"session": row.id, "vision_mode": vision}
+
+    def live_factory(log: Any) -> Any:
+        return _live(request, recipe, vision, body.scale_source, config, reg, log, meta)
+
     cs = CookingSession(
         row.id,
         recipe,
-        mode=body.mode,
+        mode="sim" if vision == "simulated" else "hardware",
         capabilities=caps,
         log_path=log_path,
         autopilot=body.autopilot,
         speed=body.speed,
-        hardware=hw,
+        hardware_factory=None if vision == "simulated" else live_factory,
         fast_timers=body.fast_timers,
-        config=EngineConfig(verbosity=prefs.verbosity),
+        config=config,
     )
     # The voice that joins this session speaks with the user's voice and speed.
     cs.voice_overrides = {
@@ -181,6 +260,30 @@ def command(sid: str, body: CommandIn, request: Request, user: CurrentUser) -> R
     if cs is None or cs.ended:
         raise HTTPException(404, "No live session.")
     cs.command(body.text)
+    return Response(status_code=204)
+
+
+@router.post("/api/sessions/{sid}/confirm-ingredient", status_code=204)
+def confirm_ingredient(sid: str, request: Request, user: CurrentUser) -> Response:
+    """The "Confirm sugar manually" button: an explicit user confirmation, logged as manual.
+    The engine only accepts it where manual confirmation is allowed (manual mode, an
+    ingredient without a tag, or a camera that has been lost for a while) and says so if not."""
+    cs = registry(request).get(sid, user.id)
+    if cs is None:
+        raise HTTPException(404, "Not found.")
+    snap = cs.snapshot()
+    expected = snap.get("expected") or {}
+    if snap.get("detection", {}).get("state") not in ("looking", "candidate", "wrong"):
+        raise HTTPException(409, "Nothing is waiting for an ingredient right now.")
+    cs.post_event(
+        IngredientConfirmed(
+            source="user",
+            marker_id=None,
+            ingredient=str(expected.get("ingredient", "")),
+            evidence="manual",
+        )
+    )
+    cs.on_heard(f"confirm {expected.get('ingredient', '')}", button=True)
     return Response(status_code=204)
 
 
@@ -358,14 +461,14 @@ def setup_check(
 
         ports = candidate_ports(list_serial_ports())
         scale = {
-            "ok": bool(ports),
-            "simulated": False,
+            "ok": True,
+            "simulated": not ports,
             "ports": ports,
             "detail": "Scale found."
             if ports
-            else "No scale found. Plug the scale's USB cable "
-            "in, wait a few seconds and check again, or continue without a scale (you'll "
-            "confirm amounts by voice).",
+            else "No USB scale found, so a SIMULATED scale is used (labelled on screen; it "
+            "only starts weighing after the camera confirms the container). Plug in the "
+            "scale and check again to weigh for real.",
         }
     needed = [
         {

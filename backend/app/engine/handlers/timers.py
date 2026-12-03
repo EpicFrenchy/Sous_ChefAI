@@ -13,13 +13,14 @@ from app.engine import templates as T
 from app.engine.flow import (
     cancel_timer,
     end_session,
+    manual_offer_id,
     mark_satisfied,
     mix_max_id,
     mix_min_id,
     start_timer,
     step_timer_id,
 )
-from app.engine.handlers import mixing
+from app.engine.handlers import mixing, weight
 from app.engine.state import Status, TimerInfo
 from app.engine.txn import Txn
 
@@ -59,6 +60,8 @@ def on_timer_fired(tx: Txn, ev: TimerFired) -> None:
                 mixing.on_min_window(tx)
             elif info.id == mix_max_id(s.step.id):
                 mixing.on_max_window(tx)
+            elif info.id == manual_offer_id(s.step.id):
+                weight.on_manual_offer(tx)
         else:
             tx.note("timer_stale", "Internal timer fired after its step ended", id=info.id)
         return

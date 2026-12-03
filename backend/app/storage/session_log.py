@@ -33,7 +33,10 @@ from app.engine.config import EngineConfig
 #: replay identically and are rejected.
 #: v3: sensor signal lines, and the H6/H7 engine rules (mixing time cue, camera lost, scale
 #: paused mid-pour) change output, so v2 logs are rejected too.
-SCHEMA_VERSION = 3
+#: v4: evidence-based ingredient events (IngredientConfirmed with evidence, WrongIngredientShown,
+#: IngredientLost, IngredientCandidateSeen) replace the container events, and the vision mode
+#: is in the config; v3 logs are rejected.
+SCHEMA_VERSION = 4
 
 
 class LogFormatError(ValueError):
@@ -121,6 +124,7 @@ def parse_log(text: str) -> SessionLog:
         hints = {
             1: " (v1 logs predate phrase variation; re-record them)",
             2: " (v2 logs predate the sensor rules and signal lines; re-record them)",
+            3: " (v3 logs predate evidence-based ingredient detection; re-record them)",
         }
         hint = hints.get(version, "") if isinstance(version, int) else ""
         raise LogFormatError(

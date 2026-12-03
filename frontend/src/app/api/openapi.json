@@ -1086,7 +1086,7 @@
     "type": "object"
    },
    "StartIn": {
-    "description": "Start a session.",
+    "description": "Start a session.\n\n``vision``: real (your camera, streamed from this browser to the tag detector; the default),\nmanual (the camera plus explicit \"confirm\" for ingredients), or simulated (a simulator plays\nthe kitchen, always labelled SIMULATED). ``mode`` is the older name: \"sim\" means simulated.",
     "properties": {
      "autopilot": {
       "default": "hands",
@@ -1109,13 +1109,19 @@
       "type": "boolean"
      },
      "mode": {
-      "default": "sim",
-      "enum": [
-       "sim",
-       "hardware"
+      "anyOf": [
+       {
+        "enum": [
+         "sim",
+         "hardware"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
       ],
-      "title": "Mode",
-      "type": "string"
+      "title": "Mode"
      },
      "recipe_id": {
       "title": "Recipe Id",
@@ -1126,12 +1132,38 @@
       "title": "Scale",
       "type": "boolean"
      },
+     "scale_source": {
+      "default": "auto",
+      "enum": [
+       "auto",
+       "serial",
+       "simulated"
+      ],
+      "title": "Scale Source",
+      "type": "string"
+     },
      "speed": {
       "default": 1.0,
       "maximum": 100.0,
       "minimum": 0.0,
       "title": "Speed",
       "type": "number"
+     },
+     "vision": {
+      "anyOf": [
+       {
+        "enum": [
+         "real",
+         "simulated",
+         "manual"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vision"
      },
      "voice": {
       "default": true,
@@ -3043,6 +3075,42 @@
      }
     },
     "summary": "Command",
+    "tags": [
+     "sessions"
+    ]
+   }
+  },
+  "/api/sessions/{sid}/confirm-ingredient": {
+   "post": {
+    "description": "The \"Confirm sugar manually\" button: an explicit user confirmation, logged as manual.\nThe engine only accepts it where manual confirmation is allowed (manual mode, an\ningredient without a tag, or a camera that has been lost for a while) and says so if not.",
+    "operationId": "confirm_ingredient_api_sessions__sid__confirm_ingredient_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Confirm Ingredient",
     "tags": [
      "sessions"
     ]

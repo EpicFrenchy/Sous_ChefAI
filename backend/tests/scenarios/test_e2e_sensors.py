@@ -27,7 +27,9 @@ E2E = ROOT / "data" / "fixtures" / "e2e"
 def test_full_cookie_recipe_through_fusion() -> None:
     sc = load_scenario(ROOT / "data" / "scenarios" / "16_cookies_end_to_end.yaml")
     buf = io.StringIO()
-    w = SessionLogWriter(buf, load_recipe(find_recipe(sc.recipe)), EngineConfig())
+    w = SessionLogWriter(
+        buf, load_recipe(find_recipe(sc.recipe)), EngineConfig(vision_mode="simulated")
+    )
     res = run_scenario(sc, w, signals=True)
     assert res.passed, res.failures
     assert any(item.action.type == "end_session" for item in res.trace)  # ran to completion

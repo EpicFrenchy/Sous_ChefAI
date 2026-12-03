@@ -12,9 +12,12 @@ done
 :fill
 :mix 20
 done
+# Milk and butter have no tags: confirm them yourself.
+this is milk
 :fill
 repeat
 done
+this is butter
 :fill
 :mix 25
 how much time is left?

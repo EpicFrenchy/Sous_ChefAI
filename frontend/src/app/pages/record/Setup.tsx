@@ -14,7 +14,14 @@ interface ServerCheck {
   tags_detail: string;
 }
 
-type Mode = "sim" | "hardware";
+type Mode = "real" | "manual" | "simulated";
+
+/** ``?vision=`` (or the older ``?mode=sim``) picks the mode; the default is the real camera. */
+export function initialMode(params: URLSearchParams): Mode {
+  const v = params.get("vision");
+  if (v === "real" || v === "manual" || v === "simulated") return v;
+  return params.get("mode") === "sim" ? "simulated" : "real";
+}
 
 /** Live input level of a microphone stream (dBFS-ish, 0 = loud). */
 export function useLevel(stream: MediaStream | null): number {
@@ -73,7 +80,7 @@ export function Setup() {
   const [params] = useSearchParams();
   const nav = useNavigate();
   const media = useMedia();
-  const [mode, setMode] = useState<Mode>(params.get("mode") === "hardware" ? "hardware" : "sim");
+  const [mode, setMode] = useState<Mode>(() => initialMode(params));
   const [server, setServer] = useState<ServerCheck | null>(null);
   const [tare, setTare] = useState("");
   const [busy, setBusy] = useState(false);
@@ -93,7 +100,7 @@ export function Setup() {
 
   async function runServerCheck(m: Mode) {
     setServer(null);
-    const { data } = await api.GET("/api/setup/check", { params: { query: { recipe_id: id, mode: m } } });
+    const { data } = await api.GET("/api/setup/check", { params: { query: { recipe_id: id, mode: m === "simulated" ? "sim" : "hardware" } } });
     setServer((data as unknown as ServerCheck) ?? null);
   }
   useEffect(() => {
@@ -103,7 +110,7 @@ export function Setup() {
 
   async function doTare() {
     setTare("Zeroing…");
-    const { data, error: err } = await api.POST("/api/scale/command", { body: { command: "tare", sim: mode === "sim", grams: null } });
+    const { data, error: err } = await api.POST("/api/scale/command", { body: { command: "tare", sim: mode === "simulated" || !!server?.scale.simulated, grams: null } });
     setTare(data ? data.message : errorMessage(err, "Couldn't reach the scale."));
   }
 
@@ -112,7 +119,7 @@ export function Setup() {
   const micOk = media.micStatus === "ok";
   const reduced = [
     !scaleOk && "No scale: you'll confirm amounts by voice or with the Next button.",
-    !camOk && (mode === "sim"
+    !camOk && (mode === "simulated"
       ? "No camera: no video is recorded (the simulated detections still run)."
       : "No camera: say which container you're using, and say done when mixing is finished. No video is recorded."),
     !micOk && "No microphone: use the on-screen buttons (Next, Repeat, Pause). Instructions are still spoken and shown.",
@@ -126,8 +133,8 @@ export function Setup() {
     const speed = Number(params.get("speed") ?? 1);
     const { data, error: err } = await api.POST("/api/sessions", {
       body: {
-        recipe_id: id, mode, scale: scaleOk, camera: camOk || mode === "sim", voice: micOk,
-        autopilot: mode === "sim" ? autopilot : "off", speed: Number.isFinite(speed) ? speed : 1, fast_timers: mode === "sim",
+        recipe_id: id, vision: mode, scale_source: "auto", scale: scaleOk, camera: camOk || mode === "simulated", voice: micOk,
+        autopilot: mode === "simulated" ? autopilot : "off", speed: Number.isFinite(speed) ? speed : 1, fast_timers: mode === "simulated",
       },
     });
     setBusy(false);
@@ -144,18 +151,19 @@ export function Setup() {
       <main id="main" className="page setup stack">
         <div className="row wrap">
           <h1 className="grow">Setup check</h1>
-          <div role="radiogroup" aria-label="Sensors" className="row seg">
-            <label className={`seg-opt${mode === "sim" ? " on" : ""}`}>
-              <input type="radio" name="mode" checked={mode === "sim"} onChange={() => setMode("sim")} /> Simulated sensors
-            </label>
-            <label className={`seg-opt${mode === "hardware" ? " on" : ""}`}>
-              <input type="radio" name="mode" checked={mode === "hardware"} onChange={() => setMode("hardware")} /> Real scale
-            </label>
+          <div role="radiogroup" aria-label="Camera mode" className="row seg">
+            {([["real", "Real camera"], ["manual", "Manual"], ["simulated", "Simulated"]] as [Mode, string][]).map(([m, label]) => (
+              <label key={m} className={`seg-opt${mode === m ? " on" : ""}`}>
+                <input type="radio" name="mode" checked={mode === m} onChange={() => setMode(m)} /> {label}
+              </label>
+            ))}
           </div>
         </div>
-        {mode === "sim" && (
-          <p className="notice">Simulated sensors: the scale and container tags are simulated on the server so you can try the whole flow without hardware. Your camera and microphone are still used.</p>
-        )}
+        <p className={`notice${mode === "simulated" ? " warn" : ""}`}>
+          {mode === "real" && "Real camera: ingredients are recognized only from their printed tags, seen by this camera. Nothing is confirmed without a tag in view."}
+          {mode === "manual" && "Manual: tags are still read by the camera, and you can also confirm an ingredient yourself (a button, or say \u201cthis is sugar\u201d). Manual confirmations are logged as manual."}
+          {mode === "simulated" && "SIMULATED: a simulator plays the kitchen (containers and scale). Your camera is not used for detection. Everything is labelled SIMULATED."}
+        </p>
 
         <div className="setup-grid">
           <Check icon="camera" title="Camera" status={deviceStatus(media.cameraStatus)}
@@ -181,7 +189,7 @@ export function Setup() {
             {server && (
               <div className="row wrap">
                 <Button onClick={() => void doTare()} disabled={!scaleOk}>Tare (empty platform)</Button>
-                {mode === "hardware" && <Button onClick={() => void runServerCheck(mode)}>Check again</Button>}
+                {mode !== "simulated" && <Button onClick={() => void runServerCheck(mode)}>Check again</Button>}
               </div>
             )}
             {tare && <p role="status">{tare}</p>}

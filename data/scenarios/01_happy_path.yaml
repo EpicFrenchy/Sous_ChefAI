@@ -10,7 +10,8 @@ timeline:
   - {at: 11.5, pour: {grams: 99, rate: 30}}
   - {at: 18, voice: "done"}            # salt: below scale resolution
   - {at: 21, voice: "done"}            # matcha: unknown density
-  - {at: 23, pour: {grams: 118.3, rate: 30}}   # water: untagged, pour directly
+  - {at: 22.5, voice: "this is water"}  # water: untagged, the cook confirms it
+  - {at: 23, pour: {grams: 118.3, rate: 30}}
   - {at: 30, mix: {duration: 30, converge_tau: 4}}
   - {at: 85, voice: "done"}            # serve
 expect:
@@ -38,4 +39,4 @@ expect:
   - speak: "Oven timer is done!"
     priority: safety
   - ended: completed
-  - no_speak: "Please get the"
+  - no_speak: "I need"

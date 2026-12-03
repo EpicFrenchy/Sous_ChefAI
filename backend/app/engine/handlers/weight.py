@@ -2,6 +2,11 @@
 
 Weight is the *reliable* signal (design decision 2): the engine trusts TargetReached/Overshoot
 from the tracker. Smoothing and spike rejection live at the edge (app.sensors.weight_tracker).
+
+Identity is evidence-based (design decision 1): an ingredient is confirmed only by
+``IngredientConfirmed`` with camera evidence for the expected tag, simulator evidence in
+simulated mode, or an explicit manual confirmation where that is allowed
+(``manual_allowed``). Missing data (no tag, no camera, a generic "continue") never confirms.
 """
 
 from __future__ import annotations
@@ -12,17 +17,24 @@ from app.domain.events import (
     BowlReplaced,
     CameraLost,
     CameraRestored,
-    ContainerPresented,
+    IngredientConfirmed,
     Overshoot,
     PourProgress,
     ScaleDisconnected,
     ScaleReconnected,
     TargetReached,
-    WrongContainer,
+    WrongIngredientShown,
 )
 from app.engine import templates as T
-from app.engine.flow import begin_pour, current_plan, mark_satisfied
-from app.engine.state import Status, WeightPhase
+from app.engine.flow import (
+    arm_manual_offer,
+    begin_pour,
+    cancel_timer,
+    current_plan,
+    manual_offer_id,
+    mark_satisfied,
+)
+from app.engine.state import EngineState, Status, WeightPhase
 from app.engine.txn import Txn
 
 P = SpeechPriority
@@ -39,59 +51,152 @@ def _same_target(tx: Txn, target: float) -> bool:
     return plan.weight_target is not None and abs(plan.weight_target - target) < 0.01
 
 
-def on_container(tx: Txn, ev: ContainerPresented | WrongContainer) -> None:
-    """A tagged container was shown. Accept it or correct the user (with cooldown)."""
+def manual_allowed(s: EngineState, now: float) -> bool:
+    """Whether the user may confirm the current ingredient themselves: manual mode, an
+    ingredient without a tag, or a camera that has been lost for a while."""
+    if s.status is not Status.RUNNING or s.weight_phase is not WeightPhase.AWAIT_CONTAINER:
+        return False
+    ing = current_plan(s).ingredient
+    if ing is None:
+        return False
+    if s.config.vision_mode == "manual" or ing.container_tag_id is None:
+        return True
+    lost = s.camera_lost_at
+    return lost is not None and now - lost >= s.config.manual_after_camera_lost_s
+
+
+def _names_match(claimed: str, expected: str) -> bool:
+    c, e = claimed.strip().lower(), expected.strip().lower()
+    return bool(c) and (c in e or e in c)
+
+
+def on_ingredient_confirmed(tx: Txn, ev: IngredientConfirmed) -> None:
+    """The expected container, with evidence. Checked again here: the engine trusts the
+    evidence kind only in the modes that allow it, and a tag only if it is the expected one."""
     s = tx.state
     if not _running(tx) or s.weight_phase is not WeightPhase.AWAIT_CONTAINER:
         return
-    plan = current_plan(s)
-    ing = plan.ingredient
+    ing = current_plan(s).ingredient
     assert ing is not None
-    if isinstance(ev, ContainerPresented) and ev.tag_id == ing.container_tag_id:
-        tx.set(last_wrong=None)
-        tx.say(tx.pick("pour", ingredient=ing.name), P.INSTRUCTION, "pour")
-        begin_pour(tx, plan)
+    mode = s.config.vision_mode
+    if ev.evidence == "manual":
+        _manual(tx, ev.ingredient, "button" if ev.source == "user" else ev.source)
         return
-    tx.set(last_wrong=(ev.tag_id, ev.label))
-    last = s.wrong_container_said_at.get(ev.tag_id)
+    if (ev.evidence == "simulated") != (mode == "simulated"):
+        tx.note(
+            "evidence_rejected",
+            "Ingredient evidence of the wrong kind for this vision mode",
+            evidence=ev.evidence,
+            vision_mode=mode,
+        )
+        return
+    if ing.container_tag_id is None or ev.marker_id != ing.container_tag_id:
+        tx.note(
+            "evidence_rejected",
+            "Confirmation for a tag that is not the expected one",
+            marker_id=ev.marker_id,
+            expected_tag=ing.container_tag_id,
+        )
+        return
+    tx.set(last_wrong=None)
+    tx.note(
+        "ingredient_confirmed",
+        "Ingredient container confirmed",
+        evidence=ev.evidence,
+        marker_id=ev.marker_id,
+        frames=ev.frames_seen,
+    )
+    tx.say(tx.pick("pour", ingredient=ing.name), P.INSTRUCTION, "pour")
+    _start_pour(tx)
+
+
+def _start_pour(tx: Txn) -> None:
+    cancel_timer(tx, manual_offer_id(tx.state.step.id))
+    begin_pour(tx, current_plan(tx.state))
+
+
+def on_wrong_ingredient(tx: Txn, ev: WrongIngredientShown) -> None:
+    """Another registered container was held up steadily: say so, at most once per cooldown."""
+    s = tx.state
+    if not _running(tx) or s.weight_phase is not WeightPhase.AWAIT_CONTAINER:
+        return
+    ing = current_plan(s).ingredient
+    assert ing is not None
+    tx.set(last_wrong=(ev.marker_id, ev.ingredient))
+    last = s.wrong_said_at
     if last is not None and tx.now - last < s.config.wrong_container_cooldown_s:
         return  # anti-nagging cooldown
-    tx.set(wrong_container_said_at={**s.wrong_container_said_at, ev.tag_id: tx.now})
-    tx.say(T.WRONG_CONTAINER.format(detected=ev.label, expected=ing.name), P.CORRECTION, "wrong")
-
-
-def override_container(tx: Txn, claimed: str | None) -> None:
-    """User says "no, this is {X}": accept if X is the expected ingredient; always log."""
-    s = tx.state
-    if not _running(tx) or s.weight_phase is not WeightPhase.AWAIT_CONTAINER:
-        return
-    plan = current_plan(s)
-    ing = plan.ingredient
-    assert ing is not None
-    claimed_text = (claimed or "").strip().lower()
-    detected = s.last_wrong
-    matches = bool(claimed_text) and (
-        claimed_text in ing.name.lower() or ing.name.lower() in claimed_text
+    tx.set(wrong_said_at=tx.now)
+    tx.say(
+        T.WRONG_CONTAINER.format(detected=ev.ingredient, expected=ing.name), P.CORRECTION, "wrong"
     )
+
+
+def _manual(tx: Txn, claimed: str, how: str) -> None:
+    """An explicit user confirmation ("this is sugar", the confirm button). Logged as manual."""
+    s = tx.state
+    ing = current_plan(s).ingredient
+    assert ing is not None
+    allowed = manual_allowed(s, tx.now)
+    matches = _names_match(claimed, ing.name)
+    detected = s.last_wrong
     tx.note(
-        "container_override",
-        "User overrode container identification",
-        claimed=claimed_text,
+        "ingredient_manual",
+        "User confirmed the ingredient manually",
+        how=how,
+        claimed=claimed.strip().lower(),
         expected=ing.name,
+        allowed=allowed,
+        accepted=allowed and matches,
         detected_tag=detected[0] if detected else None,
         detected_label=detected[1] if detected else None,
-        accepted=matches,
     )
-    if matches:
-        tx.set(last_wrong=None)
-        tx.say(T.OVERRIDE_ACCEPTED.format(expected=ing.name), P.INSTRUCTION, "pour")
-        begin_pour(tx, plan)
-    else:
+    if not allowed:
+        tx.say(T.MANUAL_NOT_ALLOWED.format(ingredient=ing.name), P.CORRECTION, "manual_refused")
+        return
+    if not matches:
         tx.say(
-            T.OVERRIDE_MISMATCH.format(claimed=claimed_text or "something else", expected=ing.name),
+            T.OVERRIDE_MISMATCH.format(
+                claimed=claimed.strip() or "something else", expected=ing.name
+            ),
             P.CORRECTION,
             "override_mismatch",
         )
+        return
+    tx.set(last_wrong=None)
+    tx.say(T.MANUAL_CONFIRMED.format(ingredient=ing.name), P.INSTRUCTION, "pour")
+    _start_pour(tx)
+
+
+def override_container(tx: Txn, claimed: str | None) -> None:
+    """The user says "this is {X}" (or "no, this is {X}"): a manual confirmation request."""
+    s = tx.state
+    if not _running(tx) or s.weight_phase is not WeightPhase.AWAIT_CONTAINER:
+        return
+    _manual(tx, claimed or "", "voice")
+
+
+def refuse_unconfirmed(tx: Txn) -> bool:
+    """ "Done", "next" or "continue" while waiting for a container: these never confirm an
+    ingredient. Say what is needed instead. Returns True if handled."""
+    s = tx.state
+    if not _running(tx) or s.weight_phase is not WeightPhase.AWAIT_CONTAINER:
+        return False
+    ing = current_plan(s).ingredient
+    assert ing is not None
+    text = T.NEED_CONTAINER_MANUAL if manual_allowed(s, tx.now) else T.NEED_CONTAINER
+    tx.say(text.format(ingredient=ing.name), P.CORRECTION, "need_container")
+    return True
+
+
+def on_manual_offer(tx: Txn) -> None:
+    """The camera has been lost ``manual_after_camera_lost_s``: offer manual confirmation."""
+    s = tx.state
+    if s.weight_phase is not WeightPhase.AWAIT_CONTAINER or s.camera_ok:
+        return
+    ing = current_plan(s).ingredient
+    if ing is not None:
+        tx.say(T.MANUAL_OFFER.format(ingredient=ing.name), P.CORRECTION, "manual_offer")
 
 
 def on_progress(tx: Txn, ev: PourProgress) -> None:
@@ -227,25 +332,6 @@ def on_scale_reconnected(tx: Txn, _: ScaleReconnected) -> None:
         tx.say(text, P.CUE, "scale_back")
 
 
-def continue_without_camera(tx: Txn, how: str) -> bool:
-    """Camera lost while waiting for a container: the user vouches for it; still weigh the pour."""
-    s = tx.state
-    if not _running(tx) or s.camera_ok or s.weight_phase is not WeightPhase.AWAIT_CONTAINER:
-        return False
-    plan = current_plan(s)
-    ing = plan.ingredient
-    assert ing is not None
-    tx.note(
-        "container_unverified",
-        "Camera unavailable; user confirmed the container",
-        how=how,
-        expected=ing.name,
-    )
-    tx.say(T.POUR_NO_CONTAINER.format(ingredient=ing.name), P.INSTRUCTION, "pour")
-    begin_pour(tx, plan)
-    return True
-
-
 def resume_after_scale_pause(tx: Txn) -> bool:
     """ "Continue" after the scale dropped mid-pour. Returns True if handled."""
     s = tx.state
@@ -259,26 +345,25 @@ def resume_after_scale_pause(tx: Txn) -> bool:
 
 
 def on_camera_lost(tx: Txn, _: CameraLost) -> None:
-    """Race rule: camera lost mid-step. Say so once; containers fall back to voice."""
+    """Camera stopped delivering frames. The engine keeps waiting for real evidence; manual
+    confirmation is offered after ``manual_after_camera_lost_s``."""
     s = tx.state
     if not s.camera_ok:
         return
-    tx.set(camera_ok=False)
+    tx.set(camera_ok=False, camera_lost_at=tx.now)
     tx.note("camera_lost", "Camera stopped delivering frames", step_id=s.step.id)
     if not _running(tx):
         return
     if s.weight_phase is WeightPhase.AWAIT_CONTAINER:
         ing = current_plan(s).ingredient
-        tx.say(
-            T.CAMERA_LOST_CONTAINER.format(ingredient=ing.name if ing else "ingredient"),
-            P.CORRECTION,
-            "camera_lost",
-        )
+        if ing is not None and ing.container_tag_id is not None:
+            arm_manual_offer(tx, ing.name)
 
 
 def on_camera_restored(tx: Txn, _: CameraRestored) -> None:
-    """Camera back: recognition resumes silently."""
+    """Camera back: recognition resumes silently; no manual offer pending."""
     if tx.state.camera_ok:
         return
-    tx.set(camera_ok=True)
+    tx.set(camera_ok=True, camera_lost_at=None)
+    cancel_timer(tx, manual_offer_id(tx.state.step.id))
     tx.note("camera_restored", "Camera frames arriving again")
