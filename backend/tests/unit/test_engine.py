@@ -78,7 +78,7 @@ def test_start_announces_first_step_and_arms_container() -> None:
     d = Driver()
     acts = d.start()
     assert of_type(acts, ShowStep)[0].order == 1
-    assert said(acts)[0] == "Grab the flour. We need 120 grams."
+    assert said(acts)[0] == "Put the bowl on the scale. Pour the flour. One cup, about 120 grams."
     assert of_type(acts, ExpectContainer)[0].tag_id == 1
     assert [t.timer_id for t in of_type(acts, StartTimer)] == ["oven"]
     assert d.state.weight_phase is WeightPhase.AWAIT_CONTAINER
@@ -108,7 +108,7 @@ def test_correct_container_then_pour_to_target_advances() -> None:
     d = Driver()
     d.start()
     acts = d.send(IngredientConfirmed(marker_id=1, ingredient="flour", evidence="camera"))
-    assert said(acts) == ["Got the flour. Pour it into the bowl."]
+    assert said(acts) == ["Got the flour. Start pouring."]
     assert of_type(acts, Tare) and of_type(acts, StartWeightTracking)[0].target_grams == 120
     acts = d.send(TargetReached(grams=119, target_grams=120))
     assert said(acts)[0] == "Stop. That's 119 grams."
@@ -159,7 +159,7 @@ def test_repeat_reemits_last_instruction_verbatim_and_is_idempotent() -> None:
     before = d.state
     a1 = d.at(1).voice(Intent.REPEAT)
     a2 = d.at(1.1).voice(Intent.REPEAT)
-    assert said(a1) == said(a2) == ["Got the flour. Pour it into the bowl."]
+    assert said(a1) == said(a2) == ["Got the flour. Start pouring."]
     assert d.state is before
 
 
@@ -186,7 +186,7 @@ def test_back_to_unweighed_step_reannounces() -> None:
     d.voice(Intent.SKIP)  # flour skipped before any pour
     acts = d.at(2).voice(Intent.BACK)
     assert d.state.step.id == "flour"
-    assert said(acts)[0] == "Grab the flour. We need 120 grams."
+    assert said(acts)[0] == "Put the bowl on the scale. Pour the flour. One cup, about 120 grams."
     assert d.state.weight_phase is WeightPhase.AWAIT_CONTAINER
 
 
@@ -257,7 +257,7 @@ def test_resume_without_completion_reminds() -> None:
     d.voice(Intent.PAUSE)
     acts = d.at(2).voice(Intent.RESUME)
     assert d.state.step.id == "flour"
-    assert "Grab the flour" in said(acts)[0]
+    assert "Pour the flour" in said(acts)[0]
 
 
 def test_no_cues_while_paused() -> None:
@@ -616,7 +616,7 @@ def test_timer_interrupts_during_pour_with_safety_then_reminds() -> None:
     sp = [(s.priority, s.text) for s in of_type(acts, type(acts[0]))]
     assert sp[0] == (P.SAFETY, "Oven preheat timer is done!")
     assert keys(acts) == ["timer_fired", "reminder"]
-    assert "Back to step 1. Got the flour. Pour it into the bowl." in said(acts)[1]
+    assert "Back to step 1. Got the flour. Start pouring." in said(acts)[1]
     assert phase(d) is WeightPhase.POURING  # pour continues
     d.send(TargetReached(grams=120, target_grams=120))
     assert d.state.step.id == "sugar"
@@ -793,7 +793,9 @@ def test_say_differently_uses_written_instruction_and_is_stateless() -> None:
     before = d.state
     assert said(d.voice(Intent.SAY_DIFFERENTLY)) == ["In other words: Add 120 g flour"]
     assert d.state is before
-    assert said(d.voice(Intent.REPEAT)) == ["Grab the flour. We need 120 grams."]  # verbatim
+    assert said(d.voice(Intent.REPEAT)) == [
+        "Put the bowl on the scale. Pour the flour. One cup, about 120 grams."
+    ]  # verbatim
 
 
 def test_say_differently_prefers_authored_alternate() -> None:
@@ -835,7 +837,7 @@ def test_phrase_variation_can_be_disabled() -> None:
 
 def test_verbosity_terse_and_detailed() -> None:
     terse = Driver(config=EngineConfig(verbosity="terse"))
-    assert said(terse.start())[0] == "Grab the flour."
+    assert said(terse.start())[0] == "Put the bowl on the scale. Pour the flour, 120 grams."
     terse.send(IngredientConfirmed(marker_id=1, ingredient="flour", evidence="camera"))
     assert said(terse.last) == ["flour: pour it into the bowl."]
     assert said(terse.send(PourProgress(grams=97, target_grams=120))) == []  # first cue skipped
@@ -844,7 +846,10 @@ def test_verbosity_terse_and_detailed() -> None:
     ]
     assert said(terse.send(TargetReached(grams=120, target_grams=120)))[0] == "Stop."
     detailed = Driver(config=EngineConfig(verbosity="detailed"))
-    assert said(detailed.start())[0] == "Grab the flour. We need 120 grams. That's about 1 cup."
+    assert (
+        said(detailed.start())[0]
+        == "Put the bowl on the scale. Pour the flour. One cup, about 120 grams."
+    )
 
 
 def test_low_confidence_skip_asks_then_yes_skips() -> None:

@@ -11,4 +11,4 @@ timeline:
 expect:
   - no_speak: "That's granulated sugar. Please get"
   - step: sugar
-  - speak: "granulated sugar. Pour it"
+  - speak: "granulated sugar. Start pouring"

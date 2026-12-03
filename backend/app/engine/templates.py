@@ -8,7 +8,7 @@ from fractions import Fraction
 from app.domain.recipe import Ingredient, Step
 
 WRONG_CONTAINER = "That looks like {detected}, I need {expected}."
-POUR = "Got the {ingredient}. Pour it into the bowl."
+POUR = "Got the {ingredient}. Start pouring."
 CUES = ("Almost there.", "Slowly now, just a little more.")
 STOP = "Stop. That's {grams} grams."
 STOP_WHILE_HELD = "Stop, that's enough. I'll wait until you say continue."
@@ -106,8 +106,8 @@ QUIETER = "Okay, quieter."
 VARIANTS: dict[str, tuple[str, ...]] = {
     "pour": (
         POUR,
-        "That's the {ingredient}. Pour it into the bowl.",
-        "Great, the {ingredient}. Pour it into the bowl now.",
+        "There's the {ingredient}. Start pouring.",
+        "Got it, the {ingredient}. Start pouring.",
     ),
     "stop": (STOP, "Stop. {grams} grams, perfect.", "Stop. That's {grams} grams, right on."),
     "cue0": (CUES[0], "Nearly there.", "Getting close."),
@@ -202,6 +202,78 @@ def render_step(
             extra.append(ingredient.notes)
         text = " ".join([text, *extra])
     return text
+
+
+#: Weighed ingredients are announced from one fixed template (never an LLM):
+#: "Pour the sugar. Half a cup, about 100 grams."
+ADD_INGREDIENT = "Pour the {ingredient}. {amount}, about {grams} grams."
+ADD_INGREDIENT_GRAMS = "Pour the {ingredient}. {grams} grams."
+ADD_INGREDIENT_TERSE = "Pour the {ingredient}, {grams} grams."
+BOWL_FIRST = "Put the bowl on the scale."
+
+_FRACTIONS = {
+    0.25: ("A quarter", "a quarter"),
+    0.33: ("A third of a", "a third of a"),
+    0.5: ("Half a", "half a"),
+    0.67: ("Two thirds of a", "two thirds of a"),
+    0.75: ("Three quarters of a", "three quarters of a"),
+}
+_NUMBERS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"]
+_UNITS = {
+    "cup": ("cup", "cups"), "cups": ("cup", "cups"), "c": ("cup", "cups"),
+    "tbsp": ("tablespoon", "tablespoons"), "tablespoon": ("tablespoon", "tablespoons"),
+    "tablespoons": ("tablespoon", "tablespoons"), "tsp": ("teaspoon", "teaspoons"),
+    "teaspoon": ("teaspoon", "teaspoons"), "teaspoons": ("teaspoon", "teaspoons"),
+    "ml": ("millilitre", "millilitres"), "l": ("litre", "litres"),
+    "oz": ("ounce", "ounces"), "stick": ("stick", "sticks"), "sticks": ("stick", "sticks"),
+}  # fmt: skip
+
+
+def amount_phrase(quantity: float | None, unit: str | None) -> str | None:
+    """A kitchen measure in words: (0.5, "cup") -> "Half a cup", (2, "tbsp") -> "Two
+    tablespoons", (1.5, "cups") -> "One and a half cups". None for grams, counts or unknown
+    units (the grams are said anyway)."""
+    if not quantity or quantity <= 0 or not unit:
+        return None
+    names = _UNITS.get(unit.strip().lower().rstrip("."))
+    if names is None:
+        return None
+    one, many = names
+    whole = int(quantity)
+    frac = round(quantity - whole, 2)
+    frac_key = min(_FRACTIONS, key=lambda f: abs(f - frac)) if frac > 0.1 else None
+    if frac_key is not None and abs(frac_key - frac) > 0.05:
+        return None  # an odd amount: grams only
+    if whole == 0 and frac_key is not None:
+        # "Half a cup", "A quarter teaspoon", "Three quarters of a cup"
+        return f"{_FRACTIONS[frac_key][0]} {one}"
+    if whole > 10:
+        return None
+    word = _NUMBERS[whole]
+    if frac_key is None:
+        return f"{word} {one if whole == 1 else many}"
+    frac_word = {0.5: "a half", 0.25: "a quarter", 0.75: "three quarters", 0.33: "a third",
+                 0.67: "two thirds"}[frac_key]  # fmt: skip
+    return f"{word} and {frac_word} {many}"
+
+
+def render_add(
+    ingredient: Ingredient, grams: float, verbosity: str = "normal", first: bool = False
+) -> str:
+    """The announcement for a weighed ingredient (deterministic)."""
+    g = fmt_grams(grams)
+    if verbosity == "terse":
+        text = ADD_INGREDIENT_TERSE.format(ingredient=ingredient.name, grams=g)
+    else:
+        amount = amount_phrase(ingredient.quantity, ingredient.unit)
+        text = (
+            ADD_INGREDIENT.format(ingredient=ingredient.name, amount=amount, grams=g)
+            if amount
+            else ADD_INGREDIENT_GRAMS.format(ingredient=ingredient.name, grams=g)
+        )
+        if verbosity == "detailed" and ingredient.notes:
+            text = f"{text} {ingredient.notes}"
+    return f"{BOWL_FIRST} {text}" if first else text
 
 
 def render_template(

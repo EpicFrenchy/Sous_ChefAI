@@ -31,10 +31,10 @@ timeline:
 expect:
   - step: preheat
   - step: butter
-  - speak: "Add 227 grams of softened butter"
+  - speak: "Pour the butter. One cup, about 227 grams."
   - step: granulated_sugar
   - step: brown_sugar
-  - speak: "160 grams of brown sugar"
+  - speak: "Pour the brown sugar. Three quarters of a cup, about 160 grams."
   - step: cream
   - speak: "well mixed"
   - step: vanilla
@@ -44,7 +44,7 @@ expect:
   - step: flour
   - speak: "270 grams"
   - step: baking_soda
-  - speak: "Add 6 grams of baking soda"
+  - speak: "Pour the baking soda."
   - step: salt
   - step: combine
   - step: chips

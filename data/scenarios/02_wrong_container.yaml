@@ -14,7 +14,7 @@ expect:
   - speak: "That looks like granulated sugar, I need all-purpose flour."
     priority: correction
   - speak: "That looks like table salt, I need all-purpose flour."
-  - speak: "Got the all-purpose flour. Pour it into the bowl."
+  - speak: "Got the all-purpose flour. Start pouring."
   - step: sugar
   - count: {speak: "That looks like granulated sugar", n: 1}
   - count: {speak: "That looks like table salt", n: 1}

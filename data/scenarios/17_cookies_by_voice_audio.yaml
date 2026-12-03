@@ -50,7 +50,7 @@ expect:
   - step: flour
   - speak: "I need all-purpose flour"
   - speak: "I can only tell the all-purpose flour by its tag"
-  - speak: "the all-purpose flour. Pour it"
+  - speak: "the all-purpose flour. Start pouring"
   - step: baking_soda
   - step: fold
   - step: scoop

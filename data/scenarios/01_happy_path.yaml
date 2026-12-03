@@ -16,8 +16,8 @@ timeline:
   - {at: 85, voice: "done"}            # serve
 expect:
   - step: flour
-  - speak: "we need 120 grams"
-  - speak: "Pour it into the bowl"
+  - speak: "about 120 grams"
+  - speak: "Start pouring"
   - speak: "Almost there"
     priority: cue
   - speak: "Stop."

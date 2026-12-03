@@ -88,7 +88,7 @@ async def test_typed_commands_drive_the_engine_and_speech() -> None:
     await s.on_message(TextInput(text="repeat that"))
     await finish_speech(s, wire)
     spoken = [m["text"] for m in wire.of("speak")]
-    assert spoken.count("Add 227 grams of softened butter.") == 2  # repeat is verbatim
+    assert spoken.count("Pour the butter.") == 2  # repeat is verbatim
     await s.on_message(TextInput(text="how much time is left"))
     await finish_speech(s, wire)
     assert any(t.startswith("Oven preheat:") for t in [m["text"] for m in wire.of("speak")])

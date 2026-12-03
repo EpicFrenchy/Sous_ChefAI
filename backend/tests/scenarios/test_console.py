@@ -70,7 +70,7 @@ def test_console_interactive_reader() -> None:
             load_recipe(find_recipe("test_mini")), None, out=out, read_line=lambda: next(feed)
         )
     )
-    assert out.getvalue().count("First, the all-purpose flour") == 2
+    assert out.getvalue().count("Pour the all-purpose flour.") == 2
     assert not con.ended
 
 

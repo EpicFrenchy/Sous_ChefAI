@@ -136,6 +136,15 @@ def enter_step(tx: Txn, index: int, review_only: bool = False) -> None:
         )
     )
     text = T.render_step(step, plan.ingredient, plan.weight_target, s.config.verbosity)
+    if (
+        plan.ingredient is not None
+        and plan.weight_target is not None
+        and plan.has("weight_reached")
+    ):
+        # Weighed ingredients: one fixed template ("Pour the sugar. Half a cup, about 100
+        # grams."); the very first one also asks for the bowl on the scale.
+        first = not s.completed_weight_steps
+        text = T.render_add(plan.ingredient, plan.weight_target, s.config.verbosity, first)
     if review_only:
         name = plan.ingredient.name if plan.ingredient else "ingredient"
         tx.say(f"{text} {T.BACK_ALREADY_ADDED.format(ingredient=name)}", P.INSTRUCTION, "review")

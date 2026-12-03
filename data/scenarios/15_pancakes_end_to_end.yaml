@@ -28,17 +28,17 @@ timeline:
 expect:
   - step: melt_butter
   - step: flour
-  - speak: "We need 180 grams of all-purpose flour"
+  - speak: "Pour the all-purpose flour. One and a half cups, about 180 grams."
   - speak: "Stop."
   - step: baking_powder
-  - speak: "Add 14 grams of baking powder"
+  - speak: "Pour the baking powder. Three and a half teaspoons, about 14 grams."
   - step: salt
   - step: sugar
   - step: whisk_dry
   - speak: "well mixed"
   - step: heat_pan
   - step: milk
-  - speak: "Pour in 284 grams of whole milk"
+  - speak: "Pour the whole milk."
   - step: egg
   - step: butter
   - speak: "42 grams"
@@ -54,5 +54,5 @@ expect:
   - step: repeat
   - step: serve
   - ended: completed
-  - no_speak: "Please get the"
+  - no_speak: "I need"
   - no_speak: "grams over"

@@ -12,14 +12,14 @@ timeline:
   - {at: 18, voice: "go back"}
   - {at: 20, voice: "continue"}
 expect:
-  - speak: "First, the all-purpose flour. Grab the container: we need 120 grams."
-  - speak: "First, the all-purpose flour. Grab the container: we need 120 grams."
+  - speak: "Put the bowl on the scale. Pour the all-purpose flour. One cup, about 120 grams."
+  - speak: "Put the bowl on the scale. Pour the all-purpose flour. One cup, about 120 grams."
   - step: sugar
   - note: step_skipped
   - step: salt
   - note: step_back
   - step: sugar
-  - speak: "Next, 99 grams of granulated sugar."
+  - speak: "Pour the granulated sugar."
   - step: flour
   - speak: "can't take it back out of the bowl"
   - step: sugar

@@ -13,4 +13,4 @@ expect:
   - step: matcha
   - speak: "I don't have a reliable weight for matcha powder, so just say done when it's in"
   - step: water
-  - no_speak: "Pour it into the bowl"
+  - no_speak: "Start pouring"

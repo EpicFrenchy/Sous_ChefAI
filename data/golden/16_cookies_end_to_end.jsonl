@@ -4,7 +4,7 @@
 {"event":{"grams":349.9,"source":"scale","ts_mono":1.0,"ts_wall":1700000001.0,"type":"weight_stable"},"kind":"event","seq":2}
 {"actions":[],"kind":"actions","seq":2}
 {"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":2.0,"ts_wall":1700000002.0,"type":"voice_command","value":null},"kind":"event","seq":3}
-{"actions":[{"instruction_text":"Add 1 cup (227 g) softened butter to the bowl.","order":2,"step_id":"butter","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Put the bowl on the scale. Add 227 grams of softened butter.","type":"speak"},{"ingredient_id":"butter","ingredient_name":"butter","tag_id":null,"type":"expect_container"},{"key":"no_tag","priority":40,"text":"The butter has no tag yet. Say this is butter when you're holding it, or assign a tag in Settings, Containers.","type":"speak"}],"kind":"actions","seq":3}
+{"actions":[{"instruction_text":"Add 1 cup (227 g) softened butter to the bowl.","order":2,"step_id":"butter","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Put the bowl on the scale. Pour the butter. One cup, about 227 grams.","type":"speak"},{"ingredient_id":"butter","ingredient_name":"butter","tag_id":null,"type":"expect_container"},{"key":"no_tag","priority":40,"text":"The butter has no tag yet. Say this is butter when you're holding it, or assign a tag in Settings, Containers.","type":"speak"}],"kind":"actions","seq":3}
 {"event":{"grams":349.9,"source":"scale","ts_mono":2.0,"ts_wall":1700000002.0,"type":"weight_stable"},"kind":"event","seq":4}
 {"actions":[],"kind":"actions","seq":4}
 {"event":{"confidence":0.95,"intent":"override_container","slot":"butter","source":"voice","text":"this is butter","ts_mono":2.6,"ts_wall":1700000002.6,"type":"voice_command","value":null},"kind":"event","seq":5}
@@ -44,13 +44,13 @@
 {"event":{"grams":227.3,"source":"scale","ts_mono":10.0,"ts_wall":1700000010.0,"type":"weight_stable"},"kind":"event","seq":22}
 {"actions":[],"kind":"actions","seq":22}
 {"event":{"grams":227.3,"source":"scale","target_grams":227.0,"ts_mono":10.0,"ts_wall":1700000010.0,"type":"target_reached"},"kind":"event","seq":23}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 227 grams.","type":"speak"},{"instruction_text":"Add 3/4 cup granulated sugar.","order":3,"step_id":"granulated_sugar","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Now the granulated sugar: 148 grams.","type":"speak"},{"ingredient_id":"granulated_sugar","ingredient_name":"granulated sugar","tag_id":11,"type":"expect_container"}],"kind":"actions","seq":23}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 227 grams.","type":"speak"},{"instruction_text":"Add 3/4 cup granulated sugar.","order":3,"step_id":"granulated_sugar","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the granulated sugar. Three quarters of a cup, about 148 grams.","type":"speak"},{"ingredient_id":"granulated_sugar","ingredient_name":"granulated sugar","tag_id":11,"type":"expect_container"}],"kind":"actions","seq":23}
 {"event":{"grams":227.2,"source":"scale","ts_mono":11.0,"ts_wall":1700000011.0,"type":"weight_stable"},"kind":"event","seq":24}
 {"actions":[],"kind":"actions","seq":24}
 {"event":{"frames_seen":1,"ingredient":"granulated sugar","marker_id":11,"source":"sim","ts_mono":11.0,"ts_wall":1700000011.0,"type":"ingredient_candidate_seen"},"kind":"event","seq":25}
 {"actions":[],"kind":"actions","seq":25}
 {"event":{"evidence":"simulated","frames_seen":5,"ingredient":"granulated sugar","marker_id":11,"source":"sim","ts_mono":11.8,"ts_wall":1700000011.8,"type":"ingredient_confirmed"},"kind":"event","seq":26}
-{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":11},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"Got the granulated sugar. Pour it into the bowl.","type":"speak"},{"type":"tare"},{"target_grams":148.5,"tolerance_g":4.455,"type":"start_weight_tracking"}],"kind":"actions","seq":26}
+{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":11},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"Got the granulated sugar. Start pouring.","type":"speak"},{"type":"tare"},{"target_grams":148.5,"tolerance_g":4.455,"type":"start_weight_tracking"}],"kind":"actions","seq":26}
 {"event":{"grams":-0.0,"source":"scale","ts_mono":12.0,"ts_wall":1700000012.0,"type":"weight_stable"},"kind":"event","seq":27}
 {"actions":[],"kind":"actions","seq":27}
 {"event":{"eta_s":null,"grams":-0.0,"rate_g_s":0.0,"source":"scale","target_grams":148.5,"ts_mono":12.0,"ts_wall":1700000012.0,"type":"pour_progress"},"kind":"event","seq":28}
@@ -86,11 +86,11 @@
 {"event":{"grams":148.1,"source":"scale","ts_mono":18.4,"ts_wall":1700000018.4,"type":"weight_stable"},"kind":"event","seq":43}
 {"actions":[],"kind":"actions","seq":43}
 {"event":{"grams":148.1,"source":"scale","target_grams":148.5,"ts_mono":18.4,"ts_wall":1700000018.4,"type":"target_reached"},"kind":"event","seq":44}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. 148 grams, perfect.","type":"speak"},{"instruction_text":"Add 3/4 cup packed brown sugar.","order":4,"step_id":"brown_sugar","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Next, 160 grams of brown sugar.","type":"speak"},{"ingredient_id":"brown_sugar","ingredient_name":"brown sugar","tag_id":12,"type":"expect_container"}],"kind":"actions","seq":44}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. 148 grams, perfect.","type":"speak"},{"instruction_text":"Add 3/4 cup packed brown sugar.","order":4,"step_id":"brown_sugar","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the brown sugar. Three quarters of a cup, about 160 grams.","type":"speak"},{"ingredient_id":"brown_sugar","ingredient_name":"brown sugar","tag_id":12,"type":"expect_container"}],"kind":"actions","seq":44}
 {"event":{"frames_seen":1,"ingredient":"brown sugar","marker_id":12,"source":"sim","ts_mono":20.0,"ts_wall":1700000020.0,"type":"ingredient_candidate_seen"},"kind":"event","seq":45}
 {"actions":[],"kind":"actions","seq":45}
 {"event":{"evidence":"simulated","frames_seen":5,"ingredient":"brown sugar","marker_id":12,"source":"sim","ts_mono":20.8,"ts_wall":1700000020.8,"type":"ingredient_confirmed"},"kind":"event","seq":46}
-{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":12},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"That's the brown sugar. Pour it into the bowl.","type":"speak"},{"type":"tare"},{"target_grams":159.8,"tolerance_g":4.7940000000000005,"type":"start_weight_tracking"}],"kind":"actions","seq":46}
+{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":12},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"There's the brown sugar. Start pouring.","type":"speak"},{"type":"tare"},{"target_grams":159.8,"tolerance_g":4.7940000000000005,"type":"start_weight_tracking"}],"kind":"actions","seq":46}
 {"event":{"eta_s":null,"grams":0.1,"rate_g_s":0.0,"source":"scale","target_grams":159.8,"ts_mono":21.0,"ts_wall":1700000021.0,"type":"pour_progress"},"kind":"event","seq":47}
 {"actions":[],"kind":"actions","seq":47}
 {"event":{"eta_s":75.1,"grams":3.0,"rate_g_s":2.1,"source":"scale","target_grams":159.8,"ts_mono":22.0,"ts_wall":1700000022.0,"type":"pour_progress"},"kind":"event","seq":48}
@@ -346,7 +346,7 @@
 {"event":{"grams":160.2,"source":"scale","ts_mono":163.0,"ts_wall":1700000163.0,"type":"weight_stable"},"kind":"event","seq":173}
 {"actions":[],"kind":"actions","seq":173}
 {"event":{"label":"mixing min","source":"timer","timer_id":"mixmin:beat_eggs","ts_mono":163.8,"ts_wall":1700000163.8,"type":"timer_fired"},"kind":"event","seq":174}
-{"actions":[{"timer_id":"mixmax:beat_eggs","type":"cancel_timer"},{"type":"stop_mixing_detection"},{"key":"mix_stop","priority":30,"text":"Looks well mixed now. You can stop.","type":"speak"},{"instruction_text":"Add 2 1/4 cups all-purpose flour.","order":9,"step_id":"flour","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Time for the all-purpose flour: 270 grams.","type":"speak"},{"ingredient_id":"flour","ingredient_name":"all-purpose flour","tag_id":1,"type":"expect_container"}],"kind":"actions","seq":174}
+{"actions":[{"timer_id":"mixmax:beat_eggs","type":"cancel_timer"},{"type":"stop_mixing_detection"},{"key":"mix_stop","priority":30,"text":"Looks well mixed now. You can stop.","type":"speak"},{"instruction_text":"Add 2 1/4 cups all-purpose flour.","order":9,"step_id":"flour","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the all-purpose flour. Two and a quarter cups, about 270 grams.","type":"speak"},{"ingredient_id":"flour","ingredient_name":"all-purpose flour","tag_id":1,"type":"expect_container"}],"kind":"actions","seq":174}
 {"event":{"grams":160.0,"source":"scale","ts_mono":164.0,"ts_wall":1700000164.0,"type":"weight_stable"},"kind":"event","seq":175}
 {"actions":[],"kind":"actions","seq":175}
 {"event":{"grams":160.1,"source":"scale","ts_mono":165.0,"ts_wall":1700000165.0,"type":"weight_stable"},"kind":"event","seq":176}
@@ -374,7 +374,7 @@
 {"event":{"frames_seen":1,"ingredient":"all-purpose flour","marker_id":1,"source":"sim","ts_mono":175.0,"ts_wall":1700000175.0,"type":"ingredient_candidate_seen"},"kind":"event","seq":187}
 {"actions":[],"kind":"actions","seq":187}
 {"event":{"evidence":"simulated","frames_seen":5,"ingredient":"all-purpose flour","marker_id":1,"source":"sim","ts_mono":175.8,"ts_wall":1700000175.8,"type":"ingredient_confirmed"},"kind":"event","seq":188}
-{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":1},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"Great, the all-purpose flour. Pour it into the bowl now.","type":"speak"},{"type":"tare"},{"target_grams":270.0,"tolerance_g":8.1,"type":"start_weight_tracking"}],"kind":"actions","seq":188}
+{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":1},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"Got it, the all-purpose flour. Start pouring.","type":"speak"},{"type":"tare"},{"target_grams":270.0,"tolerance_g":8.1,"type":"start_weight_tracking"}],"kind":"actions","seq":188}
 {"event":{"grams":-0.0,"source":"scale","ts_mono":176.0,"ts_wall":1700000176.0,"type":"weight_stable"},"kind":"event","seq":189}
 {"actions":[],"kind":"actions","seq":189}
 {"event":{"eta_s":null,"grams":-0.0,"rate_g_s":0.0,"source":"scale","target_grams":270.0,"ts_mono":176.0,"ts_wall":1700000176.0,"type":"pour_progress"},"kind":"event","seq":190}
@@ -418,7 +418,7 @@
 {"event":{"grams":270.2,"source":"scale","ts_mono":184.4,"ts_wall":1700000184.4,"type":"weight_stable"},"kind":"event","seq":209}
 {"actions":[],"kind":"actions","seq":209}
 {"event":{"grams":270.2,"source":"scale","target_grams":270.0,"ts_mono":184.4,"ts_wall":1700000184.4,"type":"target_reached"},"kind":"event","seq":210}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 270 grams.","type":"speak"},{"instruction_text":"Add 1 teaspoon baking soda.","order":10,"step_id":"baking_soda","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Add 6 grams of baking soda. That's about 1 teaspoon.","type":"speak"},{"ingredient_id":"baking_soda","ingredient_name":"baking soda","tag_id":13,"type":"expect_container"}],"kind":"actions","seq":210}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 270 grams.","type":"speak"},{"instruction_text":"Add 1 teaspoon baking soda.","order":10,"step_id":"baking_soda","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the baking soda. One teaspoon, about 6 grams.","type":"speak"},{"ingredient_id":"baking_soda","ingredient_name":"baking soda","tag_id":13,"type":"expect_container"}],"kind":"actions","seq":210}
 {"event":{"grams":270.1,"source":"scale","ts_mono":185.0,"ts_wall":1700000185.0,"type":"weight_stable"},"kind":"event","seq":211}
 {"actions":[],"kind":"actions","seq":211}
 {"event":{"grams":269.9,"source":"scale","ts_mono":186.0,"ts_wall":1700000186.0,"type":"weight_stable"},"kind":"event","seq":212}
@@ -426,7 +426,7 @@
 {"event":{"frames_seen":1,"ingredient":"baking soda","marker_id":13,"source":"sim","ts_mono":186.0,"ts_wall":1700000186.0,"type":"ingredient_candidate_seen"},"kind":"event","seq":213}
 {"actions":[],"kind":"actions","seq":213}
 {"event":{"evidence":"simulated","frames_seen":5,"ingredient":"baking soda","marker_id":13,"source":"sim","ts_mono":186.8,"ts_wall":1700000186.8,"type":"ingredient_confirmed"},"kind":"event","seq":214}
-{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":13},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"Got the baking soda. Pour it into the bowl.","type":"speak"},{"type":"tare"},{"target_grams":6.0,"tolerance_g":1.0,"type":"start_weight_tracking"}],"kind":"actions","seq":214}
+{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":13},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"Got the baking soda. Start pouring.","type":"speak"},{"type":"tare"},{"target_grams":6.0,"tolerance_g":1.0,"type":"start_weight_tracking"}],"kind":"actions","seq":214}
 {"event":{"grams":0.1,"source":"scale","ts_mono":187.0,"ts_wall":1700000187.0,"type":"weight_stable"},"kind":"event","seq":215}
 {"actions":[],"kind":"actions","seq":215}
 {"event":{"eta_s":null,"grams":0.1,"rate_g_s":0.0,"source":"scale","target_grams":6.0,"ts_mono":187.0,"ts_wall":1700000187.0,"type":"pour_progress"},"kind":"event","seq":216}
@@ -448,7 +448,7 @@
 {"event":{"grams":5.6,"source":"scale","ts_mono":191.0,"ts_wall":1700000191.0,"type":"weight_stable"},"kind":"event","seq":224}
 {"actions":[],"kind":"actions","seq":224}
 {"event":{"grams":5.6,"source":"scale","target_grams":6.0,"ts_mono":191.0,"ts_wall":1700000191.0,"type":"target_reached"},"kind":"event","seq":225}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. 5.6 grams, perfect.","type":"speak"},{"instruction_text":"Add 1 teaspoon table salt.","order":11,"step_id":"salt","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Add 6 grams of table salt. That's about 1 teaspoon.","type":"speak"},{"ingredient_id":"salt","ingredient_name":"table salt","tag_id":14,"type":"expect_container"}],"kind":"actions","seq":225}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. 5.6 grams, perfect.","type":"speak"},{"instruction_text":"Add 1 teaspoon table salt.","order":11,"step_id":"salt","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the table salt. One teaspoon, about 6 grams.","type":"speak"},{"ingredient_id":"salt","ingredient_name":"table salt","tag_id":14,"type":"expect_container"}],"kind":"actions","seq":225}
 {"event":{"grams":5.9,"source":"scale","ts_mono":192.0,"ts_wall":1700000192.0,"type":"weight_stable"},"kind":"event","seq":226}
 {"actions":[],"kind":"actions","seq":226}
 {"event":{"grams":5.9,"source":"scale","ts_mono":193.0,"ts_wall":1700000193.0,"type":"weight_stable"},"kind":"event","seq":227}
@@ -458,7 +458,7 @@
 {"event":{"frames_seen":1,"ingredient":"table salt","marker_id":14,"source":"sim","ts_mono":194.0,"ts_wall":1700000194.0,"type":"ingredient_candidate_seen"},"kind":"event","seq":229}
 {"actions":[],"kind":"actions","seq":229}
 {"event":{"evidence":"simulated","frames_seen":5,"ingredient":"table salt","marker_id":14,"source":"sim","ts_mono":194.8,"ts_wall":1700000194.8,"type":"ingredient_confirmed"},"kind":"event","seq":230}
-{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":14},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"That's the table salt. Pour it into the bowl.","type":"speak"},{"type":"tare"},{"target_grams":6.0,"tolerance_g":1.0,"type":"start_weight_tracking"}],"kind":"actions","seq":230}
+{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":14},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"There's the table salt. Start pouring.","type":"speak"},{"type":"tare"},{"target_grams":6.0,"tolerance_g":1.0,"type":"start_weight_tracking"}],"kind":"actions","seq":230}
 {"event":{"grams":0.1,"source":"scale","ts_mono":195.0,"ts_wall":1700000195.0,"type":"weight_stable"},"kind":"event","seq":231}
 {"actions":[],"kind":"actions","seq":231}
 {"event":{"eta_s":null,"grams":0.1,"rate_g_s":0.0,"source":"scale","target_grams":6.0,"ts_mono":195.0,"ts_wall":1700000195.0,"type":"pour_progress"},"kind":"event","seq":232}
@@ -540,7 +540,7 @@
 {"event":{"grams":5.5,"source":"scale","ts_mono":225.0,"ts_wall":1700000225.0,"type":"weight_stable"},"kind":"event","seq":270}
 {"actions":[],"kind":"actions","seq":270}
 {"event":{"confidence":0.95,"source":"vision","ts_mono":225.8,"ts_wall":1700000225.8,"type":"mixing_done"},"kind":"event","seq":271}
-{"actions":[{"code":"mixing_detected","data":{"confidence":0.95},"message":"Vision heuristic reported mixing done","type":"log_note"},{"timer_id":"mixmax:combine","type":"cancel_timer"},{"type":"stop_mixing_detection"},{"key":"mix_stop","priority":30,"text":"That's well mixed. Stop there.","type":"speak"},{"instruction_text":"Add 2 cups (one 12 oz bag) chocolate chips.","order":13,"step_id":"chips","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Add the semisweet chocolate chips: 340 grams, which is about a whole bag.","type":"speak"},{"ingredient_id":"chocolate_chips","ingredient_name":"semisweet chocolate chips","tag_id":15,"type":"expect_container"}],"kind":"actions","seq":271}
+{"actions":[{"code":"mixing_detected","data":{"confidence":0.95},"message":"Vision heuristic reported mixing done","type":"log_note"},{"timer_id":"mixmax:combine","type":"cancel_timer"},{"type":"stop_mixing_detection"},{"key":"mix_stop","priority":30,"text":"That's well mixed. Stop there.","type":"speak"},{"instruction_text":"Add 2 cups (one 12 oz bag) chocolate chips.","order":13,"step_id":"chips","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the semisweet chocolate chips. Two cups, about 340 grams.","type":"speak"},{"ingredient_id":"chocolate_chips","ingredient_name":"semisweet chocolate chips","tag_id":15,"type":"expect_container"}],"kind":"actions","seq":271}
 {"event":{"grams":6.1,"source":"scale","ts_mono":226.0,"ts_wall":1700000226.0,"type":"weight_stable"},"kind":"event","seq":272}
 {"actions":[],"kind":"actions","seq":272}
 {"event":{"grams":6.0,"source":"scale","ts_mono":227.0,"ts_wall":1700000227.0,"type":"weight_stable"},"kind":"event","seq":273}
@@ -558,7 +558,7 @@
 {"event":{"frames_seen":1,"ingredient":"semisweet chocolate chips","marker_id":15,"source":"sim","ts_mono":232.0,"ts_wall":1700000232.0,"type":"ingredient_candidate_seen"},"kind":"event","seq":279}
 {"actions":[],"kind":"actions","seq":279}
 {"event":{"evidence":"simulated","frames_seen":5,"ingredient":"semisweet chocolate chips","marker_id":15,"source":"sim","ts_mono":232.8,"ts_wall":1700000232.8,"type":"ingredient_confirmed"},"kind":"event","seq":280}
-{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":15},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"Great, the semisweet chocolate chips. Pour it into the bowl now.","type":"speak"},{"type":"tare"},{"target_grams":340.0,"tolerance_g":17.0,"type":"start_weight_tracking"}],"kind":"actions","seq":280}
+{"actions":[{"code":"ingredient_confirmed","data":{"evidence":"simulated","frames":5,"marker_id":15},"message":"Ingredient container confirmed","type":"log_note"},{"key":"pour","priority":30,"text":"Got it, the semisweet chocolate chips. Start pouring.","type":"speak"},{"type":"tare"},{"target_grams":340.0,"tolerance_g":17.0,"type":"start_weight_tracking"}],"kind":"actions","seq":280}
 {"event":{"grams":-0.1,"source":"scale","ts_mono":233.0,"ts_wall":1700000233.0,"type":"weight_stable"},"kind":"event","seq":281}
 {"actions":[],"kind":"actions","seq":281}
 {"event":{"eta_s":null,"grams":-0.1,"rate_g_s":0.0,"source":"scale","target_grams":340.0,"ts_mono":233.0,"ts_wall":1700000233.0,"type":"pour_progress"},"kind":"event","seq":282}

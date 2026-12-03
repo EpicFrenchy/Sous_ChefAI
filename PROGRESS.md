@@ -630,6 +630,16 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
     - 6 Vitest tests for the vision panel and setup defaults;
     - **Chromium with a fake camera**: the empty-table video is never confirmed, and a video of a tagged flour container is confirmed (`evidence: camera`, at least 8 frames) with its outline drawn.
 
+- **M2 Add-ingredient step end to end** (done).
+  - **Wording** (`engine/templates.py`): "Pour the sugar. Half a cup, about 100 grams." (spoken amount from the recipe quantity: half, third, three quarters, one and a half...). It falls back to "Pour the X. N grams." when there is no cup measure, and is prefixed with "Put the bowl on the scale." on the first weighed step. Then "Got the X. Start pouring." after the camera (or manual) confirmation.
+  - "Stop." needs the weight both in tolerance **and** stable (existing `sensors/pour.py` rule, now covered end to end).
+  - Overshoot → "close enough" moves on. Bowl lifted/replaced mid-pour resumes. The container removed mid-pour changes nothing.
+  - **Test** `tests/e2e/test_add_ingredient.py`: a real-mode pancakes session over `/ws/camera`.
+    - Empty table: no confirmation, and the simulated scale doesn't pour.
+    - Flour tag: exactly one `ingredient_confirmed` (camera, marker 1) → simulated pour → "Stop." → next step.
+    - Plus pure-engine edge cases.
+  - Scenario wording, console tests and golden logs updated (`make golden`). The serial scale path is unchanged; without one, the simulated scale is used and bannered SIMULATED.
+
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).
 - Dedupe thresholds (`app/recipes/dedupe.py`, report in `docs/dedupe_report.md`):
