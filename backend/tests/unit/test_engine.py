@@ -7,6 +7,7 @@ from app.domain.actions import (
     LogNote,
     PlaySound,
     ShowStep,
+    Speak,
     SpeechPriority,
     StartMixingDetection,
     StartTimer,
@@ -606,7 +607,7 @@ def test_timer_interrupts_during_pour_with_safety_then_reminds() -> None:
     d.start()
     d.send(IngredientConfirmed(marker_id=1, ingredient="flour", evidence="camera"))
     acts = d.at(600).send(TimerFired(timer_id="oven", label="Oven preheat"))
-    sp = [(s.priority, s.text) for s in of_type(acts, type(acts[0]))]
+    sp = [(s.priority, s.text) for s in of_type(acts, Speak)]
     assert sp[0] == (P.SAFETY, "Oven preheat timer is done!")
     assert keys(acts) == ["timer_fired", "reminder"]
     assert "Back to step 1. Got the flour. Start pouring." in said(acts)[1]

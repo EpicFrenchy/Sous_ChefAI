@@ -141,6 +141,8 @@ class TargetReached(EventBase):
     type: Literal["target_reached"] = "target_reached"
     grams: float
     target_grams: float
+    #: The step whose pour produced it (stamped by the fusion hub); another step drops it.
+    step_id: str | None = None
 
 
 class Overshoot(EventBase):
@@ -207,6 +209,8 @@ class MixingDoneEvent(EventBase):
 
     type: Literal["mixing_done"] = "mixing_done"
     confidence: float = Field(default=0.5, ge=0, le=1)
+    #: The step whose mixing produced it (stamped by the fusion hub); another step drops it.
+    step_id: str | None = None
 
 
 class MixingInconclusive(EventBase):

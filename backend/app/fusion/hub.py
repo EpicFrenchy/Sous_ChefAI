@@ -44,8 +44,10 @@ from app.domain.events import (
     IngredientCandidateSeen,
     IngredientConfirmed,
     IngredientLost,
+    MixingDoneEvent,
     ScaleDisconnected,
     ScaleReconnected,
+    TargetReached,
     WrongIngredientShown,
 )
 from app.fusion.signals import SignalLogger, SignalSink
@@ -79,7 +81,9 @@ class SensorFusion:
         rate: AdaptiveRate | None = None,
         signals: SignalSink | Callable[[float, str, dict[str, Any]], None] | None = None,
     ) -> None:
-        self._post = post
+        self._forward = post
+        #: The step the engine last showed: the step that armed the scale / mixing detector.
+        self.step_id: str | None = None
         self.tracker = tracker
         self.recognizer = recognizer or (sim_containers.recognizer if sim_containers else None)
         self.sim_containers = sim_containers
@@ -92,8 +96,16 @@ class SensorFusion:
         self.dropped: list[tuple[float, str]] = []
 
     # --- engine actions -----------------------------------------------------------------
+    def _post(self, ev: EventBase) -> None:
+        """Forward to the engine, stamping completion events with the step that armed them."""
+        if isinstance(ev, TargetReached | MixingDoneEvent) and ev.step_id is None:
+            ev = ev.model_copy(update={"step_id": self.step_id})
+        self._forward(ev)
+
     def on_action(self, t: float, a: Action) -> None:
         """Observe the engine's actions (runtime ``on_action`` hook)."""
+        if isinstance(a, ShowStep):
+            self.step_id = a.step_id
         if isinstance(a, ExpectContainer):
             self.expecting_container = True
             rec = self.recognizer

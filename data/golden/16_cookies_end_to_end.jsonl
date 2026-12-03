@@ -4,7 +4,7 @@
 {"event":{"grams":349.9,"source":"scale","ts_mono":1.0,"ts_wall":1700000001.0,"type":"weight_stable"},"kind":"event","seq":2}
 {"actions":[],"kind":"actions","seq":2}
 {"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":2.0,"ts_wall":1700000002.0,"type":"voice_command","value":null},"kind":"event","seq":3}
-{"actions":[{"instruction_text":"Add 1 cup (227 g) softened butter to the bowl.","order":2,"step_id":"butter","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Put the bowl on the scale. Pour the butter. One cup, about 227 grams.","type":"speak"},{"ingredient_id":"butter","ingredient_name":"butter","tag_id":null,"type":"expect_container"},{"key":"no_tag","priority":40,"text":"The butter has no tag yet. Say this is butter when you're holding it, or assign a tag in Settings, Containers.","type":"speak"}],"kind":"actions","seq":3}
+{"actions":[{"code":"step_completed","data":{"order":1,"step_id":"preheat"},"message":"Step completed","type":"log_note"},{"instruction_text":"Add 1 cup (227 g) softened butter to the bowl.","order":2,"step_id":"butter","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Put the bowl on the scale. Pour the butter. One cup, about 227 grams.","type":"speak"},{"ingredient_id":"butter","ingredient_name":"butter","tag_id":null,"type":"expect_container"},{"key":"no_tag","priority":40,"text":"The butter has no tag yet. Say this is butter when you're holding it, or assign a tag in Settings, Containers.","type":"speak"}],"kind":"actions","seq":3}
 {"event":{"grams":349.9,"source":"scale","ts_mono":2.0,"ts_wall":1700000002.0,"type":"weight_stable"},"kind":"event","seq":4}
 {"actions":[],"kind":"actions","seq":4}
 {"event":{"confidence":0.95,"intent":"override_container","slot":"butter","source":"voice","text":"this is butter","ts_mono":2.6,"ts_wall":1700000002.6,"type":"voice_command","value":null},"kind":"event","seq":5}
@@ -43,8 +43,8 @@
 {"actions":[],"kind":"actions","seq":21}
 {"event":{"grams":227.3,"source":"scale","ts_mono":10.0,"ts_wall":1700000010.0,"type":"weight_stable"},"kind":"event","seq":22}
 {"actions":[],"kind":"actions","seq":22}
-{"event":{"grams":227.3,"source":"scale","target_grams":227.0,"ts_mono":10.0,"ts_wall":1700000010.0,"type":"target_reached"},"kind":"event","seq":23}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 227 grams.","type":"speak"},{"instruction_text":"Add 3/4 cup granulated sugar.","order":3,"step_id":"granulated_sugar","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the granulated sugar. Three quarters of a cup, about 148 grams.","type":"speak"},{"ingredient_id":"granulated_sugar","ingredient_name":"granulated sugar","tag_id":11,"type":"expect_container"}],"kind":"actions","seq":23}
+{"event":{"grams":227.3,"source":"scale","step_id":"butter","target_grams":227.0,"ts_mono":10.0,"ts_wall":1700000010.0,"type":"target_reached"},"kind":"event","seq":23}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 227 grams.","type":"speak"},{"code":"step_completed","data":{"order":2,"step_id":"butter"},"message":"Step completed","type":"log_note"},{"instruction_text":"Add 3/4 cup granulated sugar.","order":3,"step_id":"granulated_sugar","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the granulated sugar. Three quarters of a cup, about 148 grams.","type":"speak"},{"ingredient_id":"granulated_sugar","ingredient_name":"granulated sugar","tag_id":11,"type":"expect_container"}],"kind":"actions","seq":23}
 {"event":{"grams":227.2,"source":"scale","ts_mono":11.0,"ts_wall":1700000011.0,"type":"weight_stable"},"kind":"event","seq":24}
 {"actions":[],"kind":"actions","seq":24}
 {"event":{"frames_seen":1,"ingredient":"granulated sugar","marker_id":11,"source":"sim","ts_mono":11.0,"ts_wall":1700000011.0,"type":"ingredient_candidate_seen"},"kind":"event","seq":25}
@@ -85,8 +85,8 @@
 {"actions":[],"kind":"actions","seq":42}
 {"event":{"grams":148.1,"source":"scale","ts_mono":18.4,"ts_wall":1700000018.4,"type":"weight_stable"},"kind":"event","seq":43}
 {"actions":[],"kind":"actions","seq":43}
-{"event":{"grams":148.1,"source":"scale","target_grams":148.5,"ts_mono":18.4,"ts_wall":1700000018.4,"type":"target_reached"},"kind":"event","seq":44}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. 148 grams, perfect.","type":"speak"},{"instruction_text":"Add 3/4 cup packed brown sugar.","order":4,"step_id":"brown_sugar","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the brown sugar. Three quarters of a cup, about 160 grams.","type":"speak"},{"ingredient_id":"brown_sugar","ingredient_name":"brown sugar","tag_id":12,"type":"expect_container"}],"kind":"actions","seq":44}
+{"event":{"grams":148.1,"source":"scale","step_id":"granulated_sugar","target_grams":148.5,"ts_mono":18.4,"ts_wall":1700000018.4,"type":"target_reached"},"kind":"event","seq":44}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. 148 grams, perfect.","type":"speak"},{"code":"step_completed","data":{"order":3,"step_id":"granulated_sugar"},"message":"Step completed","type":"log_note"},{"instruction_text":"Add 3/4 cup packed brown sugar.","order":4,"step_id":"brown_sugar","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the brown sugar. Three quarters of a cup, about 160 grams.","type":"speak"},{"ingredient_id":"brown_sugar","ingredient_name":"brown sugar","tag_id":12,"type":"expect_container"}],"kind":"actions","seq":44}
 {"event":{"frames_seen":1,"ingredient":"brown sugar","marker_id":12,"source":"sim","ts_mono":20.0,"ts_wall":1700000020.0,"type":"ingredient_candidate_seen"},"kind":"event","seq":45}
 {"actions":[],"kind":"actions","seq":45}
 {"event":{"evidence":"simulated","frames_seen":5,"ingredient":"brown sugar","marker_id":12,"source":"sim","ts_mono":20.8,"ts_wall":1700000020.8,"type":"ingredient_confirmed"},"kind":"event","seq":46}
@@ -125,8 +125,8 @@
 {"actions":[],"kind":"actions","seq":62}
 {"event":{"grams":160.2,"source":"scale","ts_mono":27.8,"ts_wall":1700000027.8,"type":"weight_stable"},"kind":"event","seq":63}
 {"actions":[],"kind":"actions","seq":63}
-{"event":{"grams":160.2,"source":"scale","target_grams":159.8,"ts_mono":27.8,"ts_wall":1700000027.8,"type":"target_reached"},"kind":"event","seq":64}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 160 grams, right on.","type":"speak"},{"instruction_text":"Beat butter and sugars until creamy, about 2 to 3 minutes.","order":5,"step_id":"cream","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Beat the butter and sugars together until light and creamy. This takes a couple of minutes. Say start when you begin.","type":"speak"},{"detector":null,"max_seconds":240.0,"min_seconds":90.0,"type":"start_mixing_detection"}],"kind":"actions","seq":64}
+{"event":{"grams":160.2,"source":"scale","step_id":"brown_sugar","target_grams":159.8,"ts_mono":27.8,"ts_wall":1700000027.8,"type":"target_reached"},"kind":"event","seq":64}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 160 grams, right on.","type":"speak"},{"code":"step_completed","data":{"order":4,"step_id":"brown_sugar"},"message":"Step completed","type":"log_note"},{"instruction_text":"Beat butter and sugars until creamy, about 2 to 3 minutes.","order":5,"step_id":"cream","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Beat the butter and sugars together until light and creamy. This takes a couple of minutes. Say start when you begin.","type":"speak"},{"detector":null,"max_seconds":240.0,"min_seconds":90.0,"type":"start_mixing_detection"}],"kind":"actions","seq":64}
 {"event":{"source":"vision","ts_mono":29.6,"ts_wall":1700000029.6,"type":"mixing_started"},"kind":"event","seq":65}
 {"actions":[],"kind":"actions","seq":65}
 {"event":{"confidence":1.0,"intent":"start","slot":null,"source":"voice","text":"start","ts_mono":30.0,"ts_wall":1700000030.0,"type":"voice_command","value":null},"kind":"event","seq":66}
@@ -167,7 +167,7 @@
 {"actions":[],"kind":"actions","seq":83}
 {"event":{"grams":159.8,"source":"scale","ts_mono":80.6,"ts_wall":1700000080.6,"type":"weight_stable"},"kind":"event","seq":84}
 {"actions":[],"kind":"actions","seq":84}
-{"event":{"confidence":0.95,"source":"vision","ts_mono":80.8,"ts_wall":1700000080.8,"type":"mixing_done"},"kind":"event","seq":85}
+{"event":{"confidence":0.95,"source":"vision","step_id":"cream","ts_mono":80.8,"ts_wall":1700000080.8,"type":"mixing_done"},"kind":"event","seq":85}
 {"actions":[{"code":"mixing_detected","data":{"confidence":0.95,"elapsed_s":50.8},"message":"Vision heuristic suggests mixing is done (not acted on)","type":"log_note"},{"type":"stop_mixing_detection"},{"key":"mix_suggest","priority":20,"text":"This looks mixed. Say done when you're happy.","type":"speak"}],"kind":"actions","seq":85}
 {"event":{"grams":160.1,"source":"scale","ts_mono":81.6,"ts_wall":1700000081.6,"type":"weight_stable"},"kind":"event","seq":86}
 {"actions":[],"kind":"actions","seq":86}
@@ -248,7 +248,7 @@
 {"event":{"grams":159.9,"source":"scale","ts_mono":119.6,"ts_wall":1700000119.6,"type":"weight_stable"},"kind":"event","seq":124}
 {"actions":[],"kind":"actions","seq":124}
 {"event":{"label":"Mixing","source":"timer","step_id":"cream","timer_id":"step:cream","ts_mono":120.0,"ts_wall":1700000120.0,"type":"timer_fired"},"kind":"event","seq":125}
-{"actions":[{"sound":"chime","type":"play_sound"},{"key":"times_up","priority":50,"text":"Time's up.","type":"speak"},{"instruction_text":"Add 1 teaspoon vanilla extract.","order":6,"step_id":"vanilla","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Add 1 teaspoon of vanilla extract. I can't weigh this one because 4 grams is below what the scale can measure reliably, so just say done when it's in.","type":"speak"}],"kind":"actions","seq":125}
+{"actions":[{"code":"timer_finished","data":{"id":"step:cream","running_s":90.0,"step_id":"cream"},"message":"Timer finished","type":"log_note"},{"sound":"chime","type":"play_sound"},{"key":"times_up","priority":50,"text":"Time's up.","type":"speak"},{"code":"step_completed","data":{"order":5,"step_id":"cream"},"message":"Step completed","type":"log_note"},{"instruction_text":"Add 1 teaspoon vanilla extract.","order":6,"step_id":"vanilla","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Add 1 teaspoon of vanilla extract. I can't weigh this one because 4 grams is below what the scale can measure reliably, so just say done when it's in.","type":"speak"}],"kind":"actions","seq":125}
 {"event":{"grams":160.5,"source":"scale","ts_mono":120.6,"ts_wall":1700000120.6,"type":"weight_stable"},"kind":"event","seq":126}
 {"actions":[],"kind":"actions","seq":126}
 {"event":{"grams":160.1,"source":"scale","ts_mono":121.6,"ts_wall":1700000121.6,"type":"weight_stable"},"kind":"event","seq":127}
@@ -270,7 +270,7 @@
 {"event":{"grams":159.9,"source":"scale","ts_mono":129.0,"ts_wall":1700000129.0,"type":"weight_stable"},"kind":"event","seq":135}
 {"actions":[],"kind":"actions","seq":135}
 {"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":130.0,"ts_wall":1700000130.0,"type":"voice_command","value":null},"kind":"event","seq":136}
-{"actions":[{"instruction_text":"Add 2 large eggs, one at a time.","order":7,"step_id":"eggs","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Crack in the 2 eggs, one at a time. Say done when they're in.","type":"speak"}],"kind":"actions","seq":136}
+{"actions":[{"code":"step_completed","data":{"order":6,"step_id":"vanilla"},"message":"Step completed","type":"log_note"},{"instruction_text":"Add 2 large eggs, one at a time.","order":7,"step_id":"eggs","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Crack in the 2 eggs, one at a time. Say done when they're in.","type":"speak"}],"kind":"actions","seq":136}
 {"event":{"grams":160.2,"source":"scale","ts_mono":130.0,"ts_wall":1700000130.0,"type":"weight_stable"},"kind":"event","seq":137}
 {"actions":[],"kind":"actions","seq":137}
 {"event":{"grams":160.1,"source":"scale","ts_mono":131.0,"ts_wall":1700000131.0,"type":"weight_stable"},"kind":"event","seq":138}
@@ -278,7 +278,7 @@
 {"event":{"grams":160.3,"source":"scale","ts_mono":132.0,"ts_wall":1700000132.0,"type":"weight_stable"},"kind":"event","seq":139}
 {"actions":[],"kind":"actions","seq":139}
 {"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":133.0,"ts_wall":1700000133.0,"type":"voice_command","value":null},"kind":"event","seq":140}
-{"actions":[{"instruction_text":"Beat well after adding the eggs.","order":8,"step_id":"beat_eggs","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Beat until the eggs are fully mixed in. Say start when you begin.","type":"speak"},{"detector":null,"max_seconds":120.0,"min_seconds":30.0,"type":"start_mixing_detection"}],"kind":"actions","seq":140}
+{"actions":[{"code":"step_completed","data":{"order":7,"step_id":"eggs"},"message":"Step completed","type":"log_note"},{"instruction_text":"Beat well after adding the eggs.","order":8,"step_id":"beat_eggs","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Beat until the eggs are fully mixed in. Say start when you begin.","type":"speak"},{"detector":null,"max_seconds":120.0,"min_seconds":30.0,"type":"start_mixing_detection"}],"kind":"actions","seq":140}
 {"event":{"grams":160.1,"source":"scale","ts_mono":133.0,"ts_wall":1700000133.0,"type":"weight_stable"},"kind":"event","seq":141}
 {"actions":[],"kind":"actions","seq":141}
 {"event":{"source":"vision","ts_mono":133.8,"ts_wall":1700000133.8,"type":"mixing_started"},"kind":"event","seq":142}
@@ -341,7 +341,7 @@
 {"actions":[],"kind":"actions","seq":170}
 {"event":{"grams":160.0,"source":"scale","ts_mono":160.0,"ts_wall":1700000160.0,"type":"weight_stable"},"kind":"event","seq":171}
 {"actions":[],"kind":"actions","seq":171}
-{"event":{"confidence":0.95,"source":"vision","ts_mono":160.2,"ts_wall":1700000160.2,"type":"mixing_done"},"kind":"event","seq":172}
+{"event":{"confidence":0.95,"source":"vision","step_id":"beat_eggs","ts_mono":160.2,"ts_wall":1700000160.2,"type":"mixing_done"},"kind":"event","seq":172}
 {"actions":[{"code":"mixing_detected","data":{"confidence":0.95,"elapsed_s":24.2},"message":"Vision heuristic suggests mixing is done (not acted on)","type":"log_note"},{"type":"stop_mixing_detection"},{"key":"mix_suggest","priority":20,"text":"Looks mixed to me. Say done when you're happy.","type":"speak"}],"kind":"actions","seq":172}
 {"event":{"grams":160.2,"source":"scale","ts_mono":161.0,"ts_wall":1700000161.0,"type":"weight_stable"},"kind":"event","seq":173}
 {"actions":[],"kind":"actions","seq":173}
@@ -354,7 +354,7 @@
 {"event":{"grams":160.1,"source":"scale","ts_mono":165.0,"ts_wall":1700000165.0,"type":"weight_stable"},"kind":"event","seq":177}
 {"actions":[],"kind":"actions","seq":177}
 {"event":{"label":"Mixing","source":"timer","step_id":"beat_eggs","timer_id":"step:beat_eggs","ts_mono":166.0,"ts_wall":1700000166.0,"type":"timer_fired"},"kind":"event","seq":178}
-{"actions":[{"sound":"chime","type":"play_sound"},{"key":"times_up","priority":50,"text":"Time's up.","type":"speak"},{"instruction_text":"Add 2 1/4 cups all-purpose flour.","order":9,"step_id":"flour","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the all-purpose flour. Two and a quarter cups, about 270 grams.","type":"speak"},{"ingredient_id":"flour","ingredient_name":"all-purpose flour","tag_id":1,"type":"expect_container"}],"kind":"actions","seq":178}
+{"actions":[{"code":"timer_finished","data":{"id":"step:beat_eggs","running_s":30.0,"step_id":"beat_eggs"},"message":"Timer finished","type":"log_note"},{"sound":"chime","type":"play_sound"},{"key":"times_up","priority":50,"text":"Time's up.","type":"speak"},{"code":"step_completed","data":{"order":8,"step_id":"beat_eggs"},"message":"Step completed","type":"log_note"},{"instruction_text":"Add 2 1/4 cups all-purpose flour.","order":9,"step_id":"flour","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the all-purpose flour. Two and a quarter cups, about 270 grams.","type":"speak"},{"ingredient_id":"flour","ingredient_name":"all-purpose flour","tag_id":1,"type":"expect_container"}],"kind":"actions","seq":178}
 {"event":{"grams":160.3,"source":"scale","ts_mono":166.0,"ts_wall":1700000166.0,"type":"weight_stable"},"kind":"event","seq":179}
 {"actions":[],"kind":"actions","seq":179}
 {"event":{"grams":160.0,"source":"scale","ts_mono":167.0,"ts_wall":1700000167.0,"type":"weight_stable"},"kind":"event","seq":180}
@@ -421,8 +421,8 @@
 {"actions":[],"kind":"actions","seq":210}
 {"event":{"grams":270.2,"source":"scale","ts_mono":184.4,"ts_wall":1700000184.4,"type":"weight_stable"},"kind":"event","seq":211}
 {"actions":[],"kind":"actions","seq":211}
-{"event":{"grams":270.2,"source":"scale","target_grams":270.0,"ts_mono":184.4,"ts_wall":1700000184.4,"type":"target_reached"},"kind":"event","seq":212}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 270 grams.","type":"speak"},{"instruction_text":"Add 1 teaspoon baking soda.","order":10,"step_id":"baking_soda","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the baking soda. One teaspoon, about 6 grams.","type":"speak"},{"ingredient_id":"baking_soda","ingredient_name":"baking soda","tag_id":13,"type":"expect_container"}],"kind":"actions","seq":212}
+{"event":{"grams":270.2,"source":"scale","step_id":"flour","target_grams":270.0,"ts_mono":184.4,"ts_wall":1700000184.4,"type":"target_reached"},"kind":"event","seq":212}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 270 grams.","type":"speak"},{"code":"step_completed","data":{"order":9,"step_id":"flour"},"message":"Step completed","type":"log_note"},{"instruction_text":"Add 1 teaspoon baking soda.","order":10,"step_id":"baking_soda","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the baking soda. One teaspoon, about 6 grams.","type":"speak"},{"ingredient_id":"baking_soda","ingredient_name":"baking soda","tag_id":13,"type":"expect_container"}],"kind":"actions","seq":212}
 {"event":{"grams":270.1,"source":"scale","ts_mono":185.0,"ts_wall":1700000185.0,"type":"weight_stable"},"kind":"event","seq":213}
 {"actions":[],"kind":"actions","seq":213}
 {"event":{"grams":269.9,"source":"scale","ts_mono":186.0,"ts_wall":1700000186.0,"type":"weight_stable"},"kind":"event","seq":214}
@@ -451,8 +451,8 @@
 {"actions":[{"key":"cue","priority":20,"text":"Nearly there.","type":"speak"}],"kind":"actions","seq":225}
 {"event":{"grams":5.6,"source":"scale","ts_mono":191.0,"ts_wall":1700000191.0,"type":"weight_stable"},"kind":"event","seq":226}
 {"actions":[],"kind":"actions","seq":226}
-{"event":{"grams":5.6,"source":"scale","target_grams":6.0,"ts_mono":191.0,"ts_wall":1700000191.0,"type":"target_reached"},"kind":"event","seq":227}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. 5.6 grams, perfect.","type":"speak"},{"instruction_text":"Add 1 teaspoon table salt.","order":11,"step_id":"salt","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the table salt. One teaspoon, about 6 grams.","type":"speak"},{"ingredient_id":"salt","ingredient_name":"table salt","tag_id":14,"type":"expect_container"}],"kind":"actions","seq":227}
+{"event":{"grams":5.6,"source":"scale","step_id":"baking_soda","target_grams":6.0,"ts_mono":191.0,"ts_wall":1700000191.0,"type":"target_reached"},"kind":"event","seq":227}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. 5.6 grams, perfect.","type":"speak"},{"code":"step_completed","data":{"order":10,"step_id":"baking_soda"},"message":"Step completed","type":"log_note"},{"instruction_text":"Add 1 teaspoon table salt.","order":11,"step_id":"salt","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the table salt. One teaspoon, about 6 grams.","type":"speak"},{"ingredient_id":"salt","ingredient_name":"table salt","tag_id":14,"type":"expect_container"}],"kind":"actions","seq":227}
 {"event":{"grams":5.9,"source":"scale","ts_mono":192.0,"ts_wall":1700000192.0,"type":"weight_stable"},"kind":"event","seq":228}
 {"actions":[],"kind":"actions","seq":228}
 {"event":{"grams":5.9,"source":"scale","ts_mono":193.0,"ts_wall":1700000193.0,"type":"weight_stable"},"kind":"event","seq":229}
@@ -485,8 +485,8 @@
 {"actions":[{"key":"cue","priority":20,"text":"Getting close.","type":"speak"}],"kind":"actions","seq":242}
 {"event":{"grams":5.8,"source":"scale","ts_mono":199.2,"ts_wall":1700000199.2,"type":"weight_stable"},"kind":"event","seq":243}
 {"actions":[],"kind":"actions","seq":243}
-{"event":{"grams":5.8,"source":"scale","target_grams":6.0,"ts_mono":199.2,"ts_wall":1700000199.2,"type":"target_reached"},"kind":"event","seq":244}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 5.8 grams, right on.","type":"speak"},{"instruction_text":"Mix on low until just combined.","order":12,"step_id":"combine","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Mix on low speed until the flour just disappears. Don't overmix. Say start when you begin.","type":"speak"},{"detector":null,"max_seconds":90.0,"min_seconds":20.0,"type":"start_mixing_detection"}],"kind":"actions","seq":244}
+{"event":{"grams":5.8,"source":"scale","step_id":"salt","target_grams":6.0,"ts_mono":199.2,"ts_wall":1700000199.2,"type":"target_reached"},"kind":"event","seq":244}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 5.8 grams, right on.","type":"speak"},{"code":"step_completed","data":{"order":11,"step_id":"salt"},"message":"Step completed","type":"log_note"},{"instruction_text":"Mix on low until just combined.","order":12,"step_id":"combine","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Mix on low speed until the flour just disappears. Don't overmix. Say start when you begin.","type":"speak"},{"detector":null,"max_seconds":90.0,"min_seconds":20.0,"type":"start_mixing_detection"}],"kind":"actions","seq":244}
 {"event":{"grams":6.2,"source":"scale","ts_mono":200.0,"ts_wall":1700000200.0,"type":"weight_stable"},"kind":"event","seq":245}
 {"actions":[],"kind":"actions","seq":245}
 {"event":{"grams":6.0,"source":"scale","ts_mono":201.0,"ts_wall":1700000201.0,"type":"weight_stable"},"kind":"event","seq":246}
@@ -540,7 +540,7 @@
 {"event":{"score":0.93,"source":"vision","ts_mono":222.8,"ts_wall":1700000222.8,"type":"mixing_plateau"},"kind":"event","seq":270}
 {"actions":[],"kind":"actions","seq":270}
 {"event":{"label":"Mixing","source":"timer","step_id":"combine","timer_id":"step:combine","ts_mono":223.0,"ts_wall":1700000223.0,"type":"timer_fired"},"kind":"event","seq":271}
-{"actions":[{"sound":"chime","type":"play_sound"},{"key":"times_up","priority":50,"text":"Time's up.","type":"speak"},{"type":"stop_mixing_detection"},{"instruction_text":"Add 2 cups (one 12 oz bag) chocolate chips.","order":13,"step_id":"chips","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the semisweet chocolate chips. Two cups, about 340 grams.","type":"speak"},{"ingredient_id":"chocolate_chips","ingredient_name":"semisweet chocolate chips","tag_id":15,"type":"expect_container"}],"kind":"actions","seq":271}
+{"actions":[{"code":"timer_finished","data":{"id":"step:combine","running_s":20.0,"step_id":"combine"},"message":"Timer finished","type":"log_note"},{"sound":"chime","type":"play_sound"},{"key":"times_up","priority":50,"text":"Time's up.","type":"speak"},{"type":"stop_mixing_detection"},{"code":"step_completed","data":{"order":12,"step_id":"combine"},"message":"Step completed","type":"log_note"},{"instruction_text":"Add 2 cups (one 12 oz bag) chocolate chips.","order":13,"step_id":"chips","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the semisweet chocolate chips. Two cups, about 340 grams.","type":"speak"},{"ingredient_id":"chocolate_chips","ingredient_name":"semisweet chocolate chips","tag_id":15,"type":"expect_container"}],"kind":"actions","seq":271}
 {"event":{"grams":6.0,"source":"scale","ts_mono":223.0,"ts_wall":1700000223.0,"type":"weight_stable"},"kind":"event","seq":272}
 {"actions":[],"kind":"actions","seq":272}
 {"event":{"grams":5.9,"source":"scale","ts_mono":224.0,"ts_wall":1700000224.0,"type":"weight_stable"},"kind":"event","seq":273}
@@ -607,8 +607,8 @@
 {"actions":[],"kind":"actions","seq":303}
 {"event":{"grams":339.9,"source":"scale","ts_mono":241.4,"ts_wall":1700000241.4,"type":"weight_stable"},"kind":"event","seq":304}
 {"actions":[],"kind":"actions","seq":304}
-{"event":{"grams":339.9,"source":"scale","target_grams":340.0,"ts_mono":241.4,"ts_wall":1700000241.4,"type":"target_reached"},"kind":"event","seq":305}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 340 grams.","type":"speak"},{"instruction_text":"Stir in the chips by hand.","order":14,"step_id":"fold","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Stir the chips in with a spatula until they're evenly spread. Say start when you begin.","type":"speak"},{"detector":null,"max_seconds":60.0,"min_seconds":10.0,"type":"start_mixing_detection"}],"kind":"actions","seq":305}
+{"event":{"grams":339.9,"source":"scale","step_id":"chips","target_grams":340.0,"ts_mono":241.4,"ts_wall":1700000241.4,"type":"target_reached"},"kind":"event","seq":305}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 340 grams.","type":"speak"},{"code":"step_completed","data":{"order":13,"step_id":"chips"},"message":"Step completed","type":"log_note"},{"instruction_text":"Stir in the chips by hand.","order":14,"step_id":"fold","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Stir the chips in with a spatula until they're evenly spread. Say start when you begin.","type":"speak"},{"detector":null,"max_seconds":60.0,"min_seconds":10.0,"type":"start_mixing_detection"}],"kind":"actions","seq":305}
 {"event":{"grams":340.0,"source":"scale","ts_mono":242.0,"ts_wall":1700000242.0,"type":"weight_stable"},"kind":"event","seq":306}
 {"actions":[],"kind":"actions","seq":306}
 {"event":{"source":"vision","ts_mono":242.2,"ts_wall":1700000242.2,"type":"mixing_started"},"kind":"event","seq":307}
@@ -638,7 +638,7 @@
 {"event":{"grams":340.2,"source":"scale","ts_mono":253.0,"ts_wall":1700000253.0,"type":"weight_stable"},"kind":"event","seq":319}
 {"actions":[],"kind":"actions","seq":319}
 {"event":{"label":"Mixing","source":"timer","step_id":"fold","timer_id":"step:fold","ts_mono":254.0,"ts_wall":1700000254.0,"type":"timer_fired"},"kind":"event","seq":320}
-{"actions":[{"sound":"chime","type":"play_sound"},{"key":"times_up","priority":50,"text":"Time's up.","type":"speak"},{"type":"stop_mixing_detection"},{"instruction_text":"Drop rounded tablespoons of dough onto ungreased baking sheets, about 2 inches apart.","order":15,"step_id":"scoop","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Scoop rounded tablespoons of dough onto ungreased baking sheets, about 2 inches apart. Say done when the tray is ready.","type":"speak"}],"kind":"actions","seq":320}
+{"actions":[{"code":"timer_finished","data":{"id":"step:fold","running_s":10.0,"step_id":"fold"},"message":"Timer finished","type":"log_note"},{"sound":"chime","type":"play_sound"},{"key":"times_up","priority":50,"text":"Time's up.","type":"speak"},{"type":"stop_mixing_detection"},{"code":"step_completed","data":{"order":14,"step_id":"fold"},"message":"Step completed","type":"log_note"},{"instruction_text":"Drop rounded tablespoons of dough onto ungreased baking sheets, about 2 inches apart.","order":15,"step_id":"scoop","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Scoop rounded tablespoons of dough onto ungreased baking sheets, about 2 inches apart. Say done when the tray is ready.","type":"speak"}],"kind":"actions","seq":320}
 {"event":{"grams":340.1,"source":"scale","ts_mono":254.0,"ts_wall":1700000254.0,"type":"weight_stable"},"kind":"event","seq":321}
 {"actions":[],"kind":"actions","seq":321}
 {"event":{"grams":340.2,"source":"scale","ts_mono":255.0,"ts_wall":1700000255.0,"type":"weight_stable"},"kind":"event","seq":322}
@@ -646,15 +646,15 @@
 {"event":{"grams":340.2,"source":"scale","ts_mono":256.0,"ts_wall":1700000256.0,"type":"weight_stable"},"kind":"event","seq":323}
 {"actions":[],"kind":"actions","seq":323}
 {"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":265.0,"ts_wall":1700000265.0,"type":"voice_command","value":null},"kind":"event","seq":324}
-{"actions":[{"instruction_text":"Bake 9 to 11 minutes, until golden brown.","order":16,"step_id":"bake","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Into the oven. Bake 9 to 11 minutes, until golden brown. Say start when you begin.","type":"speak"}],"kind":"actions","seq":324}
+{"actions":[{"code":"step_completed","data":{"order":15,"step_id":"scoop"},"message":"Step completed","type":"log_note"},{"instruction_text":"Bake 9 to 11 minutes, until golden brown.","order":16,"step_id":"bake","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Into the oven. Bake 9 to 11 minutes, until golden brown. Say start when you begin.","type":"speak"}],"kind":"actions","seq":324}
 {"event":{"confidence":1.0,"intent":"start","slot":null,"source":"voice","text":"start","ts_mono":267.0,"ts_wall":1700000267.0,"type":"voice_command","value":null},"kind":"event","seq":325}
 {"actions":[{"kind":"step","label":"Baking","seconds":540.0,"step_id":"bake","timer_id":"step:bake","type":"start_timer"},{"code":"step_timer_started","data":{"seconds":540.0,"step_id":"bake"},"message":"Step timer started","type":"log_note"},{"key":"timer_started","priority":20,"text":"Timer started, 9 minutes.","type":"speak"}],"kind":"actions","seq":325}
 {"event":{"label":"Oven preheat","source":"timer","step_id":null,"timer_id":"oven_preheat","ts_mono":600.6,"ts_wall":1700000600.6,"type":"timer_fired"},"kind":"event","seq":326}
-{"actions":[{"key":"timer_fired","priority":50,"text":"Oven preheat timer is done!","type":"speak"},{"key":"reminder","priority":30,"text":"Back to step 16. Into the oven. Bake 9 to 11 minutes, until golden brown.","type":"speak"}],"kind":"actions","seq":326}
+{"actions":[{"code":"timer_finished","data":{"id":"oven_preheat","running_s":600.0,"step_id":null},"message":"Timer finished","type":"log_note"},{"key":"timer_fired","priority":50,"text":"Oven preheat timer is done!","type":"speak"},{"key":"reminder","priority":30,"text":"Back to step 16. Into the oven. Bake 9 to 11 minutes, until golden brown.","type":"speak"}],"kind":"actions","seq":326}
 {"event":{"label":"Baking","source":"timer","step_id":"bake","timer_id":"step:bake","ts_mono":807.0,"ts_wall":1700000807.0,"type":"timer_fired"},"kind":"event","seq":327}
-{"actions":[{"kind":"step","label":"Baking","seconds":120.0,"step_id":"bake","timer_id":"step:bake","type":"start_timer"},{"sound":"chime","type":"play_sound"},{"key":"range_check","priority":50,"text":"It has been 9 minutes. Check if it is golden brown. I will check again in 2 minutes.","type":"speak"}],"kind":"actions","seq":327}
+{"actions":[{"code":"timer_finished","data":{"id":"step:bake","running_s":540.0,"step_id":"bake"},"message":"Timer finished","type":"log_note"},{"kind":"step","label":"Baking","seconds":120.0,"step_id":"bake","timer_id":"step:bake","type":"start_timer"},{"sound":"chime","type":"play_sound"},{"key":"range_check","priority":50,"text":"It has been 9 minutes. Check if it is golden brown. I will check again in 2 minutes.","type":"speak"}],"kind":"actions","seq":327}
 {"event":{"label":"Baking","source":"timer","step_id":"bake","timer_id":"step:bake","ts_mono":927.0,"ts_wall":1700000927.0,"type":"timer_fired"},"kind":"event","seq":328}
-{"actions":[{"sound":"chime","type":"play_sound"},{"key":"times_up","priority":50,"text":"Time's up.","type":"speak"},{"instruction_text":"Cool on the baking sheets for 2 minutes.","order":17,"step_id":"cool","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Take the tray out and let the cookies rest on the sheet for 2 minutes. Say start when you begin.","type":"speak"}],"kind":"actions","seq":328}
+{"actions":[{"code":"timer_finished","data":{"id":"step:bake","running_s":120.0,"step_id":"bake"},"message":"Timer finished","type":"log_note"},{"sound":"chime","type":"play_sound"},{"key":"times_up","priority":50,"text":"Time's up.","type":"speak"},{"code":"step_completed","data":{"order":16,"step_id":"bake"},"message":"Step completed","type":"log_note"},{"instruction_text":"Cool on the baking sheets for 2 minutes.","order":17,"step_id":"cool","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Take the tray out and let the cookies rest on the sheet for 2 minutes. Say start when you begin.","type":"speak"}],"kind":"actions","seq":328}
 {"event":{"confidence":1.0,"intent":"start","slot":null,"source":"voice","text":"start","ts_mono":930.0,"ts_wall":1700000930.0,"type":"voice_command","value":null},"kind":"event","seq":329}
 {"actions":[{"kind":"step","label":"Cooling","seconds":120.0,"step_id":"cool","timer_id":"step:cool","type":"start_timer"},{"code":"step_timer_started","data":{"seconds":120.0,"step_id":"cool"},"message":"Step timer started","type":"log_note"},{"key":"timer_started","priority":20,"text":"Timer started, 2 minutes.","type":"speak"}],"kind":"actions","seq":329}
 {"event":{"grams":340.4,"source":"scale","ts_mono":1024.6,"ts_wall":1700001024.6,"type":"weight_stable"},"kind":"event","seq":330}
@@ -710,7 +710,7 @@
 {"event":{"grams":339.8,"source":"scale","ts_mono":1049.6,"ts_wall":1700001049.6,"type":"weight_stable"},"kind":"event","seq":355}
 {"actions":[],"kind":"actions","seq":355}
 {"event":{"label":"Cooling","source":"timer","step_id":"cool","timer_id":"step:cool","ts_mono":1050.0,"ts_wall":1700001050.0,"type":"timer_fired"},"kind":"event","seq":356}
-{"actions":[{"sound":"chime","type":"play_sound"},{"key":"times_up","priority":50,"text":"Time's up.","type":"speak"},{"instruction_text":"Move to wire racks to cool completely.","order":18,"step_id":"rack","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Move the cookies to a wire rack to cool completely. Say done when you're finished.","type":"speak"}],"kind":"actions","seq":356}
+{"actions":[{"code":"timer_finished","data":{"id":"step:cool","running_s":120.0,"step_id":"cool"},"message":"Timer finished","type":"log_note"},{"sound":"chime","type":"play_sound"},{"key":"times_up","priority":50,"text":"Time's up.","type":"speak"},{"code":"step_completed","data":{"order":17,"step_id":"cool"},"message":"Step completed","type":"log_note"},{"instruction_text":"Move to wire racks to cool completely.","order":18,"step_id":"rack","total_steps":18,"type":"show_step"},{"key":"step","priority":30,"text":"Move the cookies to a wire rack to cool completely. Say done when you're finished.","type":"speak"}],"kind":"actions","seq":356}
 {"event":{"grams":339.9,"source":"scale","ts_mono":1050.6,"ts_wall":1700001050.6,"type":"weight_stable"},"kind":"event","seq":357}
 {"actions":[],"kind":"actions","seq":357}
 {"event":{"grams":340.1,"source":"scale","ts_mono":1051.6,"ts_wall":1700001051.6,"type":"weight_stable"},"kind":"event","seq":358}
@@ -732,4 +732,4 @@
 {"event":{"grams":340.0,"source":"scale","ts_mono":1059.6,"ts_wall":1700001059.6,"type":"weight_stable"},"kind":"event","seq":366}
 {"actions":[],"kind":"actions","seq":366}
 {"event":{"confidence":1.0,"intent":"done","slot":null,"source":"voice","text":"done","ts_mono":1060.0,"ts_wall":1700001060.0,"type":"voice_command","value":null},"kind":"event","seq":367}
-{"actions":[{"key":"finished","priority":30,"text":"That's the last step. Enjoy your Chocolate Chip Cookies!","type":"speak"},{"reason":"completed","type":"end_session"}],"kind":"actions","seq":367}
+{"actions":[{"code":"step_completed","data":{"order":18,"step_id":"rack"},"message":"Step completed","type":"log_note"},{"key":"finished","priority":30,"text":"That's the last step. Enjoy your Chocolate Chip Cookies!","type":"speak"},{"reason":"completed","type":"end_session"}],"kind":"actions","seq":367}

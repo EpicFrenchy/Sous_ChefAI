@@ -182,6 +182,10 @@ class EngineState(BaseModel):
     #: When the wrong-container correction was last spoken (one cooldown for all containers).
     wrong_said_at: float | None = None
     completed_weight_steps: frozenset[str] = frozenset()
+    #: Steps finished (condition met or "done"), and steps the cook skipped. Going back to a
+    #: step takes it out of both. Progress = len(completed | skipped) (unique ids, never > total).
+    completed_steps: frozenset[str] = frozenset()
+    skipped_steps: frozenset[str] = frozenset()
     scale_connected: bool = True
     #: The current pour was paused because the scale disconnected mid-pour.
     scale_paused: bool = False

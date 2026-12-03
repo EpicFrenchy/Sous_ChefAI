@@ -182,9 +182,8 @@ def _dispatch(tx: Txn, ev: VoiceCommand) -> None:
         if intent is Intent.UNKNOWN:
             tx.say(T.UNKNOWN, P.CHATTER, "unknown")
     elif intent is Intent.SKIP:
-        tx.note("step_skipped", "User skipped step", step_id=tx.state.step.id)
         tx.say(tx.pick("skip"), P.CUE, "skip")
-        advance(tx)
+        advance(tx, skipped=True)
     elif intent is Intent.BACK:
         go_back(tx)
     elif intent is Intent.PAUSE:
@@ -275,5 +274,9 @@ def go_back(tx: Txn) -> None:
     cleanup_step(tx)
     prev = s.step_index - 1
     already = s.recipe.steps[prev].id in s.completed_weight_steps
-    tx.note("step_back", "User went back", from_step=s.step.id, to_step=s.recipe.steps[prev].id)
+    to = s.recipe.steps[prev].id
+    tx.note("step_back", "User went back", from_step=s.step.id, to_step=to)
+    # The step gone back to is open again: it counts once more only when it is left forward.
+    tx.set(completed_steps=s.completed_steps - {to}, skipped_steps=s.skipped_steps - {to})
+    tx.note("step_uncompleted", "Step reopened by going back", step_id=to)
     enter_step(tx, prev, review_only=already)

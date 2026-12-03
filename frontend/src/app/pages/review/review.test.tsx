@@ -13,7 +13,12 @@ const session = { id: "s1", recipe_id: "p", recipe_title: "Pancakes", mode: "sim
   ended_at: "2026-11-01T10:20:00Z", capabilities: {}, has_notes: false };
 const markers = [{ t: 0, kind: "step", label: "Step 1: Melt the butter." }, { t: 40, kind: "wrong_container", label: "That's the sugar." }, { t: 60, kind: "timer", label: "Rest timer started" }];
 const metrics = { total_s: 1200, steps_completed: 16, steps_total: 16, mixing_s: 45, wrong_container: 1, overshoots: 0, repeats: 2, skips: 0, pauses: 1,
-  steps: [{ order: 1, text: "Melt the butter.", actual_s: 90, expected_s: 30, over_by_s: 45 }] };
+  steps: [
+    { order: 1, text: "Melt the butter.", actual_s: 90, expected_s: 30, over_by_s: 45, status: "completed", visits: 1, timer_s: null },
+    { order: 2, text: "Rest the batter.", actual_s: 400, expected_s: 300, over_by_s: 0, status: "completed", visits: 2, timer_s: 300 },
+    { order: 3, text: "Flip.", actual_s: 2, expected_s: 30, over_by_s: 0, status: "skipped", visits: 1, timer_s: null },
+    { order: 4, text: "Serve.", actual_s: 0, expected_s: 30, over_by_s: 0, status: "not_reached", visits: 0, timer_s: null },
+  ] };
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -58,6 +63,13 @@ describe("review", () => {
     expect(screen.getByText("Check labels before pouring.")).toBeInTheDocument();
     expect(screen.getByText("Wrong container", { selector: "dt" }).nextSibling).toHaveTextContent("1");
     expect(screen.getByText("slower", { exact: false })).toBeInTheDocument();
+    // One row per step: measured time, how long the timer really ran, skipped / not reached.
+    const rest = screen.getByText(/Rest the batter/).closest("tr")!;
+    expect(rest).toHaveTextContent("2 visits");
+    expect(rest).toHaveTextContent("6:40");
+    expect(rest).toHaveTextContent("5:00");
+    expect(screen.getByText(/Flip\./).closest("tr")).toHaveTextContent("Skipped");
+    expect(screen.getByText(/Serve\./).closest("tr")).toHaveTextContent("Not reached");
     expect(screen.getByText("That's the sugar.")).toBeInTheDocument();
     expect(screen.getAllByText("Wrong container").length).toBeGreaterThan(1);
     expect(screen.getByRole("button", { name: /Download timeline/ })).toBeInTheDocument();

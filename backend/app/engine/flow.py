@@ -76,6 +76,15 @@ def put_timer(tx: Txn, info: TimerInfo) -> None:
 def retire_timer(tx: Txn, info: TimerInfo, state: TimerState) -> None:
     """Move a live timer to ``past_timers`` as FINISHED or CANCELLED (no action)."""
     done = info.ended(state, tx.now)
+    if info.state is not TimerState.NOT_STARTED and info.kind is not TimerKind.INTERNAL:
+        # The review's "timer ran" figure comes from these notes (never from the plan).
+        tx.note(
+            f"timer_{state.value}",
+            "Timer finished" if state is TimerState.FINISHED else "Timer cancelled",
+            id=info.id,
+            step_id=info.step_id,
+            running_s=round(done.accumulated_s, 1),
+        )
     tx.set(
         timers=tuple(t for t in tx.state.timers if t.id != info.id),
         past_timers=(*tx.state.past_timers, done)[-PAST_TIMERS_KEPT:],
@@ -284,8 +293,19 @@ def maybe_advance(tx: Txn) -> None:
         advance(tx)
 
 
-def advance(tx: Txn) -> None:
-    """Leave the current step (complete or skipped) and enter the next, or finish."""
+def advance(tx: Txn, skipped: bool = False) -> None:
+    """Leave the current step (complete or skipped) and enter the next, or finish.
+
+    The **only** way forward: it records the step as completed (or skipped) once, by id, so
+    progress counts unique steps however often a step was entered."""
+    s = tx.state
+    sid = s.step.id
+    if skipped:
+        tx.set(skipped_steps=s.skipped_steps | {sid}, completed_steps=s.completed_steps - {sid})
+        tx.note("step_skipped", "User skipped step", step_id=sid, order=s.step.order)
+    else:
+        tx.set(completed_steps=s.completed_steps | {sid}, skipped_steps=s.skipped_steps - {sid})
+        tx.note("step_completed", "Step completed", step_id=sid, order=s.step.order)
     s = tx.state
     # Anything poured is physically in the bowl, even if the step was skipped mid-pour.
     poured = s.weight_phase in (WeightPhase.POURING, WeightPhase.OVERSHOOT, WeightPhase.DONE)

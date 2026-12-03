@@ -43,7 +43,6 @@ def test_fixture_is_the_recorded_run() -> None:
 
 
 # --- 1. "finishing 20 of 18 steps" ---------------------------------------------------------
-@pytest.mark.xfail(strict=True, reason="M2: progress counts ShowStep actions, not unique steps")
 def test_progress_never_exceeds_the_total() -> None:
     m = compute_metrics(read_log(FIXTURE))
     assert m["steps_completed"] <= m["steps_total"] == 18
@@ -51,7 +50,6 @@ def test_progress_never_exceeds_the_total() -> None:
 
 
 # --- 2. step 17 twice, "actual" equal to the plan --------------------------------------------
-@pytest.mark.xfail(strict=True, reason="M2: one review row per visit, not per step")
 def test_review_lists_each_step_once() -> None:
     rows = compute_metrics(read_log(FIXTURE))["steps"]
     ids = [r["step_id"] for r in rows]

@@ -19,6 +19,14 @@ def check_invariants(state: EngineState) -> None:
     n = len(state.recipe.steps)
     if not 0 <= state.step_index < n:
         problems.append(f"step_index {state.step_index} out of range 0..{n - 1}")
+    step_ids = {st.id for st in state.recipe.steps}
+    done, skipped = state.completed_steps, state.skipped_steps
+    if done & skipped:
+        problems.append(f"steps both completed and skipped: {sorted(done & skipped)}")
+    if not (done | skipped) <= step_ids:
+        problems.append(f"progress has unknown steps: {sorted((done | skipped) - step_ids)}")
+    if state.status.value == "running" and state.step.id in done | skipped:
+        problems.append(f"current step {state.step.id} is already counted as left")
     ids = [t.id for t in state.timers]
     if len(ids) != len(set(ids)):
         problems.append(f"duplicate timer ids {ids}")

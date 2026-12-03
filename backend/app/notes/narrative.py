@@ -99,7 +99,8 @@ def template_narrative(m: dict[str, Any]) -> Narrative:
     """Deterministic notes from the metrics."""
     parts = [
         f"You cooked {m['recipe']} in {_fmt_min(m['total_s'])}, "
-        f"finishing {m['steps_completed']} of {m['steps_total']} steps."
+        f"finishing {m['steps_completed']} of {m['steps_total']} steps"
+        + (f", {m['skips']} skipped." if m.get("skips") else ".")
     ]
     tips: list[Tip] = []
     if m.get("slowest_step"):

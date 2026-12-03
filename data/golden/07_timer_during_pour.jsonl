@@ -66,7 +66,7 @@
 {"event":{"eta_s":20.3,"grams":30.4,"rate_g_s":4.4,"source":"scale","target_grams":120.0,"ts_mono":10.8,"ts_wall":1700000010.8,"type":"pour_progress"},"kind":"event","seq":33}
 {"actions":[],"kind":"actions","seq":33}
 {"event":{"label":"Eggs","source":"timer","step_id":null,"timer_id":"user:1","ts_mono":11.0,"ts_wall":1700000011.0,"type":"timer_fired"},"kind":"event","seq":34}
-{"actions":[{"key":"timer_fired","priority":50,"text":"Eggs timer is done!","type":"speak"},{"key":"reminder","priority":30,"text":"Back to step 1. Got the all-purpose flour. Start pouring.","type":"speak"}],"kind":"actions","seq":34}
+{"actions":[{"code":"timer_finished","data":{"id":"user:1","running_s":10.0,"step_id":null},"message":"Timer finished","type":"log_note"},{"key":"timer_fired","priority":50,"text":"Eggs timer is done!","type":"speak"},{"key":"reminder","priority":30,"text":"Back to step 1. Got the all-purpose flour. Start pouring.","type":"speak"}],"kind":"actions","seq":34}
 {"event":{"eta_s":19.3,"grams":31.7,"rate_g_s":4.6,"source":"scale","target_grams":120.0,"ts_mono":11.1,"ts_wall":1700000011.1,"type":"pour_progress"},"kind":"event","seq":35}
 {"actions":[],"kind":"actions","seq":35}
 {"event":{"eta_s":20.5,"grams":33.0,"rate_g_s":4.3,"source":"scale","target_grams":120.0,"ts_mono":11.4,"ts_wall":1700000011.4,"type":"pour_progress"},"kind":"event","seq":36}
@@ -219,5 +219,5 @@
 {"actions":[],"kind":"actions","seq":109}
 {"event":{"grams":120.2,"source":"scale","ts_mono":33.7,"ts_wall":1700000033.7,"type":"weight_stable"},"kind":"event","seq":110}
 {"actions":[],"kind":"actions","seq":110}
-{"event":{"grams":120.2,"source":"scale","target_grams":120.0,"ts_mono":33.7,"ts_wall":1700000033.7,"type":"target_reached"},"kind":"event","seq":111}
-{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 120 grams.","type":"speak"},{"instruction_text":"Add 1/2 cup (99 g) sugar.","order":2,"step_id":"sugar","total_steps":8,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the granulated sugar. Half a cup, about 99 grams.","type":"speak"},{"ingredient_id":"sugar","ingredient_name":"granulated sugar","tag_id":2,"type":"expect_container"}],"kind":"actions","seq":111}
+{"event":{"grams":120.2,"source":"scale","step_id":"flour","target_grams":120.0,"ts_mono":33.7,"ts_wall":1700000033.7,"type":"target_reached"},"kind":"event","seq":111}
+{"actions":[{"type":"stop_weight_tracking"},{"key":"stop","priority":30,"text":"Stop. That's 120 grams.","type":"speak"},{"code":"step_completed","data":{"order":1,"step_id":"flour"},"message":"Step completed","type":"log_note"},{"instruction_text":"Add 1/2 cup (99 g) sugar.","order":2,"step_id":"sugar","total_steps":8,"type":"show_step"},{"key":"step","priority":30,"text":"Pour the granulated sugar. Half a cup, about 99 grams.","type":"speak"},{"ingredient_id":"sugar","ingredient_name":"granulated sugar","tag_id":2,"type":"expect_container"}],"kind":"actions","seq":111}

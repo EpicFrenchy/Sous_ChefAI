@@ -11,6 +11,8 @@ the contract the code and tests implement. Each rule names the test that covers 
 - Completion events: `TargetReached`, `TimerFired` (the step's own timer, once started by the cook), `done` on mixing steps (vision `MixingDone` only suggests),
   `done` / `UserDone`, `close enough`. `continue` / `resume` only *release* a completion that
   already happened while held.
+- **One path forward:** `flow.advance` is the only way to leave a step forward. It records the step **by id** in `completed_steps` or `skipped_steps` and logs `step_completed` / `step_skipped`. `back` reopens the step gone back to (`step_uncompleted`), so it counts once more only when it is left forward again. `repeat` re-speaks and changes nothing. Progress is the number of unique ids, never more than the step count (invariant in `validate.py`; `tests/unit/test_step_progress.py`).
+- **Step-scoped sensor events:** `TargetReached` and `MixingDoneEvent` carry the `step_id` of the step that armed the sensor (stamped by the fusion hub from the last `ShowStep`). One for another step (queued while the step changed) is ignored and logged `event_wrong_step`; it can never complete the current step.
 - `Composite(all|any)` steps arm every leaf at once and advance when the boolean combination holds.
 
 ## 2. Effective condition (when the scale is not trusted)

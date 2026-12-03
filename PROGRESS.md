@@ -710,6 +710,13 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
   - **Existing databases:** `refresh_seeded` updates unowned bundled recipe rows when the bundled file changes, so installs seeded before the fix get the corrected bake step.
   - **Interface changes (why):** `TimerInfo` fields replace `ends_at`/`paused_remaining` (remaining must come from running time, not a wall-clock deadline); `step_id` on timer actions/events (drop fires for another step); `max_seconds`/`done_cue` (ranges). The log format change is additive, so the log version is not bumped.
   - **Tests:** `tests/unit/test_timer_correctness.py` (FakeClock 10-minute timer with early/duplicate fires, runtime 600 s, hypothesis property on remaining time, ranges, real-clock refusal, debug endpoint, `refresh_seeded`); M0 xfails for fast timers and the range now pass. Golden logs, scenarios 16/17 and the cookies console script updated for the range check.
+- **M2 Step counting and progress** (done).
+  - **Engine:** `advance` is the one path forward and records each step by id (`completed_steps` / `skipped_steps`, notes `step_completed` / `step_skipped`); `back` reopens the step gone back to (`step_uncompleted`); `repeat` changes nothing. New invariant: the sets are disjoint, hold only recipe ids and never the current step.
+  - **Stale sensor events:** `TargetReached` and `MixingDoneEvent` carry the arming step's id (stamped by `SensorFusion`); the engine drops one for another step (`event_wrong_step`).
+  - **Metrics:** progress = unique completed ids (skips counted separately); one row per recipe step with `status` (completed / skipped / unfinished / not reached), `visits`, measured `actual_s` across visits, and `timer_s` (how long the step's timer really ran, from new `timer_finished` / `timer_cancelled` notes). Logs written before these notes are read from the ShowStep sequence, so the M0 fixture is 18 of 18 with step 17 once (two visits).
+  - **Narrative:** "finishing 18 of 18 steps." or "…16 of 18 steps, 2 skipped."
+  - **Review:** status badges, visits, a "Timer ran" column next to measured and planned time.
+  - **CI fix from M1:** the product e2e runs its demo session with `&fast=1` (fast-forward is now opt-in).
 
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).
@@ -720,7 +727,7 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
   - On the 46-pair eval set: model 0.96 accuracy / 0.91 flag recall, fallback 0.98 / 0.96, no false duplicates.
 - Without an Anthropic key, import, canonical names and notes use the deterministic fallbacks (JSON-LD → heuristic parser; rule-based names; template narrative).
 - Sync polls every 30 s, plus on focus, visibility and reconnect.
-- Sessions: autopilot "hands" by default in simulation; `?autopilot=full&speed=N` for demos and tests; timers are fast in simulation.
+- Sessions: autopilot "hands" by default in simulation; `?autopilot=full&speed=N` for demos and tests; timers run in real time unless `?fast=1` (simulated sessions only; the banner says so).
 - Recording: on by default, local only, at least 400 MB free required, 1 s chunks, 2.5 Mbit/s.
 - Rate limits are in-process (one worker): auth 10/min/IP, import 20/h, commit 30/h, export 10/h, scale commands 30/min.
 - Expected step times in the notes are estimates: timer length, mixing midpoint, 20 s + 25 g/s for pours, 30 s otherwise.

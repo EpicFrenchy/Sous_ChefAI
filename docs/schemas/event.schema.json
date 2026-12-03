@@ -400,6 +400,18 @@
           "title": "Source",
           "type": "string"
         },
+        "step_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Id"
+        },
         "ts_mono": {
           "default": 0.0,
           "title": "Ts Mono",
@@ -918,6 +930,18 @@
           ],
           "title": "Source",
           "type": "string"
+        },
+        "step_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Id"
         },
         "target_grams": {
           "title": "Target Grams",

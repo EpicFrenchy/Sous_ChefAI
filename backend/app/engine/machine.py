@@ -114,6 +114,17 @@ _HANDLERS: dict[type[EventBase], Callable[[Txn, Any], None]] = {
 }
 
 
+#: Completion events tied to the step that armed the sensor (``step_id`` stamped at the edge).
+STEP_SCOPED = (TargetReached, MixingDoneEvent)
+
+
+def _for_another_step(state: EngineState, event: EventBase) -> bool:
+    """A step-scoped completion event stamped with a step that is not the current one."""
+    if not isinstance(event, STEP_SCOPED) or event.step_id is None:
+        return False
+    return state.status is not Status.RUNNING or event.step_id != state.step.id
+
+
 def step(state: EngineState, event: EventBase) -> tuple[EngineState, list[Action]]:
     """Apply one event. Returns the new state and the actions for the edges to perform."""
     handler = _HANDLERS.get(type(event))
@@ -122,6 +133,16 @@ def step(state: EngineState, event: EventBase) -> tuple[EngineState, list[Action
     if state.status is Status.ENDED and not isinstance(event, TimerFired):
         return state, []
     tx = Txn(state, event.ts_mono)
+    if _for_another_step(state, event):
+        # Produced for a step the session has already left (a queued sensor event racing a
+        # step change): it must never complete the step that is current now.
+        tx.note(
+            "event_wrong_step",
+            "Sensor event for another step ignored",
+            event=str(getattr(event, "type", "")),
+            event_step=getattr(event, "step_id", None),
+        )
+        return tx.result()
     handler(tx, event)
     return tx.result()
 

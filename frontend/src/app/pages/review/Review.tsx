@@ -24,7 +24,12 @@ export interface Marker {
 const KIND_LABEL: Record<string, string> = { step: "Step", wrong_container: "Wrong container", overshoot: "Overshoot", timer: "Timer" };
 const KIND_ICON: Record<string, "check" | "alert" | "timer"> = { step: "check", wrong_container: "alert", overshoot: "alert", timer: "timer" };
 
-interface StepMetric { order: number; text: string; actual_s: number; expected_s: number; over_by_s: number }
+type StepStatus = "completed" | "skipped" | "unfinished" | "not_reached";
+interface StepMetric {
+  order: number; text: string; actual_s: number; expected_s: number; over_by_s: number;
+  status?: StepStatus; visits?: number; timer_s?: number | null;
+}
+const STATUS_LABEL: Record<StepStatus, string> = { completed: "Done", skipped: "Skipped", unfinished: "Not finished", not_reached: "Not reached" };
 interface Metrics {
   recipe?: string; total_s?: number; steps_completed?: number; steps_total?: number; steps?: StepMetric[];
   idle_gaps?: { from_s: number; length_s: number }[]; mixing_s?: number;
@@ -89,19 +94,27 @@ function MetricsView({ m }: { m: Metrics }) {
       {m.steps && m.steps.length > 0 && (
         <table className="steps-table">
           <caption className="visually-hidden">Time per step</caption>
-          <thead><tr><th scope="col">Step</th><th scope="col">Took</th><th scope="col">Expected</th></tr></thead>
+          <thead><tr><th scope="col">Step</th><th scope="col">Took</th><th scope="col">Timer ran</th><th scope="col">Planned</th></tr></thead>
           <tbody>
-            {m.steps.map((s) => (
-              <tr key={s.order} className={s.over_by_s > 0 ? "slow" : ""}>
-                <td>{s.order}. {s.text}</td>
-                <td>{formatDuration(s.actual_s)}{s.over_by_s > 0 && <span className="badge warn"> slower</span>}</td>
-                <td className="muted">~{formatDuration(s.expected_s)}</td>
-              </tr>
-            ))}
+            {m.steps.map((s) => {
+              const reached = s.status !== "not_reached" && s.status !== "skipped";
+              return (
+                <tr key={s.order} className={[s.over_by_s > 0 ? "slow" : "", s.status === "not_reached" ? "muted" : ""].join(" ").trim()}>
+                  <td>
+                    {s.order}. {s.text}
+                    {s.status && s.status !== "completed" && <span className={`badge ${s.status === "skipped" ? "warn" : ""}`}> {STATUS_LABEL[s.status]}</span>}
+                    {(s.visits ?? 1) > 1 && <span className="badge"> {s.visits} visits</span>}
+                  </td>
+                  <td>{reached || s.actual_s > 0 ? formatDuration(s.actual_s) : "—"}{s.over_by_s > 0 && <span className="badge warn"> slower</span>}</td>
+                  <td>{s.timer_s != null ? formatDuration(s.timer_s) : "—"}</td>
+                  <td className="muted">~{formatDuration(s.expected_s)}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       )}
-      <p className="muted small">Expected times are estimates (timer length, mixing window, pouring speed); see the docs.</p>
+      <p className="muted small">"Took" is measured (all visits to the step); "Timer ran" is how long the step's timer really ran; planned times are estimates (timer length, mixing window, pouring speed).</p>
     </>
   );
 }
