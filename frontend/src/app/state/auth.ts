@@ -12,14 +12,24 @@ interface AuthState {
   signOut: () => Promise<void>;
 }
 
+// Bumped on every explicit sign-in/out. The startup "who am I?" request can still be in flight
+// when someone signs up or in; its (older) answer must not sign them out again.
+let version = 0;
+
 export const useAuth = create<AuthState>((set) => ({
   user: null,
   checked: false,
   async load() {
-    const { data } = await api.GET("/api/auth/me");
-    set({ user: data ?? null, checked: true });
+    const v = version;
+    try {
+      const { data } = await api.GET("/api/auth/me");
+      if (v === version) set({ user: data ?? null, checked: true });
+    } catch {
+      if (v === version) set({ checked: true }); // offline: show sign-in, cached data stays
+    }
   },
   setUser(user) {
+    version++;
     set({ user, checked: true });
   },
   async signOut() {

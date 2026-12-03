@@ -65,3 +65,19 @@ describe("feedback", () => {
     expect(screen.queryByText("Saved")).not.toBeInTheDocument();
   });
 });
+
+describe("auth race", () => {
+  it("a late startup 'who am I' answer doesn't sign out someone who just signed up", async () => {
+    let release: ((r: Response) => void) | null = null;
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      () => new Promise<Response>((r) => { release = r; }),
+    );
+    useAuth.setState({ user: null, checked: false });
+    const pending = useAuth.getState().load();
+    useAuth.getState().setUser({ id: "u1", email: "a@b.c", display_name: "", is_admin: false } as never);
+    await vi.waitFor(() => expect(release).not.toBeNull());
+    release!(new Response(JSON.stringify({ detail: "Not signed in." }), { status: 401, headers: { "content-type": "application/json" } }));
+    await pending;
+    expect(useAuth.getState().user?.id).toBe("u1");
+  });
+});

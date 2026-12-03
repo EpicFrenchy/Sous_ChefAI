@@ -578,6 +578,7 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
     - 10 backend tests (readiness, plain errors, fail-fast Whisper, `stt_failed`/`tts_failed` reach the browser, status endpoint, audio-check with and without models);
     - 16 Vitest tests (every failure mode of the runner, the player rule, the sound-off notice, the page);
     - a Chromium test of `/audio-check`: all 7 steps pass with models, and step 4 fails with the fix (rest skipped) without them.
+  - Also fixed (found by CI): a sign-in race. The startup "who am I?" request, answered "nobody", could land after a fast sign-up and sign the new user straight out (the intermittent e2e failure seen in F7). A late answer no longer overrides an explicit sign-in.
   - Not verifiable here: headless Chromium always starts audio, so the suspended-audio fix is covered by unit tests only. Check it on a real iPhone.
 
 ## Product phase: defaults and assumptions
