@@ -71,13 +71,64 @@ If a tag isn't outlined here, it won't be recognized while cooking. Fix the ligh
 - An empty table, a lost camera or silence never counts as "got the sugar".
 - An ingredient with no tag waits until you confirm it yourself.
 
-**Voice timers.** Steps like "beat for 3 minutes" wait for you to say **start**. Then:
+## Before cooking: preview and read-out
+
+- The recipe overview lists every step with its type and time. **Preview recipe** also shows the exact text the assistant will read.
+- When a session starts, the assistant reads the plan:
+
+  > "Here is the plan for Chocolate Chip Cookies: 18 steps, about 45 minutes in all. First, preheat the oven… Then, add the butter, granulated sugar and brown sugar… Finally, move to wire racks to cool completely. Say start when you are ready, or say read it again."
+
+  It is built from the recipe by templates, never by an LLM, and is kept under about 75 seconds at your speaking speed.
+- Say **start** or **skip**, or tap **Skip, start cooking**, to begin. **Read it again** repeats it.
+- To stop the reading partway, say **stop** first, then **start**.
+- **What is the plan** reads it again at any time, including mid-recipe.
+- Settings → Voice → **Read recipe before cooking**: On (the default), Off, or Ask (it asks "Do you want me to read the recipe first?").
+
+## Timers
+
+**Step timers.** A step like "beat for 3 minutes" waits for you to say **start**. Then:
 
 - **wait** or **pause** freezes the time left: "Okay, waiting until you resume."
 - **resume** carries on from where it stopped.
 - When the time is up, a chime plays and the app says "Time's up."
+- **done** early, with more than 20 % of the time left, asks once: "There are still 2 minutes left. Say done again to move on, or keep going."
 
-Oven timers keep running in parallel. The camera's mixing check is a heuristic, so it only suggests: "This looks mixed. Say done when you're happy."
+**Ranges.** "Bake 9 to 11 minutes" stores both ends. At 9 minutes: "It has been 9 minutes. Check if it is golden brown. I will check again in 2 minutes." At 11 minutes comes the final alert.
+
+**The bake.** The bake works like the oven preheat:
+
+- It shows in the timer strip next to "Oven preheat".
+- It starts when you say **start** after "Put the tray in the oven."
+- At the end it chimes and says "The bake time is up. Take the tray out. Say done when it is out." It never moves on by itself.
+
+The server keeps the true time. If the tab was hidden or the phone locked, the page re-syncs when you come back and shows "Bake time is up" if it ended meanwhile. A locked iPhone does not play sound.
+
+**Oven timers** (preheat) keep running across steps.
+
+**Real time.** Real sessions always run on the real clock: the server refuses a speed-up or fast-forwarded timers. A simulated session runs in real time unless you add `?fast=1` (or a `speed`) to the setup URL, and the SIMULATED banner then says "Timers are not real time".
+
+**`/debug/timers`.** For each timer in your live sessions, the page shows its step, length, running time, time left and state (not started, running, paused, finished, cancelled), updated every second. The data comes from `GET /api/debug/timers`.
+
+The camera's mixing check is a heuristic, so it only suggests: "This looks mixed. Say done when you're happy."
+
+## Voice commands
+
+| Say | What happens |
+|---|---|
+| **start** | starts the recipe after the read-out, or the current step's timer |
+| **done** / **next** | finishes the step (asks once if a timer still has more than 20 % left) |
+| **wait**, **pause**, **stop** | holds the step or pauses its timer; also interrupts the assistant |
+| **resume** / **continue** | carries on |
+| **repeat** | says the current step again |
+| **skip** / **go back** | moves one step forward / back (low-confidence recognition asks for a yes or no first) |
+| **how much time is left?** | every timer: running, paused, or not started yet. Asked while the assistant is talking, it is answered when the assistant stops |
+| **what is the plan?** / **read it again** | the recipe read-out |
+| **what's next?**, **how much?** | the next step; the amount for this step |
+| **this is sugar** | corrects a wrongly identified container |
+| **slower**, **faster**, **louder**, **quieter** | changes how the assistant speaks |
+| **stop cooking** | ends the session |
+
+Every phrase you say is logged with the intent it was matched to. Check the session log (`voice_heard` lines) if a command was not understood.
 
 ## Tests
 

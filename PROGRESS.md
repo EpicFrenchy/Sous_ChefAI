@@ -747,6 +747,8 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
   - **Tests:** `tests/unit/test_readout.py` (snapshots of 4 recipes in `tests/snapshots/readout/`, no undefined/empty phrases, only recipe ingredients, each step at most once, connectors, budget at normal and slow speed; engine start / skip / read again / plan / repeat / ask yes-no / off / done button / time left; phrases), `test_readout_api` (setting, override, snapshot, endpoint), Vitest (preview, briefing card, settings). API tests that test other things start with `readout: off`.
   - **Known limit:** "start" or "skip" said *while* the plan is being read is dropped like any non-barge-in command; say "stop" first, or tap Skip.
 
+- **M7 Verification and report** (done). `make ci` (952 tests incl. browser) and `make fe-ci` pass. The README now covers the read-out, timers (start / wait / resume, ranges, the bake, real time, `/debug/timers`) and a voice command table. The final report, with the root cause per problem, the changes and the open decisions, is at the end of `docs/bugfix_report_7.md`. Your real session log was not available; add it as a fixture to make it a regression test.
+
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).
 - Dedupe thresholds (`app/recipes/dedupe.py`, report in `docs/dedupe_report.md`):
@@ -779,6 +781,7 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
 - **Tag detection with printed tags on your table**: distance, angle, the glare from your lights (`/camera-test` shows it), and the ~1 s confirmation feeling right in the hand. Everything here was tested on rendered tags and synthetic video.
 - **Voice timer words with a real voice**: with the synthetic test voice, Whisper base.en misheard single-word "wait", "pause" and "resume" (multi-word phrases worked).
 - **Known flake:** `tests/browser/test_audio_check_page.py` sometimes hears no words under full-suite load (passes alone).
+- **Intermittent CI failure (bugfix 7 M5 run):** `tests/browser/test_product_e2e.py` once timed out waiting for the home page's "Add recipe" button. It passed locally and on the next run. The cause is unknown.
 - A real scale and camera end to end (hardware mode): tag detection distance with printed markers, pour accuracy, the calibration wizard on the ESP32 firmware, and scale port contention.
 - Audio on a real iPhone/iPad (Safari): sound turns on at the first tap, and the Ring/Silent switch.
 - Recording on real devices: Safari/iOS (MP4 path, OPFS support, wake lock), long sessions (storage growth, 1 h+), backgrounding and recovery on a phone.

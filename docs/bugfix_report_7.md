@@ -114,7 +114,7 @@ The raw transcript of a dropped utterance is not in the session log, which is wh
 
 ## Tests written first
 
-`backend/tests/regression/test_bugfix7.py`. Each test is `xfail(strict=True)` until its fix removes the marker:
+`backend/tests/regression/test_bugfix7.py`. Each test was `xfail(strict=True)` until its fix removed the marker. After M5 none is left: all pass.
 
 | Test | Problem | Fixed in |
 |---|---|---|
@@ -128,3 +128,33 @@ The raw transcript of a dropped utterance is not in the session log, which is wh
 | `test_time_left_mentions_a_step_timer_that_has_not_started` | 4 | M3 |
 | `test_done_with_most_of_the_timer_left_asks_once` | 4 | M3 |
 | Vitest "lists every step before cooking" (`it.fails`) | 5 | M5 |
+
+## Final report (M7)
+
+### Your session log
+The log of your real run was never in this container; it is on the machine that ran the server (`data/session_logs/<user>/<session>.jsonl`). Everything here was diagnosed on a reproduction (`backend/tests/fixtures/bugfix7/cookies_symptoms.jsonl`, written by `scripts/make_bugfix7_fixture.py` from a real `CookingSession`). To make your run a regression test, copy the file to `backend/tests/fixtures/bugfix7/` and add it next to the fixture in `test_bugfix7.py`. Logs written before M1 are read by the M2 metrics code from their `ShowStep` sequence.
+
+### Root cause and change, per problem
+| Problem | Root cause | What changed |
+|---|---|---|
+| 1. "finishing 20 of 18 steps" | Progress counted every `ShowStep` (re-entries included), not unique steps. | M2: the engine records completed / skipped step ids (`advance` is the one path forward); metrics, narrative and review use them. Capped by construction. |
+| 2. Step 17 twice; "actual" = plan | A BACK command ("last step") re-entered step 17 and the review listed one row per visit. "Actual" was measured on a simulated clock that was fast-forwarded, so it equalled the timer. | M2: one row per step with status, visits, measured time across visits and how long the timer really ran; stale sensor events for another step are dropped. M1: no fast-forward by default (below). |
+| 3. Bake done after ~2 s | Simulated sessions fast-forwarded timers by default (`fast_timers` defaulted on and was sent by the setup screen, with no banner). "9 to 11 minutes" was stored as one value. | M1: timers count running time from the injected clock; early or stale fires are rejected; real sessions refuse speed-ups; fast-forward is opt-in and bannered; ranges keep both ends; `/debug/timers`. M4: the bake is shown and chimed like the preheat, never advances by itself, and re-syncs after a hidden tab. |
+| 4. "Time left" not understood; "done" told the time | The router dropped every non-barge-in intent while the assistant spoke; the answer ignored a step timer that hadn't started; "done" on a timed step answered with the time left; some phrasings parsed as other intents. | M3: held and answered after speech; templates for every timer state; "done" with >20 % left asks once; more phrasings and mishearings; every transcript logged as `voice_heard`. |
+| 5. No recipe before starting | The overview showed ingredients and a step count only. The importer could also silently drop short or rejected steps. | M5: every step on the overview, live and review screens; the importer keeps every step (flagging unsafe ones); step types. M6: Preview recipe, and the spoken read-out (On / Off / Ask). |
+
+### Verification
+- `make ci`: 952 backend tests (unit, property, scenarios, golden replay, e2e, API, real-Chromium browser), lint and mypy pass.
+- `make fe-ci`: typecheck, lint, Vitest and build pass.
+- GitHub Actions: M1–M4 and M6 green.
+  - **M5 failed once:** `tests/browser/test_product_e2e.py` timed out waiting for the home page's "Add recipe" button. M5 did not touch that page; the test passed locally and on the next run (M6).
+  - This is a second intermittent browser failure, next to the known `test_audio_check_page.py` flake (no words heard from the fake microphone under full-suite load).
+  - Neither has a root cause yet. Both are listed under Open questions in PROGRESS.md.
+
+### Decisions still open
+1. **Cookies steps.** I added only the cited source's instructions. The separate dry-ingredient bowl stays replaced by the one-bowl weigh-in (`docs/recipe_todo.md`). No storing or tray-lining step was invented. Should I add them anyway?
+2. **"done" on a mixing step whose timer never started** completes at once (you judged it by eye). The alternative is to ask first.
+3. **Bake timer kind.** The bake is a step timer shown like the preheat, not a recipe-wide timer. It can't outlive its step, and since the step waits for "done", it never needs to.
+4. **Interrupting the read-out.** "start" or "skip" said *during* the read-out is dropped, like any non-barge-in command: say "stop" first, or tap Skip. Making them barge in only during the read-out would mean the router knowing the engine's status.
+5. **Read-out default.** The setting defaults to On, as specified. Tests and scenarios use Off.
+6. **Locked iPhone.** No sound plays while the screen is locked; the banner on return is the only signal. A push notification would need a service worker and permission. That was not in scope.
