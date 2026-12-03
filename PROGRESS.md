@@ -581,6 +581,17 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
   - Also fixed (found by CI): a sign-in race. The startup "who am I?" request, answered "nobody", could land after a fast sign-up and sign the new user straight out (the intermittent e2e failure seen in F7). A late answer no longer overrides an explicit sign-in.
   - Not verifiable here: headless Chromium always starts audio, so the suspended-audio fix is covered by unit tests only. Check it on a real iPhone.
 
+## Evidence-based detection and voice timers (M0–M6)
+- **M0 Diagnosis** (done, no behaviour change). `docs/detection_diagnosis.md`. Four causes, from the session log and code:
+  - **A:** the setup screen defaults to simulated sessions, whose autopilot "shows" the expected container one second after the engine asks; the event is even labelled `source: vision`.
+  - **B:** the product never streams your camera to any detector (0 fps; the live screen only previews it).
+  - **C:** untagged ingredients skip the container check.
+  - **D:** camera lost + "continue"/"done" (the Next button) confirms.
+
+  The real ArUco recognizer reports nothing on an empty table (synthetic wood, glare, hands, a white box; about 31 fps here).
+
+  Tests in `backend/tests/e2e/test_empty_table.py`: one passes, and three `xfail(strict=True)` reproduce A, C and D until M1. `app/vision/synthetic.py` gains `empty_table_video` and `write_video`. `tests/unit/test_no_paid_defaults.py` checks that the defaults use no paid service.
+
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).
 - Dedupe thresholds (`app/recipes/dedupe.py`, report in `docs/dedupe_report.md`):

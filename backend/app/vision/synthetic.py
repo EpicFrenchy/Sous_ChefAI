@@ -159,3 +159,102 @@ def held_container_video(
         blur = 9 if (blur_every and i % blur_every == 0) or rise < 1 else 0
         frames.append(render(Scene(markers=(m,), motion_blur_px=blur, noise_std=4, seed=seed + i)))
     return frames
+
+
+# --- a kitchen table with no ingredient on it ---------------------------------------------------
+
+
+def wood_table(w: int = 640, h: int = 480, seed: int = 0) -> Image:
+    """A wood-grain table top (BGR): warm brown, wavy grain lines, a little noise. SYNTHETIC."""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    warp = 6 * np.sin(x / 90 + rng.uniform(0, 6)) + 3 * np.sin(x / 23 + rng.uniform(0, 6))
+    grain = 0.5 + 0.5 * np.sin((y + warp) / 3.1) * np.sin((y + warp) / 17.0 + 1.3)
+    planks = ((y // (h / 4)) % 2) * 0.06
+    shade = 0.75 + 0.25 * grain - planks
+    base = np.array([60.0, 105.0, 160.0])  # BGR brown
+    img = shade[..., None] * base[None, None, :]
+    img += rng.normal(0, 4, img.shape)
+    out: Image = np.clip(img, 0, 255).astype(np.uint8)
+    return out
+
+
+def add_glare(
+    img: Image, center: tuple[float, float], radius: float, strength: float = 1.0
+) -> Image:
+    """A specular reflection: a bright, partly blown-out elliptical patch."""
+    h, w = img.shape[:2]
+    y, x = np.mgrid[0:h, 0:w].astype(np.float64)
+    d = ((x - center[0]) / radius) ** 2 + ((y - center[1]) / (radius * 0.6)) ** 2
+    g = np.clip(1.4 - d, 0, 1) * strength
+    out = img.astype(np.float64) + g[..., None] * 255
+    res: Image = np.clip(out, 0, 255).astype(np.uint8)
+    return res
+
+
+def _blob(img: Image, center: tuple[float, float], axes: tuple[int, int], angle: float,
+          color: tuple[int, int, int]) -> None:  # fmt: skip
+    cv2.ellipse(img, (int(center[0]), int(center[1])), axes, angle, 0, 360, color, -1, cv2.LINE_AA)
+
+
+def empty_table_video(
+    *,
+    seconds: float = 6.0,
+    fps: float = 10.0,
+    w: int = 640,
+    h: int = 480,
+    seed: int = 0,
+    hands: bool = True,
+    white_object: bool = True,
+    glare: bool = True,
+) -> list[Image]:
+    """What the camera sees above an empty table: wood, a glare patch, two skin-coloured hands
+    moving around, and a small white rounded box (like an earbud case) being nudged. There is
+    no tag anywhere, so nothing may be detected. SYNTHETIC (see the module docstring)."""
+    rng = np.random.default_rng(seed)
+    table = wood_table(w, h, seed)
+    if glare:
+        table = add_glare(table, (w * 0.62, h * 0.35), w * 0.16)
+    skin = [(120, 160, 225), (95, 135, 200)]  # BGR skin tones
+    frames = []
+    for i in range(int(seconds * fps)):
+        t = i / fps
+        img = table.copy()
+        if white_object:
+            ox = w * 0.35 + 25 * math.sin(t * 0.7)
+            oy = h * 0.6 + 10 * math.cos(t * 0.5)
+            cv2.ellipse(
+                img, (int(ox + 6), int(oy + 8)), (48, 34), 0, 0, 360, (40, 70, 110), -1
+            )  # shadow
+            cv2.rectangle(
+                img, (int(ox - 40), int(oy - 30)), (int(ox + 40), int(oy + 30)), (238, 240, 242), -1
+            )
+            cv2.circle(img, (int(ox), int(oy)), 6, (215, 218, 220), 1, cv2.LINE_AA)  # the hinge dot
+        if hands:
+            for k, (phase, base_y) in enumerate(((0.0, h * 0.75), (2.1, h * 0.3))):
+                hx = w * (0.5 + 0.35 * math.sin(t * 0.9 + phase)) + rng.normal(0, 2)
+                hy = base_y + 30 * math.cos(t * 1.3 + phase)
+                c = skin[k % 2]
+                _blob(img, (hx, hy), (60, 38), 30 * math.sin(t + phase), c)
+                for f in range(4):  # fingers
+                    fx = hx + 50 * math.cos(math.radians(-40 + f * 22))
+                    fy = hy - 50 * math.sin(math.radians(-40 + f * 22)) - 10
+                    _blob(img, (fx, fy), (22, 9), -40 + f * 22, c)
+        if i % 3 == 0:
+            img = np.asarray(cv2.GaussianBlur(img, (0, 0), 1.6), dtype=np.uint8)  # motion softness
+        img = np.clip(
+            img.astype(np.int16) + rng.normal(0, 3, img.shape).astype(np.int16), 0, 255
+        ).astype(np.uint8)
+        frames.append(img)
+    return frames
+
+
+def write_video(frames: list[Image], path: str, fps: float = 10.0) -> str:
+    """Frames to an MJPG .avi (readable by OpenCV everywhere, no extra codecs)."""
+    h, w = frames[0].shape[:2]
+    fourcc = cv2.VideoWriter.fourcc(*"MJPG")
+    vw = cv2.VideoWriter(path, fourcc, fps, (w, h))
+    for f in frames:
+        vw.write(f)
+    vw.release()
+    return path
