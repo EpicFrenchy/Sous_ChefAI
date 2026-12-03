@@ -12,7 +12,7 @@ deadline is re-armed for the time really left, so the timer keeps running.
 
 from __future__ import annotations
 
-from app.domain.actions import ResumeTimer, SpeechPriority, TimerKind
+from app.domain.actions import PlaySound, ResumeTimer, SpeechPriority, TimerKind
 from app.domain.events import TimerFired, TimerStarted
 from app.engine import templates as T
 from app.engine.flow import (
@@ -126,6 +126,7 @@ def on_timer_fired(tx: Txn, ev: TimerFired) -> None:
         return
 
     retire_timer(tx, info, TimerState.FINISHED)
+    tx.emit(PlaySound(sound="chime"))  # the same sound as a step's or the bake's time-up
     tx.say(T.TIMER_FIRED.format(label=info.label), P.SAFETY, "timer_fired")
 
     # Recipe / user timer: interrupt, then bring the user back to where they were.
@@ -136,7 +137,8 @@ def on_timer_fired(tx: Txn, ev: TimerFired) -> None:
         instruction = tx.state.last_instruction
         if tx.state.timer_phase not in (None, TimerPhase.READY):
             # The step's timer is already going: don't ask for "start" again.
-            instruction = instruction.removesuffix(f" {T.TIMER_READY}")
+            for ready in (T.TIMER_READY, T.BAKE_READY):
+                instruction = instruction.removesuffix(f" {ready}")
         tx.say(
             T.TIMER_REMINDER.format(order=tx.state.step.order, instruction=instruction),
             P.INSTRUCTION,

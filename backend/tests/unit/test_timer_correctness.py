@@ -18,7 +18,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from app.cooking.session import CookingSession
-from app.domain.actions import LogNote, ResumeTimer, Speak, StartTimer
+from app.domain.actions import LogNote, PlaySound, ResumeTimer, Speak, StartTimer
 from app.domain.events import Intent, SessionStarted, TimerFired
 from app.domain.recipe import Recipe
 from app.engine.state import TimerPhase, TimerState
@@ -266,3 +266,57 @@ def test_speak_types_are_plain() -> None:
     assert T.RANGE_CHECK.count("{") == 3
     assert T.fmt_range(540, 660) == "9 to 11 minutes"
     assert isinstance(Speak(text="x", priority=10, key="k"), Speak)
+
+
+# --- M4: the bake timer, built like the preheat timer ----------------------------------------
+def bake_recipe() -> Recipe:
+    r = range_recipe().model_dump(mode="json")
+    rest = next(s for s in r["steps"] if s["id"] == "rest")
+    rest["background_timer"] = True
+    return Recipe.model_validate(r)
+
+
+def test_the_bake_asks_for_the_tray_alerts_at_the_end_and_never_advances_itself() -> None:
+    d = Driver(recipe=bake_recipe())
+    d.start()
+    at_beat(d)
+    assert said(d.last)[-1].endswith("Put the tray in the oven. Say start when it is in.")
+    t0 = d.t + 1
+    d.at(t0).voice(Intent.START)
+    # An early fire can't end it (same acceptance rules as every timer).
+    acts = d.at(t0 + 5).send(TimerFired(timer_id="step:rest", step_id="rest"))
+    assert "timer_fired_early" in notes(acts)
+    d.at(t0 + 540).send(TimerFired(timer_id="step:rest", step_id="rest"))  # the range check
+    acts = d.at(t0 + 660).send(TimerFired(timer_id="step:rest", step_id="rest"))
+    assert of_type(acts, PlaySound) and said(acts) == [
+        "The bake time is up. Take the tray out. Say done when it is out."
+    ]
+    d.at(t0 + 3600)  # an hour later: still on the bake step, waiting for the cook
+    assert d.state.step.id == "rest"
+    d.voice(Intent.DONE)
+    assert d.state.step.id == "serve"
+
+
+def test_the_preheat_alert_uses_the_same_chime() -> None:
+    d = Driver(recipe=beat_recipe(seconds=60, oven_s=30))
+    d.start()
+    acts = d.at(31).send(TimerFired(timer_id="oven", label="Oven"))
+    assert [a.sound for a in of_type(acts, PlaySound)] == ["chime"]
+
+
+def test_no_other_step_gets_a_background_timer() -> None:
+    steps = load_recipe(find_recipe("chocolate_chip_cookies")).steps
+    assert [s.id for s in steps if s.background_timer] == ["bake"]
+
+
+def test_the_snapshot_shows_the_bake_with_the_oven_before_and_after_start() -> None:
+    cs = CookingSession("b", bake_recipe(), autopilot="off")
+    d = Driver(recipe=bake_recipe())
+    d.start()
+    at_beat(d)
+    cs.runtime.state = d.state  # the engine state as it is on the bake step
+    lines = cs.snapshot()["timers"]
+    bake = next(t for t in lines if t["id"] == "step:rest")
+    assert bake["background"] and bake["state"] == "not_started" and bake["label"] == "Baking"
+    assert any(t["id"] == "oven" for t in lines)
+    assert cs.snapshot()["step_timer"]["background"] is True

@@ -50,7 +50,7 @@ from app.domain.events import (
 from app.domain.recipe import Recipe
 from app.engine.config import EngineConfig
 from app.engine.flow import current_plan
-from app.engine.state import EngineState, MixPhase, Status, TimerPhase, WeightPhase
+from app.engine.state import EngineState, MixPhase, Status, TimerPhase, TimerState, WeightPhase
 from app.engine.templates import fmt_range
 from app.fusion.signals import SignalLogger
 from app.runtime import SessionRuntime
@@ -281,6 +281,8 @@ class CookingSession:
             return True
         if s.timer_phase is TimerPhase.READY:
             return True  # the simulated cook says "start"
+        if s.timer_phase is TimerPhase.DONE and s.step.background_timer:
+            return True  # the bake time is up: the simulated cook takes the tray out, "done"
         if s.mix_phase is MixPhase.SUGGESTED and s.timer_phase is None:
             return True  # no duration: the simulated cook says "done" after the suggestion
         if s.weight_phase is WeightPhase.AWAIT_CONTAINER:
@@ -486,16 +488,7 @@ class CookingSession:
                     }
                     for i, st in enumerate(self.recipe.steps)
                 ],
-                "timers": [
-                    {
-                        "id": tm.id,
-                        "label": tm.label,
-                        "remaining_s": round(tm.remaining(self.now), 1),
-                        "paused": tm.paused,
-                        "step": tm.kind is TimerKind.STEP,
-                    }
-                    for tm in s.user_visible_timers()
-                ],
+                "timers": self._timer_lines(s),
                 "step_timer": self._step_timer(s),
                 "chimes": self.chimes,
                 "captions": [c.__dict__ for c in list(self.captions)[-30:]],
@@ -505,6 +498,26 @@ class CookingSession:
             }
         )
         return base
+
+    def _timer_lines(self, s: EngineState) -> list[dict[str, Any]]:
+        """The timer strip: oven and your timers, plus the bake (a background step timer),
+        shown with the oven from the moment its step asks for it, started or not."""
+        shown = list(s.user_visible_timers())
+        bake = s.timer(f"step:{s.step.id}") if s.step.background_timer else None
+        if bake is not None and bake.state is TimerState.NOT_STARTED:
+            shown.append(bake)
+        return [
+            {
+                "id": tm.id,
+                "label": tm.label,
+                "remaining_s": round(tm.remaining(self.now), 1),
+                "paused": tm.paused,
+                "state": tm.state.value,
+                "step": tm.kind is TimerKind.STEP,
+                "background": tm.kind is TimerKind.STEP and s.step.background_timer,
+            }
+            for tm in shown
+        ]
 
     def timers_debug(self) -> dict[str, Any]:
         """Every timer the engine knows, live and past, for the ``/debug/timers`` page."""
@@ -563,6 +576,7 @@ class CookingSession:
             if rng is not None and rng.max_seconds is not None
             else None,
             "checked": s.range_checked,
+            "background": s.step.background_timer,
         }
 
     def _vision_state(self, s: EngineState) -> dict[str, Any]:

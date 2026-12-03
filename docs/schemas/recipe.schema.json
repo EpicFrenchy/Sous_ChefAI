@@ -278,6 +278,11 @@
         "action_type": {
           "$ref": "#/$defs/ActionType"
         },
+        "background_timer": {
+          "default": false,
+          "title": "Background Timer",
+          "type": "boolean"
+        },
         "completion": {
           "discriminator": {
             "mapping": {

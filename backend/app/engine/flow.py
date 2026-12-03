@@ -210,7 +210,7 @@ def enter_step(tx: Txn, index: int, review_only: bool = False) -> None:
     if plan.fallback_reason:
         text = f"{text} {T.FALLBACK_VOICE.format(reason=plan.fallback_reason)}"
     if step_duration(s) is not None:
-        text = f"{text} {T.TIMER_READY}"
+        text = f"{text} {T.BAKE_READY if step.background_timer else T.TIMER_READY}"
     tx.say(text, P.INSTRUCTION, "step")
 
     for spec in step.starts_timers:

@@ -124,16 +124,23 @@ function WeightReadout({ s }: { s: Snapshot }) {
   );
 }
 
-function TimerStrip({ timers }: { timers: TimerLine[] }) {
-  const others = timers.filter((t) => !t.step); // the step's own timer has its own panel
-  if (!others.length) return null;
+/** Oven timers, timers you set, and the bake. ``age_s``: seconds since the snapshot arrived, so a
+ * running timer keeps counting between snapshots (and after a hidden tab, until the re-sync). */
+export function TimerStrip({ timers, age_s = 0 }: { timers: TimerLine[]; age_s?: number }) {
+  const shown = timers.filter((t) => !t.step || t.background); // a step's own timer has its own panel
+  if (!shown.length) return null;
   return (
     <ul className="timer-strip" aria-label="Timers">
-      {others.map((t) => (
-        <li key={t.id} className={t.remaining_s <= 0 ? "done" : ""}>
-          <Icon name="timer" size={20} /> <span>{t.label}</span> <strong>{t.remaining_s <= 0 ? "Done" : mmss(t.remaining_s)}</strong>
-        </li>
-      ))}
+      {shown.map((t) => {
+        const running = !t.paused && t.state !== "not_started";
+        const left = Math.max(0, t.remaining_s - (running ? age_s : 0));
+        const text = t.state === "not_started" ? "Not started" : left <= 0 ? "Done" : `${mmss(left)}${t.paused ? " paused" : ""}`;
+        return (
+          <li key={t.id} className={left <= 0 && running ? "done" : t.paused || t.state === "not_started" ? "muted" : ""}>
+            <Icon name="timer" size={20} /> <span>{t.label}</span> <strong>{text}</strong>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -142,6 +149,27 @@ function TimerStrip({ timers }: { timers: TimerLine[] }) {
 export function StepTimerPanel({ timer, send, disabled }: { timer: StepTimer; send: (text: string) => void; disabled?: boolean }) {
   const left = timer.remaining_s ?? timer.seconds;
   const badge = { ready: "Not started", running: "Running", paused: "Paused", done: "Time's up" }[timer.phase];
+  if (timer.background) {
+    // The bake: its time is in the timer strip next to the oven; here only the controls.
+    return (
+      <section className={`card step-timer bake ${timer.phase}`} aria-labelledby="st-h">
+        <div className="row">
+          <Icon name="timer" />
+          <h2 id="st-h" className="grow">{timer.label}</h2>
+          <span className={`badge${timer.phase === "paused" ? " warn" : timer.phase === "running" ? " ok" : ""}`} role="status">{badge}</span>
+        </div>
+        {timer.range && <p className="muted">{timer.range}</p>}
+        <div className="row wrap">
+          {timer.phase === "ready" && <Button big variant="primary" icon="play" onClick={() => send("start")} disabled={disabled}>Start</Button>}
+          {timer.phase === "running" && <Button big icon="pause" onClick={() => send("wait")} disabled={disabled}>Pause</Button>}
+          {timer.phase === "paused" && <Button big variant="primary" icon="play" onClick={() => send("resume")} disabled={disabled}>Resume</Button>}
+        </div>
+        <p className="muted small">
+          {timer.phase === "ready" ? "Put the tray in, then press Start or say \u201cstart\u201d." : timer.phase === "done" ? "Take the tray out, then say \u201cdone\u201d." : "The time is shown with the oven timer above."}
+        </p>
+      </section>
+    );
+  }
   return (
     <section className={`card step-timer ${timer.phase}`} aria-labelledby="st-h">
       <div className="row">
@@ -161,6 +189,43 @@ export function StepTimerPanel({ timer, send, disabled }: { timer: StepTimer; se
       </p>
     </section>
   );
+}
+
+/** A hidden tab or a locked screen: re-sync with the server on return (it keeps every timer),
+ * count running timers on between snapshots, and say so if the bake ended while away. */
+export function useAwayTimers(snap: Snapshot | null, resync: () => void) {
+  const [missed, setMissed] = useState(false);
+  const [receivedAt, setReceivedAt] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
+  const away = useRef(false);
+  const lastPhase = useRef<string | undefined>(undefined);
+  useEffect(() => setReceivedAt(Date.now()), [snap]);
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    const onVis = () => {
+      if (document.visibilityState === "hidden") away.current = true;
+      else {
+        setNow(Date.now());
+        resync();
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [resync]);
+  useEffect(() => {
+    const st = snap?.step_timer;
+    const phase = st?.background ? st.phase : undefined;
+    if (phase === "done" && lastPhase.current && lastPhase.current !== "done" && away.current) setMissed(true);
+    if (!st?.background) setMissed(false);
+    lastPhase.current = phase;
+    if (document.visibilityState === "visible") away.current = false;
+  }, [snap]);
+  // Only real time is counted on locally; simulated time comes from the server alone.
+  const realTime = snap?.time_scale?.real_time !== false;
+  return { missed, dismiss: () => setMissed(false), age_s: realTime ? Math.max(0, (now - receivedAt) / 1000) : 0 };
 }
 
 export interface LiveSlots {
@@ -209,6 +274,8 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
     }
   }, [sid]);
 
+  const resync = useCallback(() => sock.current?.resync(), []);
+  const awayTimers = useAwayTimers(snap, resync);
   const paused = !!snap?.paused || snap?.step_timer?.phase === "paused";
   const chimes = snap ? snap.chimes ?? 0 : null;
   const heardChimes = useRef<number | null>(null);
@@ -316,7 +383,13 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
             </div>
           )}
           {snap?.step_timer && !snap.ended && <StepTimerPanel timer={snap.step_timer} send={send} />}
-          <TimerStrip timers={snap?.timers ?? []} />
+          {awayTimers.missed && (
+            <div className="notice warn row" role="alert">
+              <span className="grow">Bake time is up. Take the tray out, then say \u201cdone\u201d.</span>
+              <Button onClick={awayTimers.dismiss}>OK</Button>
+            </div>
+          )}
+          <TimerStrip timers={snap?.timers ?? []} age_s={awayTimers.age_s} />
           <div className="controls" role="group" aria-label="Session controls">
             <Button big icon={paused ? "play" : "pause"} onClick={togglePause} disabled={!snap || snap.ended} aria-keyshortcuts="Space">
               {paused ? "Resume" : "Pause"}

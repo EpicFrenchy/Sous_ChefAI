@@ -8,7 +8,7 @@ description: >
   freezes) and "resume".
 recipe: chocolate_chip_cookies
 requires_models: true
-duration: 1080
+duration: 1095
 timeline:
   - {at: 0.5, say_audio: "let's start"}
   - {at: 3.5, say_audio: "repeat that"}
@@ -44,8 +44,9 @@ timeline:
   - {at: 264, say_audio: "start"}                    # bake: 9 to 11 minutes
   - {at: 300, say_audio: "wait a second"}            # the bake timer freezes
   - {at: 312, say_audio: "resume the timer"}         # ... and carries on
-  - {at: 940, say_audio: "start"}                    # cool on the tray: 2 minutes
-  - {at: 1070, say_audio: "done"}                    # moved to rack
+  - {at: 945, say_audio: "done"}                     # bake time is up: tray out
+  - {at: 950, say_audio: "start"}                    # cool on the tray: 2 minutes
+  - {at: 1080, say_audio: "done"}                    # moved to rack
 expect:
   - step: preheat
   - speak: "Let's start by preheating the oven"
@@ -68,6 +69,7 @@ expect:
   - speak: "Resuming, 8 minutes 24 seconds left."     # 540 - 36 s run; the pause adds nothing
   - speak: "Oven preheat timer is done!"
   - speak: "It has been 9 minutes. Check if it is golden brown."
-  - speak: "Time's up."
+  - speak: "The bake time is up. Take the tray out."
+  - step: cool
   - step: rack
   - ended: completed

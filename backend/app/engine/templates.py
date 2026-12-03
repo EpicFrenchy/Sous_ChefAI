@@ -55,6 +55,9 @@ MANUAL_NOT_ALLOWED = "I can only tell the {ingredient} by its tag. Show the tag 
 MIX_SUGGEST = "This looks mixed. Say done when you're happy."
 # The current step's own timer ("beat for 3 minutes"), controlled by voice or the buttons.
 TIMER_READY = "Say start when you begin."
+#: A background (bake) timer: asked for when the tray is in, alerts when it is time to take it out.
+BAKE_READY = "Put the tray in the oven. Say start when it is in."
+BAKE_UP = "The bake time is up. Take the tray out. Say done when it is out."
 TIMER_STARTED = "Timer started, {left}."
 TIMER_WAITING = "Okay, waiting until you resume."
 TIMER_RESUMING = "Resuming, {left} left."

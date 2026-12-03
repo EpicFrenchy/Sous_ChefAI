@@ -725,6 +725,12 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
   - **"done" with more than 20 % of the timer left** asks once ("There are still 2 minutes left. Say done again to move on, or keep going."); the next "done" moves on. 20 % or less: moves on at once. Assumption (as planned): "done" on a mixing step whose timer never started completes it at once.
   - **Logging:** every final transcript goes into the session log as a `voice_heard` signal (text, STT confidence, intent, confidence, layer, accepted, reason).
   - **Tests:** `tests/unit/test_time_left_voice.py` (phrasings, 6 states x 10 phrasings, done-asks-once, deferral through a real `VoiceSession`, echo, logging); the M0 xfails for problem 4 pass. Scenarios 08, 10, 15, 17 and the voice browser test updated to the new wording.
+- **M4 Bake timer built like the preheat timer** (done).
+  - **Engine:** `Step.background_timer` (the cookies bake only). Entry: "Put the tray in the oven. Say start when it is in." End: chime + "The bake time is up. Take the tray out. Say done when it is out."; it never advances by itself, "done" ends the step. It keeps the step timer's start / wait / resume / time left and the M1 acceptance rules (no early finish). The preheat (recipe timers) now plays the same chime.
+  - **Decision:** the bake stays a step-scoped timer (kind STEP) rather than a recipe timer: since the step waits for "done", the timer never needs to outlive its step, and it keeps the voice controls. It reuses the preheat's display (timer strip, label "Baking") and sound.
+  - **Screen:** the bake shows in the timer strip next to "Oven preheat" (also before it starts); its card has only Start / Pause / Resume. The strip counts running timers on between snapshots (real time only). Hidden tab / locked screen: on return the page asks the server for a fresh snapshot (`sync`) or reconnects, and shows "Bake time is up" if it ended meanwhile. A locked iPhone does not play audio; the banner is what you see on return.
+  - **Simulated cook:** says "done" once the bake alert sounds. Scenarios 16/17, the cookies console script and golden logs updated.
+  - **Tests:** engine (asks for the tray, early fire ignored, alert, no self-advance for an hour, done ends it; same chime for the preheat; only the bake has a background timer; snapshot), Vitest (strip with oven + bake, controls-only card, hidden tab → sync + banner).
 
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).

@@ -483,6 +483,8 @@ async def cook_ws(ws: WebSocket, sid: str) -> None:
             msg = json.loads(await ws.receive_text())
             if msg.get("type") == "command" and msg.get("text"):
                 cs.command(str(msg["text"])[:200])
+            elif msg.get("type") == "sync":
+                await send(cs.snapshot())  # back from a hidden tab: the timers as they are now
     except (WebSocketDisconnect, RuntimeError, ValueError):
         pass
     finally:

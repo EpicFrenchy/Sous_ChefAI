@@ -251,7 +251,7 @@ def done(tx: Txn) -> None:
         return
     if plan.has("weight_reached") and weight.accept_weight(tx, "user_confirmed_weight"):
         return
-    if step_timer.done_while_timing(tx):
+    if step_timer.done_while_timing(tx) or step_timer.done_after_time_up(tx):
         return
     if plan.has("mixing_done") and mixing.user_done(tx):
         return  # a mixing step whose timer never started: the cook judged it by eye

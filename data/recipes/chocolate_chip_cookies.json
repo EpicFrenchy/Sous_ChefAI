@@ -86,7 +86,7 @@
      "action_type": "prep", "completion": {"kind": "voice_confirm"}},
     {"id": "bake", "order": 16, "instruction_text": "Bake 9 to 11 minutes, until golden brown.",
      "spoken_text": "Into the oven. Bake 9 to 11 minutes, until golden brown.",
-     "action_type": "heat", "done_cue": "golden brown",
+     "action_type": "heat", "done_cue": "golden brown", "background_timer": true,
      "completion": {"kind": "timer_elapsed", "seconds": 540, "max_seconds": 660, "label": "Baking"},
      "_notes": "The source's range is 9 to 11 minutes: the timer runs to 9, asks to check, and alerts again at 11."},
     {"id": "cool", "order": 17, "instruction_text": "Cool on the baking sheets for 2 minutes.",

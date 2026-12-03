@@ -14,6 +14,11 @@ A range ("bake 9 to 11 minutes") runs to the low end, asks the cook to check ("I
 minutes. Check if it is golden brown. I will check again in 2 minutes."), runs on to the high end
 and only then says "Time's up."
 
+A **background** timer (``Step.background_timer``, the bake) asks "Put the tray in the oven. Say
+start when it is in.", is shown next to the oven timers, and at the end chimes and says "The bake
+time is up. Take the tray out. Say done when it is out." It never advances the step by itself:
+"done" does.
+
 Remaining time is the duration minus the time spent RUNNING, from event timestamps
 (``TimerInfo``), so this module stays pure. The runtime only cancels and reschedules deadlines
 (``PauseTimer`` / ``ResumeTimer``); it never counts ticks.
@@ -181,6 +186,10 @@ def time_up(tx: Txn, info: TimerInfo) -> None:
     retire_timer(tx, info, TimerState.FINISHED)
     tx.set(timer_phase=TimerPhase.DONE)
     tx.emit(PlaySound(sound="chime"))
+    if s.step.background_timer:
+        # The bake: the tray must come out. Only the cook's "done" ends the step.
+        tx.say(T.BAKE_UP, P.SAFETY, "bake_up")
+        return
     tx.say(T.TIMES_UP, P.SAFETY, "times_up")
     if current_plan(s).has("timer_elapsed"):
         mark_satisfied(tx, "timer_elapsed")
@@ -228,6 +237,16 @@ def done_while_timing(tx: Txn) -> bool:
         mark_satisfied(tx, "timer_elapsed")
     elif not mixing.user_done(tx):
         mixing.complete(tx)
+    return True
+
+
+def done_after_time_up(tx: Txn) -> bool:
+    """ "done" after a background (bake) timer ran out: the tray is out, the step is done."""
+    s = tx.state
+    if not s.step.background_timer or s.timer_phase is not TimerPhase.DONE:
+        return False
+    tx.note("bake_done_by_user", "Tray out after the bake timer", step_id=s.step.id)
+    mark_satisfied(tx, "timer_elapsed")
     return True
 
 

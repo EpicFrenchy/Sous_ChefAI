@@ -32,7 +32,8 @@ timeline:
   - {at: 244, voice: "start"}                    # fold: 10 s
   - {at: 265, voice: "done"}                     # tray scooped
   - {at: 267, voice: "start"}                    # bake: 9 to 11 minutes, once the tray is in
-  - {at: 930, voice: "start"}                    # cool on the tray: 2 minutes
+  - {at: 929, voice: "done"}                     # bake time is up: tray out
+  - {at: 931, voice: "start"}                    # cool on the tray: 2 minutes
   - {at: 1060, voice: "done"}                    # moved to rack
 expect:
   - step: preheat
@@ -63,7 +64,8 @@ expect:
     priority: safety
   - speak: "Back to step 16."
   - speak: "It has been 9 minutes. Check if it is golden brown. I will check again in 2 minutes."
-  - speak: "Time's up."
+  - speak: "The bake time is up. Take the tray out. Say done when it is out."
+  - note: bake_done_by_user
   - step: cool
   - step: rack
   - ended: completed

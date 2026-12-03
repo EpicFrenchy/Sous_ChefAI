@@ -42,6 +42,9 @@ export interface TimerLine {
   paused?: boolean;
   /** The current step's own timer (as opposed to the oven or a timer you set). */
   step?: boolean;
+  /** The bake: a step timer shown with the oven timers ("Baking"), started or not. */
+  background?: boolean;
+  state?: "not_started" | "running" | "paused" | "finished" | "cancelled";
 }
 
 /** The current step's own duration timer ("beat for 3 minutes"), controlled by voice or buttons. */
@@ -54,6 +57,8 @@ export interface StepTimer {
   range?: string | null;
   /** The low-end check was given; the timer now runs to the high end. */
   checked?: boolean;
+  /** The bake: its time shows in the timer strip; this card only has Start / Pause / Resume. */
+  background?: boolean;
 }
 
 export interface Snapshot {
@@ -134,6 +139,19 @@ export class CookSocket {
       this.onStatus("reconnecting");
       this.timer = setTimeout(() => this.connect(), Math.min(8000, 500 * 2 ** this.attempt));
     };
+  }
+
+  /** Back from a hidden tab or a locked screen: reconnect now if the socket died, else ask
+   * for a fresh snapshot (the server is the source of truth for every timer). */
+  resync(): void {
+    if (this.stopped) return;
+    if (this.ws?.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify({ type: "sync" }));
+      return;
+    }
+    if (this.ws?.readyState === WebSocket.CONNECTING) return;
+    if (this.timer) clearTimeout(this.timer);
+    this.connect();
   }
 
   /** A button command: next, repeat, pause, resume, done… */

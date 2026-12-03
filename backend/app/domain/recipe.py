@@ -91,6 +91,10 @@ class Step(_Frozen):
     spoken_alternates: list[str] = Field(default_factory=list)
     #: What "done" looks like ("golden brown"), from the instruction; used in timer checks.
     done_cue: str | None = None
+    #: A timer that runs while the food is away (the bake): started on "start" when the tray is
+    #: in, shown with the oven timers, and at the end it alerts and waits for "done" (the tray
+    #: is out). It never advances the step by itself.
+    background_timer: bool = False
 
     @model_validator(mode="after")
     def _check_composite(self) -> Step:

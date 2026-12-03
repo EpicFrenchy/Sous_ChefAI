@@ -301,6 +301,41 @@ describe("live cooking", () => {
     expect(screen.queryByText(/Timers are not real time/)).toBeNull();
   });
 
+  it("shows the bake with the oven timer, re-syncs after a hidden tab and says the bake ended", async () => {
+    vi.stubGlobal("WebSocket", FakeWS);
+    at("/record/live/s1", <Routes><Route path="live/:sid" element={<Live makeSocket={(u) => new FakeWS(u) as unknown as WebSocket} />} /></Routes>);
+    const ws = FakeWS.last!;
+    const bake = { label: "Baking", seconds: 540, background: true };
+    const oven = { id: "oven", label: "Oven preheat", remaining_s: 75, state: "running" as const };
+    const line = { id: "step:bake", label: "Baking", step: true, background: true };
+    act(() => {
+      ws.open();
+      ws.push({ step_timer: { ...bake, phase: "ready", remaining_s: 540 }, timers: [oven, { ...line, remaining_s: 540, state: "not_started" }], chimes: 0 });
+    });
+    const strip = () => screen.getByRole("list", { name: "Timers" });
+    expect(within(strip()).getByText("Oven preheat")).toBeInTheDocument();
+    expect(within(strip()).getByText("Baking")).toBeInTheDocument();
+    expect(within(strip()).getByText("Not started")).toBeInTheDocument();
+    // The bake card has only the controls; the time is in the strip.
+    const card = screen.getByRole("region", { name: "Baking" });
+    expect(within(card).queryByText("9:00")).toBeNull();
+    expect(within(card).getByRole("button", { name: "Start" })).toBeInTheDocument();
+    act(() => ws.push({ step_timer: { ...bake, phase: "running", remaining_s: 400 }, timers: [oven, { ...line, remaining_s: 400, state: "running" }], chimes: 0 }));
+    expect(within(strip()).getByText("6:40")).toBeInTheDocument();
+
+    // The tab is hidden; the bake ends meanwhile; back on the tab the page re-syncs and says so.
+    const vis = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+    act(() => ws.push({ step_timer: { ...bake, phase: "done", remaining_s: 0 }, timers: [oven], chimes: 1 }));
+    vis.mockReturnValue("visible");
+    act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+    expect(ws.sent.map((x) => JSON.parse(x).type)).toContain("sync");
+    expect(screen.getByRole("alert")).toHaveTextContent("Bake time is up. Take the tray out");
+    await userEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "OK" }));
+    expect(screen.queryByText(/Bake time is up/)).toBeNull();
+    vis.mockRestore();
+  });
+
   it("explains a missing scale", () => {
     vi.stubGlobal("WebSocket", FakeWS);
     at("/record/live/s1", <Routes><Route path="live/:sid" element={<Live makeSocket={(u) => new FakeWS(u) as unknown as WebSocket} />} /></Routes>);
