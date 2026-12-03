@@ -691,7 +691,7 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
 ## Bugfix 7: timers, step counting, "time left", bake timer, complete steps, read-out (M0–M7)
 
 - **M0 Reproduce and diagnose** (done; no behaviour change except the replay fix below). Full evidence in `docs/bugfix_report_7.md`.
-  - **No log from the real run:** it lives on the machine that ran the server. `scripts/make_bugfix7_fixture.py` records `backend/tests/fixtures/sessions/cookies_symptoms.jsonl` from a real `CookingSession` started as the setup screen starts a simulated one. It replays identically.
+  - **No log from the real run:** it lives on the machine that ran the server. `scripts/make_bugfix7_fixture.py` records `backend/tests/fixtures/bugfix7/cookies_symptoms.jsonl` from a real `CookingSession` started as the setup screen starts a simulated one. It replays identically.
   - **Root causes found:**
     1. Progress counts `ShowStep` actions, not unique steps (`notes/metrics.py`).
     2. Step 17 was entered again by a BACK command ("last step"), and the review lists one row per visit.

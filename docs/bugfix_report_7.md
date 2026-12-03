@@ -6,7 +6,7 @@ Five problems were observed in a full run. This report gives the evidence for ea
 
 The log of the real run was not available. It is written on the machine that ran the server (`data/session_logs/<user>/<session>.jsonl`). This container holds only older pancake test runs from November.
 
-So the run is reproduced by `scripts/make_bugfix7_fixture.py`, which writes `backend/tests/fixtures/sessions/cookies_symptoms.jsonl`. The script drives a real `CookingSession` the way the setup screen starts a simulated session:
+So the run is reproduced by `scripts/make_bugfix7_fixture.py`, which writes `backend/tests/fixtures/bugfix7/cookies_symptoms.jsonl`. The script drives a real `CookingSession` the way the setup screen starts a simulated session:
 
 - `vision=simulated`;
 - the simulated cook's autopilot;
@@ -17,7 +17,7 @@ It runs all 18 steps. It also asks "how much time is left" on the creaming step 
 The fixture contains engine events and actions only. The raw sensor signal lines (2 MB) are stripped. It replays identically:
 
 ```
-$ uv run python -m app.storage.replay tests/fixtures/sessions/cookies_symptoms.jsonl
+$ uv run python -m app.storage.replay tests/fixtures/bugfix7/cookies_symptoms.jsonl
 OK: 144 events, 159 actions replayed identically
 ```
 

@@ -23,7 +23,7 @@ from app.engine.state import Status  # noqa: E402
 from app.recipes.loader import find_recipe, load_recipe  # noqa: E402
 from app.voice.intents import to_command  # noqa: E402
 
-OUT = ROOT / "backend" / "tests" / "fixtures" / "sessions" / "cookies_symptoms.jsonl"
+OUT = ROOT / "backend" / "tests" / "fixtures" / "bugfix7" / "cookies_symptoms.jsonl"
 
 
 async def record(out: Path, *, fast_timers: bool = True) -> CookingSession:

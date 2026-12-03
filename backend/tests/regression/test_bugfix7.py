@@ -29,7 +29,7 @@ from app.voice.intent_router import IntentRouter
 from tests.engine_helpers import Driver, said
 from tests.unit.test_step_timers import at_beat, beat_recipe
 
-FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "sessions" / "cookies_symptoms.jsonl"
+FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "bugfix7" / "cookies_symptoms.jsonl"
 
 
 def test_fixture_replays_identically() -> None:
