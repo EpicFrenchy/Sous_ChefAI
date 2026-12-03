@@ -335,6 +335,39 @@
     "title": "DraftOut",
     "type": "object"
    },
+   "EffectiveTag": {
+    "description": "What the camera will read a marker as: the user's tag, else the built-in one.",
+    "properties": {
+     "ingredient": {
+      "title": "Ingredient",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "marker_id": {
+      "title": "Marker Id",
+      "type": "integer"
+     },
+     "source": {
+      "enum": [
+       "yours",
+       "built-in"
+      ],
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "marker_id",
+     "ingredient",
+     "label",
+     "source"
+    ],
+    "title": "EffectiveTag",
+    "type": "object"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -1808,7 +1841,7 @@
       "schema": {
        "default": 50,
        "maximum": 150,
-       "minimum": 15,
+       "minimum": 40,
        "title": "Size Mm",
        "type": "number"
       }
@@ -1861,6 +1894,32 @@
      }
     },
     "summary": "List Tags",
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/container-tags/effective": {
+   "get": {
+    "description": "``data/containers.json`` overridden by the user's own tags (the cooking registry).",
+    "operationId": "effective_tags_api_me_container_tags_effective_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/EffectiveTag"
+         },
+         "title": "Response Effective Tags Api Me Container Tags Effective Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Effective Tags",
     "tags": [
      "me"
     ]

@@ -7,8 +7,12 @@ refer to the same ids (`container_tag_id`).
 
 ## Printing
 ```bash
-cd backend && uv run python ../scripts/make_markers.py --size-mm 50 --out markers.pdf
+uv run --project backend python tools/make_tags.py --size-mm 50 --out tags.pdf
+uv run --project backend python tools/make_tags.py --ids 7 8 --label 7=sugar --label 8="brown sugar"
 ```
+Or in the app: **Settings → Containers → Print markers (PDF)** (`GET /api/markers.pdf`), which
+labels each tag with what you registered. Both refuse tags smaller than **40 mm**
+(`scripts/make_markers.py` is the older name of the same tool).
 - Print at **100% / actual size**, not "fit to page". Measure the black square with a ruler.
 - **Keep the white border** (the quiet zone, 2 cells wide in the PDF). The detector finds the
   black outer frame against white; a marker cut flush to its black edge, or stuck on a dark lid
@@ -17,6 +21,10 @@ cd backend && uv run python ../scripts/make_markers.py --size-mm 50 --out marker
   common real failure (see below).
 - Stick the marker flat on the side of the container you'll face to the camera. Curved jars:
   put it on the lid, or on a flat card taped to the jar; strong curvature distorts the grid.
+- Register it in **Settings → Containers** (tag number → what's inside). Your tags override
+  `data/containers.json` for your sessions. Then hold it up on **`/camera-test`**: the tag gets an
+  outline with its number and ingredient, with the analysed frame rate, brightness and a glare
+  warning. A tag that isn't registered is shown as "not registered" and ignored while cooking.
 - Recommended size: **50 mm**, or **70 mm** if the camera is more than about 0.8 m from where you
   hold containers.
 

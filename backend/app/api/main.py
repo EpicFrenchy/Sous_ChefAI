@@ -89,6 +89,7 @@ def create_app(
             seed(db)
     app.state.limiter = RateLimiter()
     app.state.cooking = SessionRegistry()
+    app.router.on_shutdown.append(app.state.cooking.stop_all)
     app.state.bg_tasks = set()
     app.add_middleware(
         CORSMiddleware,

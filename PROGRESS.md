@@ -640,6 +640,14 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
     - Plus pure-engine edge cases.
   - Scenario wording, console tests and golden logs updated (`make golden`). The serial scale path is unchanged; without one, the simulated scale is used and bannered SIMULATED.
 
+- **M3 Tag tooling and camera test page** (done).
+  - **`tools/make_tags.py`**: printable DICT_4X4_50 tags on A4, white border, cut line, label (`--label 7=sugar`). It refuses tags under 40 mm and prints "print at 100% on matte paper" on the sheet. `scripts/make_markers.py` is now an alias. `/api/markers.pdf` also has a 40 mm minimum.
+  - **Settings → Containers** (`/settings/containers`), a page of its own: print, stick, register, check. Your tags (tag number → contents, in `container_tags`) with a "replaces" warning. "What the camera reads": your tags over the built-in `data/containers.json`, from the new `GET /api/me/container-tags/effective`. Settings keeps a short Containers card linking here and to the camera test.
+  - **`/camera-test`**: the live camera is streamed to `/ws/camera?purpose=test` (signed in; a connection of its own, no session, nothing confirmed). The server runs the cooking `ArucoDetector` on the newest frame (older ones are dropped, not queued) and answers with `detections`: corners, id, registered ingredient or null, analysed fps, brightness, glare share. The page draws outlines and shows "Detected: #1 all-purpose flour", "Nothing detected", "(not registered)", glare/dark warnings, and "Waiting for video…" when results are stale. Protocol in `docs/camera_protocol.md`; TS types in `frontend/src/camera/protocol.ts`.
+  - **Tests:** socket test (empty table → no markers; the user's tag overrides the built-in name; sign-in required); `make_tags` size/labels; effective-tags API; Vitest for the page text and the Containers list; Chromium with a fake camera (a tag is outlined and named; the empty table shows "Nothing detected" and no outline); axe on both pages in the product e2e.
+  - **Fixed on the way:** an intermittent test hang at app shutdown. A live session still running when the server stopped was cancelled mid-await. Sessions are now ended cleanly on shutdown (`SessionRegistry.stop_all`).
+  - **Known flake:** `tests/browser/test_audio_check_page.py` sometimes hears no words from the fake microphone when the whole suite runs under load. It passes when run alone.
+
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).
 - Dedupe thresholds (`app/recipes/dedupe.py`, report in `docs/dedupe_report.md`):

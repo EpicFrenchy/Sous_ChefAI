@@ -524,6 +524,14 @@ class SessionRegistry:
         s = self.sessions.get(sid)
         return s if s is not None and self.owners.get(sid) == user_id else None
 
+    async def stop_all(self, reason: str = "server_shutdown") -> None:
+        """End every running session cleanly (app shutdown): their loops exit and close their
+        devices and logs, instead of being cancelled mid-await when the event loop goes away."""
+        await asyncio.gather(
+            *(s.stop(reason) for s in self.sessions.values() if not s.ended),
+            return_exceptions=True,
+        )
+
     def has_live_hardware(self, user_id: str) -> bool:
         """True while one of the user's hardware sessions is running (it holds the scale)."""
         return any(

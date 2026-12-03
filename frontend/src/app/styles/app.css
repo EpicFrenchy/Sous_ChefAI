@@ -250,3 +250,10 @@ h1[tabindex="-1"]:focus { outline: none; }
 .vision-panel h2 { margin: 0 0 var(--space-1); font-size: var(--fs-lg); }
 .vision-panel p { margin: var(--space-1) 0; }
 .vision-panel .detected { font-size: var(--fs-lg); font-weight: 700; color: var(--ok); display: flex; align-items: center; gap: 8px; margin: 0; }
+
+/* Containers page and camera test */
+.how-to { margin: 0; padding-left: 2.2em; display: grid; gap: var(--space-1); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-2); margin: 0; }
+.stats dt { font-size: var(--fs-sm, 0.875rem); color: var(--muted, #666); }
+.stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.camera-test .camera-view { aspect-ratio: 4 / 3; }

@@ -225,6 +225,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/container-tags/effective": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Effective Tags
+         * @description ``data/containers.json`` overridden by the user's own tags (the cooking registry).
+         */
+        get: operations["effective_tags_api_me_container_tags_effective_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/container-tags/{marker_id}": {
         parameters: {
             query?: never;
@@ -1078,6 +1098,23 @@ export interface components {
             /** Warnings */
             warnings: components["schemas"]["WarningOut"][];
         };
+        /**
+         * EffectiveTag
+         * @description What the camera will read a marker as: the user's tag, else the built-in one.
+         */
+        EffectiveTag: {
+            /** Ingredient */
+            ingredient: string;
+            /** Label */
+            label: string;
+            /** Marker Id */
+            marker_id: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "yours" | "built-in";
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1925,6 +1962,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TagOut"][];
+                };
+            };
+        };
+    };
+    effective_tags_api_me_container_tags_effective_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EffectiveTag"][];
                 };
             };
         };

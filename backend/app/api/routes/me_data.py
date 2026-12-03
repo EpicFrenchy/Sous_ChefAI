@@ -128,6 +128,36 @@ def list_tags(user: CurrentUser, db: DB) -> list[TagOut]:
     ]
 
 
+class EffectiveTag(BaseModel):
+    """What the camera will read a marker as: the user's tag, else the built-in one."""
+
+    marker_id: int
+    ingredient: str
+    label: str
+    source: Literal["yours", "built-in"]
+
+
+@router.get("/container-tags/effective")
+def effective_tags(user: CurrentUser, db: DB) -> list[EffectiveTag]:
+    """``data/containers.json`` overridden by the user's own tags (the cooking registry)."""
+    from app.vision.markers import ContainerRegistry
+
+    out = {
+        c.marker_id: EffectiveTag(
+            marker_id=c.marker_id, ingredient=c.ingredient, label=c.label, source="built-in"
+        )
+        for c in ContainerRegistry.from_file().containers.values()
+    }
+    for t in db.scalars(select(ContainerTag).where(ContainerTag.user_id == user.id)):
+        out[t.marker_id] = EffectiveTag(
+            marker_id=t.marker_id,
+            ingredient=t.ingredient,
+            label=t.label or t.ingredient,
+            source="yours",
+        )
+    return [out[k] for k in sorted(out)]
+
+
 @router.put("/container-tags/{marker_id}")
 def put_tag(marker_id: int, body: TagIn, user: CurrentUser, db: DB) -> TagOut:
     """Create or replace the assignment of one marker."""

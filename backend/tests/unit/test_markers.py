@@ -7,6 +7,7 @@ import json
 import sys
 from contextlib import redirect_stdout
 from pathlib import Path
+from typing import Any
 
 import cv2
 import numpy as np
@@ -373,3 +374,27 @@ def test_markers_cli_on_video(tmp_path: Path) -> None:
     out = buf.getvalue()
     assert "EVENT IngredientCandidateSeen" in out and "presented: 11" in out
     assert snap.exists()
+
+
+def _make_tags() -> Any:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("make_tags", ROOT / "tools" / "make_tags.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_make_tags_refuses_small_tags_and_takes_labels(tmp_path: Path) -> None:
+    mt = _make_tags()
+    with pytest.raises(SystemExit, match="between 40"):
+        mt.main(["--out", str(tmp_path / "x.pdf"), "--size-mm", "30"])
+    items = mt.tag_items(ContainerRegistry.from_file(), [1, 9], [(9, "brown sugar")])
+    assert items == [(1, ContainerRegistry.from_file().containers[1].label), (9, "brown sugar")]
+    with pytest.raises(SystemExit, match="0 to 49"):
+        mt.tag_items(ContainerRegistry.from_file(), [50], [])
+    out = tmp_path / "t.pdf"
+    with redirect_stdout(io.StringIO()) as buf:
+        mt.main(["--out", str(out), "--ids", "7", "--label", "7=sugar"])
+    assert out.read_bytes().startswith(b"%PDF") and "matte paper" in buf.getvalue()

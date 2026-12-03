@@ -140,7 +140,7 @@ Each says what to check and what result to expect.
 
 **Camera and markers**
 
-9. Print `scripts/make_markers.py --size-mm 50` at 100% and measure the black square: 50 mm.
+9. Print `tools/make_tags.py --size-mm 50` at 100% and measure the black square: 50 mm.
 10. **Recognition (acceptance)**: run `uv run python -m app.vision.markers_cli --camera 0`. Hold the flour container where you cook. It should be presented within 1–2 s, and the reported size should be at least 50 px. Show sugar while flour is expected; the dashboard should say "That's granulated sugar. Please get the all-purpose flour." once.
 11. **Glare and angle**: try under the hood light, tilted 45°, and moving. Note any failures (`docs/markers.md` expects full glare to fail).
 12. **Camera loss**: cover or unplug the camera during a container step. Expect "I can't see the camera..." once; "continue" then starts a weighed pour.

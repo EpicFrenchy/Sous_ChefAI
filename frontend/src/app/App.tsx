@@ -2,11 +2,13 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthPage } from "./pages/Auth";
 import { AudioCheck } from "./pages/audio/AudioCheck";
+import { CameraTest } from "./pages/camera/CameraTest";
 import { AddRecipeSheet } from "./pages/add/AddRecipeSheet";
 import { Home } from "./pages/home/Home";
 import { Placeholder } from "./pages/Placeholder";
 import { RecordRoutes } from "./pages/record/RecordRoutes";
 import { Review } from "./pages/review/Review";
+import { Containers } from "./pages/settings/Containers";
 import { Profile, Settings } from "./pages/settings/Settings";
 import { RecorderSlot } from "./live/RecorderSlot";
 import { useAuth } from "./state/auth";
@@ -37,6 +39,8 @@ export function AppRoutes({ pages }: { pages?: Partial<Record<string, ReactNode>
       <Route path="/record/*" element={<RequireAuth>{p.record ?? <RecordRoutes liveSlots={{ recorder: (sid, snap) => <RecorderSlot sessionId={sid} snap={snap} /> }} />}</RequireAuth>} />
       <Route path="/review/:sessionId" element={<RequireAuth>{p.review ?? <Review />}</RequireAuth>} />
       <Route path="/settings" element={<RequireAuth>{p.settings ?? <Settings />}</RequireAuth>} />
+      <Route path="/settings/containers" element={<RequireAuth>{p.containers ?? <Containers />}</RequireAuth>} />
+      <Route path="/camera-test" element={<RequireAuth>{p.cameraTest ?? <CameraTest />}</RequireAuth>} />
       <Route path="/profile" element={<RequireAuth>{p.profile ?? <Profile />}</RequireAuth>} />
       <Route path="*" element={<RequireAuth><Placeholder title="Not found" /></RequireAuth>} />
     </Routes>

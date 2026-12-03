@@ -113,3 +113,35 @@ def test_flour_tag_is_confirmed(server: Any, browser_factory: Any, tmp_path: Pat
     ev = confirmations(settings, sid)
     assert ev and ev[0]["type"] == "ingredient_confirmed"
     assert ev[0]["evidence"] == "camera" and ev[0]["marker_id"] == 1 and ev[0]["frames_seen"] >= 8
+
+
+def _signed_in_page(browser_factory: Any, video: Path, base: str) -> Any:
+    b = browser_factory(fake_video=video)
+    ctx = b.new_context(viewport={"width": 1280, "height": 800}, permissions=["camera"])
+    r = ctx.request.post(
+        f"{base}/api/auth/register", data={"email": "ct@example.com", "password": PASSWORD}
+    )
+    assert r.ok, r.text()
+    return ctx.new_page()
+
+
+def test_camera_test_page_outlines_a_tag(server: Any, browser_factory: Any, tmp_path: Path) -> None:
+    (live, _settings) = server
+    video = y4m(held_container_video(1, seconds=6, start=0.3, side_px=110), tmp_path / "ct.y4m")
+    page = _signed_in_page(browser_factory, video, live.url)
+    page.goto(f"{live.url}/camera-test")
+    page.get_by_role("heading", name="Camera test").wait_for()
+    page.get_by_role("status").filter(has_text="Detected: #1").wait_for(timeout=20_000)
+    page.locator(".tag-overlay polygon").first.wait_for(timeout=5_000)
+    assert "fps" in page.locator(".stats").inner_text()
+
+
+def test_camera_test_page_empty_table(server: Any, browser_factory: Any, tmp_path: Path) -> None:
+    (live, _settings) = server
+    video = y4m(empty_table_video(seconds=6, fps=10), tmp_path / "ct_empty.y4m")
+    page = _signed_in_page(browser_factory, video, live.url)
+    page.goto(f"{live.url}/camera-test")
+    page.get_by_role("status").filter(has_text="Nothing detected").wait_for(timeout=20_000)
+    time.sleep(4)
+    assert page.locator(".tag-overlay polygon").count() == 0
+    assert page.get_by_text("Detected:").count() == 0

@@ -17,6 +17,10 @@ DPI = 300
 A4_MM = (210.0, 297.0)
 MARGIN_MM = 12.0
 QUIET_CELLS = 2  # white border, in marker cells (a 4x4 marker is 6 cells wide with its border)
+#: Smallest printed side we allow: below ~4 cm a tag held at arm's length from a 640 px camera
+#: decodes unreliably (docs/marker_sweep.md).
+MIN_SIZE_MM = 40.0
+MAX_SIZE_MM = 150.0
 
 
 def mm(v: float) -> int:
@@ -71,7 +75,8 @@ def pages(items: list[tuple[int, str]], size_mm: float) -> list[Image.Image]:
             page = Image.new("L", (pw, ph), 255)
             ImageDraw.Draw(page).text(
                 (margin, mm(4)),
-                f"{APP_NAME} container markers · print at 100% · {size_mm:g} mm",
+                f"{APP_NAME} container tags · print at 100% on matte paper · {size_mm:g} mm · "
+                "keep the white border",
                 fill=60,
                 font=ImageFont.load_default(size=mm(3)),
             )

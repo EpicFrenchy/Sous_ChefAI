@@ -41,7 +41,35 @@ export interface CameraHello {
   fps: number;
 }
 
+/** One tag found by the camera test page (``/ws/camera?purpose=test``). */
+export interface TestMarker {
+  id: number;
+  corners: [number, number][];
+  ingredient: string | null;
+  label: string | null;
+}
+
+export interface FrameQualityInfo {
+  brightness: number;
+  glare_fraction: number;
+  glare: boolean;
+  dark: boolean;
+}
+
+export interface CameraDetections {
+  type: "detections";
+  seq: number;
+  frame_size?: [number, number];
+  markers?: TestMarker[];
+  quality?: FrameQualityInfo | null;
+  fps?: number;
+  ms?: number;
+  dropped?: number;
+  error?: string;
+}
+
 export type CameraServerMessage =
+  | CameraDetections
   | { type: "welcome"; protocol: number; fps: number; max_bytes: number }
   | { type: "rate"; fps: number }
   | { type: "error"; code: string; message: string; fatal: boolean };

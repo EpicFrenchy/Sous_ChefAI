@@ -6,10 +6,10 @@ import { useSettings } from "../../state/settings";
 import { Button, IconButton } from "../../ui/controls";
 import { Sheet } from "../../ui/Sheet";
 import { TopBar } from "../../ui/TopBar";
-import { clearLocalData, DataSection, PantrySection, RecordingSection, ScaleSection, TagsSection, UnitsSection, VoiceSection } from "./sections";
+import { clearLocalData, DataSection, PantrySection, RecordingSection, ScaleSection, ContainersLink, UnitsSection, VoiceSection } from "./sections";
 
 const SECTIONS: [string, string][] = [
-  ["voice", "Voice"], ["units", "Units"], ["scale", "Scale"], ["tags", "Container tags"],
+  ["voice", "Voice"], ["units", "Units"], ["scale", "Scale"], ["tags", "Containers"],
   ["pantry", "Pantry"], ["recording", "Recording"], ["data", "Your data"],
 ];
 
@@ -35,7 +35,7 @@ export function Settings() {
           <VoiceSection />
           <UnitsSection />
           <ScaleSection />
-          <TagsSection />
+          <ContainersLink />
           <PantrySection />
           <RecordingSection />
           <DataSection />

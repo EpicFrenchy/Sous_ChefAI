@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { api, errorMessage } from "../../api/client";
 import type { components } from "../../api/schema";
 import { useSettings } from "../../state/settings";
@@ -175,21 +176,26 @@ export function ScaleSection() {
   );
 }
 
-export function TagsSection() {
+/** Marker number -> ingredient editor (your tags override the built-in ones), and the print link. */
+export function TagsSection({ onChange }: { onChange?: () => void } = {}) {
   const [tags, setTags] = useState<Tag[]>([]);
   const [marker, setMarker] = useState("");
   const [ingredient, setIngredient] = useState("");
   const [size, setSize] = useState("50");
   const [error, setError] = useState("");
   const toast = useToasts((s) => s.show);
-  const load = () => void api.GET("/api/me/container-tags").then(({ data }) => setTags(data ?? []));
+  const load = () => {
+    void api.GET("/api/me/container-tags").then(({ data }) => setTags(data ?? []));
+    onChange?.();
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(load, []);
 
   async function add(e: FormEvent) {
     e.preventDefault();
     setError("");
     const id = Number(marker);
-    if (!Number.isInteger(id) || id < 0 || id > 49) return setError("Marker numbers go from 0 to 49.");
+    if (marker.trim() === "" || !Number.isInteger(id) || id < 0 || id > 49) return setError("Marker numbers go from 0 to 49.");
     if (!ingredient.trim()) return setError("Say what's in the container.");
     const { data, error: err } = await api.PUT("/api/me/container-tags/{marker_id}", {
       params: { path: { marker_id: id } }, body: { marker_id: id, ingredient: ingredient.trim(), label: "", tare_g: null },
@@ -206,9 +212,10 @@ export function TagsSection() {
     load();
   }
 
+  const existing = tags.find((t) => t.marker_id === Number(marker) && marker.trim() !== "");
   return (
-    <Section id="tags" title="Container tags"
-      intro="Print a marker, stick it on a container, and tell the app what's inside. The camera reads the marker when you hold the container up.">
+    <Section id="tags" title="Your container tags"
+      intro="Print a tag, stick it on a container, and tell the app what's inside. The camera reads the tag when you hold the container up; nothing else identifies an ingredient.">
       {tags.length > 0 ? (
         <ul className="tag-table">
           {tags.sort((a, b) => a.marker_id - b.marker_id).map((t) => (
@@ -229,8 +236,9 @@ export function TagsSection() {
           <label htmlFor="tag-ing">What's in it</label>
           <input id="tag-ing" className="input" value={ingredient} placeholder="all-purpose flour" onChange={(e) => setIngredient(e.target.value)} />
         </div>
-        <Button type="submit" icon="plus">Add tag</Button>
+        <Button type="submit" icon="plus">{existing ? "Replace tag" : "Add tag"}</Button>
       </form>
+      {existing && <p className="notice warn small">Marker {existing.marker_id} is already {existing.ingredient}; saving replaces it.</p>}
       {error && <p className="notice danger" role="alert">{error}</p>}
       <div className="row wrap align-end">
         <div className="field">
@@ -245,7 +253,20 @@ export function TagsSection() {
           <Icon name="download" /> Print markers (PDF)
         </a>
       </div>
-      <p className="muted small">Print at 100% (“actual size”) and keep the white border around each marker.</p>
+      <p className="muted small">Print at 100% (“actual size”) on matte paper, at least 4 cm per side, and keep the white border around each tag.</p>
+    </Section>
+  );
+}
+
+/** The Settings entry that leads to the Containers page and the camera test. */
+export function ContainersLink() {
+  return (
+    <Section id="tags" title="Containers"
+      intro="Which printed tag is on which container. The camera identifies ingredients only from these tags.">
+      <div className="row wrap">
+        <Link className="btn" to="/settings/containers"><Icon name="tag" /> Manage containers and print tags</Link>
+        <Link className="btn" to="/camera-test"><Icon name="camera" /> Test the camera</Link>
+      </div>
     </Section>
   );
 }

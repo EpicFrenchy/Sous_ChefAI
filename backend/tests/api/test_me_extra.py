@@ -117,3 +117,22 @@ def test_voice_preferences_reach_the_session(tmp_path: Path) -> None:
             "verbosity": "terse",
         }
         assert cs.runtime.state.config.verbosity == "terse"
+
+
+def test_effective_container_tags(client: TestClient) -> None:
+    signup(client)
+    eff = client.get("/api/me/container-tags/effective").json()
+    assert next(t for t in eff if t["marker_id"] == 1)["source"] == "built-in"
+    client.put(
+        "/api/me/container-tags/1",
+        json={"marker_id": 1, "ingredient": "rye flour", "label": "", "tare_g": None},
+        headers=csrf(client),
+    )
+    eff = client.get("/api/me/container-tags/effective").json()
+    one = next(t for t in eff if t["marker_id"] == 1)
+    assert one == {
+        "marker_id": 1,
+        "ingredient": "rye flour",
+        "label": "rye flour",
+        "source": "yours",
+    }

@@ -46,6 +46,27 @@ while nothing moves** and **10 fps** after motion or while a step needs vision (
 expected, mixing is armed). Rates are clamped to 0.5–15 fps. Clients should also skip a frame
 rather than queue it when the socket is backed up (`bufferedAmount`), as `CameraStream` does.
 
+## Camera test page (`/ws/camera?purpose=test`)
+The `/camera-test` page uses the same handshake and frames, on a connection of its own (sign-in
+required; close code 4001 without it). Nothing is confirmed and no cooking session is involved:
+each frame goes through the cooking detector (`ArucoDetector`) and the server answers with
+
+```json
+{"type":"detections","seq":12,"frame_size":[640,480],
+ "markers":[{"id":1,"corners":[[x,y],[x,y],[x,y],[x,y]],"ingredient":"all-purpose flour","label":"FLOUR"}],
+ "quality":{"brightness":131.2,"glare_fraction":0.004,"glare":false,"dark":false},
+ "fps":7.9,"ms":6.3,"dropped":0}
+```
+
+- `markers`: only ArUco tags (DICT_4X4_50). `ingredient` and `label` are `null` for a tag that is
+  not registered (`data/containers.json` overridden by the user's Settings → Containers).
+  Anything that is not a tag produces nothing.
+- `fps`: frames actually analysed per second (last 2 s); `ms`: analysis time of this frame;
+  `dropped`: frames replaced by a newer one while the server was busy.
+- `quality`: the same glare/dark heuristic the live screen warns with.
+- The server asks for at most 8 fps. A frame that cannot be decoded gets
+  `{"type":"detections","seq":…,"error":"…"}`.
+
 ## Backpressure and loss
 - The server keeps only the newest undecoded frame; older ones are dropped and counted.
 - No frame for 1.5 s makes the source yield "no frame"; the pipeline declares the camera lost

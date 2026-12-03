@@ -150,7 +150,7 @@ def markers_pdf(
     user: CurrentUser,
     db: DB,
     ids: str = Query(default="", max_length=200, description="comma-separated marker ids"),
-    size_mm: float = Query(default=50, ge=15, le=150),
+    size_mm: float = Query(default=50, ge=40, le=150),
 ) -> Response:
     """Printable markers: your tagged containers (or the given ids), labelled with contents."""
     labels = {
