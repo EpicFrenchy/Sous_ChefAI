@@ -1,5 +1,5 @@
 name: mixing_inconclusive_gives_time_cue
-description: The camera can't judge the mix (too dark). The engine switches to a time cue at once instead of waiting for max_seconds; "done" before min_seconds still gets "keep going".
+description: The camera can't judge the mix (too dark). The engine says so once and leaves it to the cook; "done" finishes the step.
 recipe: test_mini
 duration: 60
 timeline:
@@ -16,11 +16,10 @@ timeline:
   - {at: 5.5, voice: "yes"}
   - {at: 8, event: {type: mixing_inconclusive, reason: too_dark}}
   - {at: 11, voice: "done"}
-  - {at: 16, voice: "done"}
 expect:
   - step: mix
   - note: vision_inconclusive
   - speak: "I can't judge the mix from the camera"
-  - speak: "Keep mixing for about"
   - note: mixing_user_confirmed
+  - step: rest
   - no_speak: "I can't tell from the camera whether it's mixed"

@@ -128,10 +128,12 @@ PHRASES: dict[Intent, tuple[str, ...]] = {
         "wait", "wait a second", "wait a minute", "hold on", "hang on", "one second", "one sec",
         "a second", "a moment", "one moment", "give me a second", "give me a minute", "hold it",
         "stop", "stop talking", "quiet", "be quiet", "shh", "shush", "hold up",
+        "wait please", "pause the timer", "hold the timer", "freeze",
     ),
     Intent.RESUME: (
         "resume", "i am back", "okay i am back", "unpause", "let us resume", "resume cooking",
-        "start again", "back again",
+        "start again", "back again", "resume the timer", "unpause the timer", "restart the timer",
+        "carry on with the timer",
     ),
     Intent.CONTINUE: (
         "continue", "go on", "carry on", "keep going", "proceed", "okay continue",
@@ -193,7 +195,9 @@ PHRASES: dict[Intent, tuple[str, ...]] = {
     ),
     Intent.START: (
         "start", "let us start", "let us cook", "begin", "let us go", "start cooking",
-        "let us begin", "i am ready to start", "start the recipe",
+        "let us begin", "i am ready to start", "start the recipe", "go", "start the timer",
+        "start timer", "start it", "starting", "starting now", "i am starting", "begin now",
+        "start mixing", "start beating", "start whisking", "i am beating", "i am mixing",
     ),
 }  # fmt: skip
 
@@ -204,7 +208,10 @@ ALIASES: dict[str, Intent] = {
     "text": Intent.DONE, "neck": Intent.DONE, "skit": Intent.SKIP, "skips": Intent.SKIP,
     "scape": Intent.SKIP, "go bag": Intent.BACK, "go buck": Intent.BACK, "weight": Intent.WAIT,
     "way": Intent.WAIT, "wade": Intent.WAIT, "pours": Intent.PAUSE, "paws": Intent.PAUSE,
-    "re peat": Intent.REPEAT, "repeats": Intent.REPEAT, "repeat dat": Intent.REPEAT,
+    "wate": Intent.WAIT, "weight please": Intent.WAIT, "resoom": Intent.RESUME,
+    "resum": Intent.RESUME, "rezoom": Intent.RESUME, "re zoom": Intent.RESUME,
+    "star": Intent.START, "stark": Intent.START, "re peat": Intent.REPEAT,
+    "repeats": Intent.REPEAT, "repeat dat": Intent.REPEAT,
 }  # fmt: skip
 
 #: Tie-break order (earlier wins on equal score). Confirmations last: "no, skip it" is a skip.

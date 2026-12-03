@@ -1,5 +1,5 @@
 name: race_bowl_lifted_during_mixing
-description: Race rule 3. The bowl is lifted off the scale mid-mix. The mixing detector is suspended while it is off, restarts its window when it is back, and still concludes.
+description: Race rule 3. The bowl is lifted off the scale mid-mix. The mixing detector is suspended while it is off, restarts its window when it is back, and still suggests "looks mixed" (the cook decides).
 recipe: test_mini
 duration: 70
 timeline:
@@ -17,8 +17,10 @@ timeline:
   - {at: 12, mix: {duration: 50, converge_tau: 4}}
   - {at: 16, lift: true}
   - {at: 20, replace: true}
+  - {at: 60, voice: "done"}
 expect:
   - step: mix
   - action: start_mixing_detection
-  - speak: "well mixed"
+  - speak: "This looks mixed. Say done when you're happy."
+  - note: mixing_user_confirmed
   - step: rest

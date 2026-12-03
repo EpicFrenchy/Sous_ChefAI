@@ -102,7 +102,7 @@ _HANDLERS: dict[type[EventBase], Callable[[Txn, Any], None]] = {
     CameraLost: _camera_lost,
     CameraRestored: weight.on_camera_restored,
     WeightStable: _ignore,
-    MixingStarted: mixing.on_mixing_started,
+    MixingStarted: _ignore,  # the user starts the timer, not the camera
     MixingPlateau: _ignore,
     MixingDoneEvent: mixing.on_mixing_done,
     MixingInconclusive: mixing.on_mixing_inconclusive,

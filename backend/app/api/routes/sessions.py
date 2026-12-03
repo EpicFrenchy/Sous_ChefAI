@@ -25,7 +25,7 @@ from app.auth.tokens import read_access
 from app.cooking.session import Capabilities, CookingSession, SessionRegistry
 from app.db.models import ContainerTag, CookingSessionRow, RecordingMetadata, SessionNote, User
 from app.db.models import Recipe as RecipeRow
-from app.domain.actions import ShowStep, Speak, StartTimer, TimerKind
+from app.domain.actions import PauseTimer, ResumeTimer, ShowStep, Speak, StartTimer, TimerKind
 from app.domain.events import IngredientConfirmed, TimerFired
 from app.domain.recipe import Recipe
 from app.engine.config import EngineConfig
@@ -356,6 +356,10 @@ def timeline(sid: str, user: CurrentUser, db: DB) -> dict[str, Any]:
                 marks.append({"t": t, "kind": kind, "label": a.text})
             elif isinstance(a, StartTimer) and a.kind is not TimerKind.INTERNAL:
                 marks.append({"t": t, "kind": "timer", "label": f"{a.label} timer started"})
+            elif isinstance(a, PauseTimer):
+                marks.append({"t": t, "kind": "timer", "label": "Timer paused"})
+            elif isinstance(a, ResumeTimer):
+                marks.append({"t": t, "kind": "timer", "label": f"{a.label} timer resumed"})
         if isinstance(ev, TimerFired) and not ev.timer_id.startswith(("mix", "internal")):
             marks.append({"t": t, "kind": "timer", "label": f"{ev.label} done"})
     return {"recipe": log.recipe.title, "markers": marks}

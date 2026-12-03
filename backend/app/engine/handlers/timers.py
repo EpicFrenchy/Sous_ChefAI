@@ -14,14 +14,11 @@ from app.engine.flow import (
     cancel_timer,
     end_session,
     manual_offer_id,
-    mark_satisfied,
-    mix_max_id,
-    mix_min_id,
     start_timer,
     step_timer_id,
 )
-from app.engine.handlers import mixing, weight
-from app.engine.state import Status, TimerInfo
+from app.engine.handlers import step_timer, weight
+from app.engine.state import Status, TimerInfo, TimerPhase
 from app.engine.txn import Txn
 
 P = SpeechPriority
@@ -33,6 +30,14 @@ def _remove(tx: Txn, timer_id: str) -> None:
 
 def on_timer_started(tx: Txn, ev: TimerStarted) -> None:
     """Runtime confirms a timer. Adopt timers the engine did not start (e.g. from the UI)."""
+    if ev.timer_id.startswith(("step:", "manual:")):
+        # Engine-owned ids: only the engine starts these (a stray adoption would fake a step
+        # timer the cook never started).
+        if tx.state.timer(ev.timer_id) is None:
+            tx.note(
+                "timer_reserved_id", "Ignored an outside timer with an engine id", id=ev.timer_id
+            )
+        return
     if tx.state.timer(ev.timer_id) is None and tx.state.status is not Status.ENDED:
         info = TimerInfo(
             id=ev.timer_id, label=ev.label, kind=TimerKind.USER, ends_at=tx.now + ev.seconds
@@ -52,36 +57,44 @@ def on_timer_fired(tx: Txn, ev: TimerFired) -> None:
             "timer_unknown", "TimerFired for a timer the engine is not tracking", id=ev.timer_id
         )
         return
+    if info.paused_remaining is not None:
+        # A paused timer can't run out: a late deadline from before the pause is ignored.
+        tx.note("timer_paused_fired", "Deadline of a paused timer ignored", id=info.id)
+        return
     _remove(tx, info.id)
 
     if info.kind is TimerKind.INTERNAL:
         if s.status is Status.RUNNING and info.step_id == s.step.id:
-            if info.id == mix_min_id(s.step.id):
-                mixing.on_min_window(tx)
-            elif info.id == mix_max_id(s.step.id):
-                mixing.on_max_window(tx)
-            elif info.id == manual_offer_id(s.step.id):
+            if info.id == manual_offer_id(s.step.id):
                 weight.on_manual_offer(tx)
         else:
             tx.note("timer_stale", "Internal timer fired after its step ended", id=info.id)
         return
 
-    tx.say(T.TIMER_FIRED.format(label=info.label), P.SAFETY, "timer_fired")
-
     if info.kind is TimerKind.STEP:
-        if s.status is Status.RUNNING and info.id == step_timer_id(s.step.id):
-            mark_satisfied(tx, "timer_elapsed")
+        if (
+            s.status is Status.RUNNING
+            and info.id == step_timer_id(s.step.id)
+            and s.timer_phase is TimerPhase.RUNNING
+        ):
+            step_timer.time_up(tx)
+        else:
+            tx.say(T.TIMER_FIRED.format(label=info.label), P.SAFETY, "timer_fired")
         return
+
+    tx.say(T.TIMER_FIRED.format(label=info.label), P.SAFETY, "timer_fired")
 
     # Recipe / user timer: interrupt, then bring the user back to where they were.
     if tx.state.status is Status.FINISHING and not tx.state.user_visible_timers():
         end_session(tx, "completed")
         return
     if tx.state.status is Status.RUNNING and tx.state.last_instruction:
+        instruction = tx.state.last_instruction
+        if tx.state.timer_phase not in (None, TimerPhase.READY):
+            # The step's timer is already going: don't ask for "start" again.
+            instruction = instruction.removesuffix(f" {T.TIMER_READY}")
         tx.say(
-            T.TIMER_REMINDER.format(
-                order=tx.state.step.order, instruction=tx.state.last_instruction
-            ),
+            T.TIMER_REMINDER.format(order=tx.state.step.order, instruction=instruction),
             P.INSTRUCTION,
             "reminder",
             remember=False,
@@ -95,7 +108,9 @@ def time_left(tx: Txn) -> None:
         tx.say(T.NO_TIMERS, P.CUE, "time_left")
         return
     parts = [
-        T.TIME_LEFT_ONE.format(label=t.label, left=T.fmt_duration(t.ends_at - tx.now))
+        (T.TIME_LEFT_PAUSED if t.paused_remaining is not None else T.TIME_LEFT_ONE).format(
+            label=t.label, left=T.fmt_duration(t.remaining(tx.now))
+        )
         for t in timers
     ]
     tx.say(" ".join(parts), P.CUE, "time_left")

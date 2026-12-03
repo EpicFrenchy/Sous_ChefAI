@@ -648,6 +648,30 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
   - **Fixed on the way:** an intermittent test hang at app shutdown. A live session still running when the server stopped was cancelled mid-await. Sessions are now ended cleanly on shutdown (`SessionRegistry.stop_all`).
   - **Known flake:** `tests/browser/test_audio_check_page.py` sometimes hears no words from the fake microphone when the whole suite runs under load. It passes when run alone.
 
+- **M4 Voice-controlled step timers** (done). Engine changes announced in the plan: new actions `PauseTimer`, `ResumeTimer`, `PlaySound`; `TimerInfo.paused_remaining`; `EngineState.timer_phase`; `MixPhase` is now `mixing | suggested | done`.
+  - **Step timers** (`engine/handlers/step_timer.py`, pure, event-timestamp time). A step with a duration (a `TimerElapsed` leaf, or a mixing leaf's `min_seconds`) waits in READY: "… Say start when you begin."
+    - start / begin / go → "Timer started, 3 minutes."
+    - wait / pause / hold on → "Okay, waiting until you resume." (remaining time frozen).
+    - resume / continue / keep going → "Resuming, 1 minute 42 seconds left."
+    - Edge replies: "Already running." / "Nothing is running." / "Nothing is paused."
+    - Time up: a chime (`PlaySound`) and "Time's up.", then the step advances.
+    - Only the current step's timer pauses; the oven keeps running and interrupts. "How much time is left" works while paused ("…, paused"). A late deadline of a paused timer is ignored.
+    - On other steps these words keep their old meaning ("wait" during a pour holds the step).
+  - **Mixing detector only suggests:** "This looks mixed. Say done when you're happy." once. It never completes a step or touches a timer. Mixing steps complete on "done" (any time) or when their timer runs out. The min/max internal windows and the max-time fallback are gone.
+  - **Runtime:** pause cancels the deadline; resume reschedules it for the frozen remaining seconds on the injected clock. Timeline marks for pause/resume.
+  - **Intents:** more phrasings ("go", "start the timer", "pause the timer", "resume the timer", "hold the timer"…), fuzzy aliases, and "start"/"pause"/"resume" in Whisper's prompt.
+  - **Barge-in:** "wait"/"pause" are still accepted while the assistant speaks. "start"/"resume" are not (they are probably echo of "Say start…").
+  - **Screen:** a step-timer card with Not started / Running / **Paused** badge, mm:ss, and Start / Pause / Resume buttons (the same commands). The chime plays when `chimes` in the snapshot goes up. The main Pause button follows the timer when it is paused.
+  - **Simulated autopilot** says "start" on timed steps. Scenarios, console scripts and golden logs were updated (timed steps now need "start").
+  - **Tests:** `tests/unit/test_step_timers.py`.
+    - Engine: start, +60 s, wait, +10 min, time left while paused, resume → 2 minutes left, chime and "Time's up."
+    - Duplicate and invalid commands; a stale deadline while paused; outside timers cannot take an engine-owned id (found by the property test); "wait" off timer steps; the router accepting "wait" during speech.
+    - The real runtime on a `FakeClock`: the oven fires while the step timer is paused and the step timer doesn't, then it ends exactly 120 s after resume.
+    - New engine mixing tests (suggestion only, done wins, timer completes, inconclusive). Vitest for the timer card and chime. The audio scenario 17 now says "start", "wait a second" and "resume the timer" through real Whisper.
+  - **Found on the way:**
+    - with the synthetic test voice, Whisper base.en mishears single-word "wait" ("What?"), "resume" ("Resil.") and "pause" ("Yes."), whatever the prompt; "wait a second", "hold on", "resume the timer", "keep going" and "start" are recognized. **Needs a check with a real voice.**
+    - The oven reminder no longer repeats "Say start…" once the step's timer runs.
+
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).
 - Dedupe thresholds (`app/recipes/dedupe.py`, report in `docs/dedupe_report.md`):

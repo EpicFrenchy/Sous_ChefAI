@@ -197,7 +197,8 @@ class Console:
         if s.hold:
             self._print(f"   on hold: {s.hold}")
         for t in s.user_visible_timers():
-            self._print(f"   timer {t.label}: {max(0.0, t.ends_at - self.sim.now):.0f}s left")
+            paused = " (paused)" if t.paused_remaining is not None else ""
+            self._print(f"   timer {t.label}: {t.remaining(self.sim.now):.0f}s left{paused}")
         net = self.sim.tracker.net
         if net is not None:
             self._print(

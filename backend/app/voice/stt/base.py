@@ -11,9 +11,9 @@ from app.voice.audio import F32
 #: Command words always included in recognition biasing.
 COMMAND_WORDS = (
     "done", "next", "okay", "finished", "repeat that", "say that again", "skip", "go back",
-    "wait", "hold on", "pause", "resume", "continue", "how much time is left", "what's next",
-    "how much", "close enough", "too much", "no, this is", "stop", "slower", "faster",
-    "louder", "quieter", "yes", "no",
+    "start", "wait", "hold on", "pause", "resume", "continue", "how much time is left",
+    "what's next", "how much", "close enough", "too much", "no, this is", "stop", "slower",
+    "faster", "louder", "quieter", "yes", "no",
 )  # fmt: skip
 
 
@@ -34,8 +34,8 @@ class SttContext:
             names += [i.name for i in recipe.ingredients if i.name not in names]
         hot = tuple(dict.fromkeys([*names, *COMMAND_WORDS]))
         prompt = (
-            "Cooking assistant commands: done, next, repeat that, skip, go back, wait, "
-            "continue, how much time is left."
+            "Cooking assistant commands: done, next, repeat that, skip, go back, start, wait, "
+            "pause, resume, continue, how much time is left."
         )
         if names:
             prompt += " Ingredients: " + ", ".join(names) + "."

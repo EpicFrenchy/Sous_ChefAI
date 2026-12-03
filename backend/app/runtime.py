@@ -20,6 +20,8 @@ from app.domain.actions import (
     Action,
     CancelTimer,
     EndSession,
+    PauseTimer,
+    ResumeTimer,
     Speak,
     StartMixingDetection,
     StartTimer,
@@ -138,7 +140,15 @@ class SessionRuntime:
             # Schedule relative to the triggering event so engine and runtime agree on the deadline.
             delay = a.seconds - max(0.0, t - event_t)
             self._timers[tid] = self.clock.call_later(delay, lambda: self._fire(tid, label))
-        elif isinstance(a, CancelTimer):
+        elif isinstance(a, ResumeTimer):
+            old = self._timers.pop(a.timer_id, None)
+            if old:
+                old.cancel()
+            tid, label = a.timer_id, a.label
+            delay = a.seconds - max(0.0, t - event_t)
+            self._timers[tid] = self.clock.call_later(delay, lambda: self._fire(tid, label))
+        elif isinstance(a, (CancelTimer, PauseTimer)):
+            # A paused timer keeps no deadline here; the engine holds what is left.
             h = self._timers.pop(a.timer_id, None)
             if h:
                 h.cancel()

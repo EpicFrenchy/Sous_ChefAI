@@ -38,6 +38,18 @@ export interface TimerLine {
   id: string;
   label: string;
   remaining_s: number;
+  /** Frozen by "wait" (the current step's timer only). */
+  paused?: boolean;
+  /** The current step's own timer (as opposed to the oven or a timer you set). */
+  step?: boolean;
+}
+
+/** The current step's own duration timer ("beat for 3 minutes"), controlled by voice or buttons. */
+export interface StepTimer {
+  phase: "ready" | "running" | "paused" | "done";
+  label: string;
+  seconds: number;
+  remaining_s: number | null;
 }
 
 export interface Snapshot {
@@ -55,6 +67,9 @@ export interface Snapshot {
   mixing: { score?: number; phase?: string; [k: string]: unknown };
   steps: StepLine[];
   timers: TimerLine[];
+  step_timer?: StepTimer | null;
+  /** Chimes played so far; the screen plays one each time it goes up. */
+  chimes?: number;
   captions: CaptionLine[];
   detections: Detection[];
   vision_mode?: VisionMode;

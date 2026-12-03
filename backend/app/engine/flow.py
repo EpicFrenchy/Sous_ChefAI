@@ -19,7 +19,7 @@ from app.domain.actions import (
 from app.domain.conditions import MixingDone, TimerElapsed, is_satisfied
 from app.engine import templates as T
 from app.engine.plan import StepPlan, plan_step
-from app.engine.state import EngineState, MixPhase, Status, TimerInfo, WeightPhase
+from app.engine.state import EngineState, MixPhase, Status, TimerInfo, TimerPhase, WeightPhase
 from app.engine.txn import Txn
 
 P = SpeechPriority
@@ -40,14 +40,19 @@ def manual_offer_id(step_id: str) -> str:
     return f"manual:{step_id}"
 
 
-def mix_min_id(step_id: str) -> str:
-    """Internal timer: the mixing minimum window."""
-    return f"mixmin:{step_id}"
+def step_duration(state: EngineState) -> tuple[float, str] | None:
+    """The step's own duration, run by a voice-controlled timer: (seconds, label).
 
-
-def mix_max_id(step_id: str) -> str:
-    """Internal timer: the mixing maximum window."""
-    return f"mixmax:{step_id}"
+    A ``TimerElapsed`` leaf ("let it rest 5 minutes", "cook side one 2 minutes"), else a mixing
+    leaf's ``min_seconds`` ("beat for 90 seconds"). None if the step has no duration."""
+    plan = current_plan(state)
+    for leaf in plan.leaves:
+        if isinstance(leaf, TimerElapsed):
+            return leaf.seconds, leaf.label or f"Step {state.step.order}"
+    for leaf in plan.leaves:
+        if isinstance(leaf, MixingDone) and leaf.min_seconds > 0:
+            return leaf.min_seconds, "Mixing"
+    return None
 
 
 def start_timer(
@@ -98,7 +103,7 @@ def cleanup_step(tx: Txn) -> None:
     s = tx.state
     if s.weight_phase in (WeightPhase.POURING, WeightPhase.OVERSHOOT):
         tx.emit(StopWeightTracking())
-    if s.mix_phase in (MixPhase.MIXING, MixPhase.DETECTED_EARLY, MixPhase.FALLBACK):
+    if s.mix_phase is MixPhase.MIXING:
         tx.emit(StopMixingDetection())
     for t in s.timers:
         if t.step_id == s.step.id and t.kind in (TimerKind.STEP, TimerKind.INTERNAL):
@@ -114,7 +119,7 @@ def _reset_step_fields(tx: Txn, index: int, review_only: bool) -> None:
         cues_given=(),
         mix_phase=None,
         mix_started_at=None,
-        mix_seen_start=False,
+        timer_phase=None,
         review_only=review_only,
         last_wrong=None,
         step_scale_ok=tx.state.scale_connected,
@@ -151,6 +156,8 @@ def enter_step(tx: Txn, index: int, review_only: bool = False) -> None:
         return
     if plan.fallback_reason:
         text = f"{text} {T.FALLBACK_VOICE.format(reason=plan.fallback_reason)}"
+    if step_duration(s) is not None:
+        text = f"{text} {T.TIMER_READY}"
     tx.say(text, P.INSTRUCTION, "step")
 
     for spec in step.starts_timers:
@@ -172,37 +179,29 @@ def enter_step(tx: Txn, index: int, review_only: bool = False) -> None:
                 tx.say(T.NO_TAG.format(ingredient=ing.name), P.CORRECTION, "no_tag")
             elif not tx.state.camera_ok:
                 arm_manual_offer(tx, ing.name)
-        elif isinstance(leaf, TimerElapsed):
-            label = leaf.label or f"Step {step.order}"
-            start_timer(tx, step_timer_id(step.id), label, leaf.seconds, TimerKind.STEP, step.id)
-        elif isinstance(leaf, MixingDone) and not tx.state.camera_ok:
-            # No camera: go straight to the time cue (same rule as MixingInconclusive).
-            tx.set(mix_phase=MixPhase.FALLBACK, mix_started_at=tx.now)
-            tx.note(
-                "vision_inconclusive",
-                "No camera for this mixing step; gave a time cue",
-                step_id=step.id,
-                reason="vision_lost",
-                elapsed_s=0.0,
-            )
-            text = (
-                T.MIX_TIME_CUE.format(seconds=T.fmt_duration(leaf.min_seconds))
-                if leaf.min_seconds > 0
-                else T.MIX_TIME_CUE_NOW
-            )
-            tx.say(text, P.INSTRUCTION, "mix_time_cue")
         elif isinstance(leaf, MixingDone):
             tx.set(mix_phase=MixPhase.MIXING, mix_started_at=tx.now)
-            tx.emit(
-                StartMixingDetection(
-                    min_seconds=leaf.min_seconds,
-                    max_seconds=leaf.max_seconds,
-                    detector=leaf.detector,
+            if tx.state.camera_ok:
+                # HEURISTIC detector: it may suggest "looks mixed", never decides.
+                tx.emit(
+                    StartMixingDetection(
+                        min_seconds=leaf.min_seconds,
+                        max_seconds=leaf.max_seconds,
+                        detector=leaf.detector,
+                    )
                 )
-            )
-            start_timer(
-                tx, mix_max_id(step.id), "mixing max", leaf.max_seconds, TimerKind.INTERNAL, step.id
-            )
+            else:
+                tx.set(mix_phase=MixPhase.SUGGESTED)  # nothing will come from a camera
+                tx.note(
+                    "vision_inconclusive",
+                    "No camera for this mixing step; the cook decides",
+                    step_id=step.id,
+                    reason="vision_lost",
+                    elapsed_s=0.0,
+                )
+    if step_duration(tx.state) is not None:
+        # The step's own timer waits for "start": the user may still be getting ready.
+        tx.set(timer_phase=TimerPhase.READY)
 
 
 def mark_satisfied(tx: Txn, kind: str) -> None:

@@ -1,5 +1,5 @@
 name: race_camera_lost_mid_step
-description: Race rule 4. The camera goes dark while the flour container is expected. The engine says so and keeps waiting; "continue" does not confirm anything. After 20 s it offers manual confirmation; "this is the flour" is accepted and logged as manual, and the pour is still weighed. On the mixing step the camera is still out, so it gives a time cue.
+description: Race rule 4. The camera goes dark while the flour container is expected. The engine says so and keeps waiting; "continue" does not confirm anything. After 20 s it offers manual confirmation; "this is the flour" is accepted and logged as manual, and the pour is still weighed. On the mixing step the camera is still out, so there is no detector and the timer and done decide.
 recipe: test_mini
 duration: 80
 timeline:
@@ -28,6 +28,6 @@ expect:
   - action: start_weight_tracking
   - speak: "Stop."
   - step: mix
+  - speak: "Whisk everything until smooth. Say start when you begin."
   - note: vision_inconclusive
-  - speak: "I can't judge the mix from the camera. Keep mixing for about 10 seconds"
   - note: mixing_user_confirmed

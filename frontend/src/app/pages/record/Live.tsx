@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../../api/client";
-import { CookSocket, type CookStatus, type Snapshot, type TimerLine } from "../../live/cookSocket";
+import { CookSocket, type CookStatus, type Snapshot, type StepTimer, type TimerLine } from "../../live/cookSocket";
+import { playChime } from "../../audio/chime";
 import { audioRunning, onAudioState, unlockAudio } from "../../audio/context";
 import { LiveVoice, type VoiceState } from "../../live/voice";
 import { formatWeight, sentence } from "../../format";
@@ -124,15 +125,40 @@ function WeightReadout({ s }: { s: Snapshot }) {
 }
 
 function TimerStrip({ timers }: { timers: TimerLine[] }) {
-  if (!timers.length) return null;
+  const others = timers.filter((t) => !t.step); // the step's own timer has its own panel
+  if (!others.length) return null;
   return (
     <ul className="timer-strip" aria-label="Timers">
-      {timers.map((t) => (
+      {others.map((t) => (
         <li key={t.id} className={t.remaining_s <= 0 ? "done" : ""}>
           <Icon name="timer" size={20} /> <span>{t.label}</span> <strong>{t.remaining_s <= 0 ? "Done" : mmss(t.remaining_s)}</strong>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** The current step's timer: Start / Pause / Resume (the same words you can say). */
+export function StepTimerPanel({ timer, send, disabled }: { timer: StepTimer; send: (text: string) => void; disabled?: boolean }) {
+  const left = timer.remaining_s ?? timer.seconds;
+  const badge = { ready: "Not started", running: "Running", paused: "Paused", done: "Time's up" }[timer.phase];
+  return (
+    <section className={`card step-timer ${timer.phase}`} aria-labelledby="st-h">
+      <div className="row">
+        <Icon name="timer" />
+        <h2 id="st-h" className="grow">{timer.label}</h2>
+        <span className={`badge${timer.phase === "paused" ? " warn" : timer.phase === "running" ? " ok" : ""}`} role="status">{badge}</span>
+      </div>
+      <p className="step-timer-time" aria-label={`${mmss(left)} left`}>{timer.phase === "done" ? "0:00" : mmss(left)}</p>
+      <div className="row wrap">
+        {timer.phase === "ready" && <Button big variant="primary" icon="play" onClick={() => send("start")} disabled={disabled}>Start</Button>}
+        {timer.phase === "running" && <Button big icon="pause" onClick={() => send("wait")} disabled={disabled}>Pause</Button>}
+        {timer.phase === "paused" && <Button big variant="primary" icon="play" onClick={() => send("resume")} disabled={disabled}>Resume</Button>}
+      </div>
+      <p className="muted small">
+        {timer.phase === "ready" ? "Or say \u201cstart\u201d." : timer.phase === "running" ? "Say \u201cwait\u201d to pause it." : timer.phase === "paused" ? "Say \u201cresume\u201d to carry on." : ""}
+      </p>
+    </section>
   );
 }
 
@@ -182,7 +208,15 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
     }
   }, [sid]);
 
-  const paused = !!snap?.paused;
+  const paused = !!snap?.paused || snap?.step_timer?.phase === "paused";
+  const chimes = snap ? snap.chimes ?? 0 : null;
+  const heardChimes = useRef<number | null>(null);
+  useEffect(() => {
+    if (chimes === null) return;
+    // The first snapshot sets the baseline: a chime from before this screen opened stays silent.
+    if (heardChimes.current !== null && chimes > heardChimes.current) playChime();
+    heardChimes.current = chimes;
+  }, [chimes]);
   const togglePause = useCallback(() => send(paused ? "resume" : "pause"), [send, paused]);
 
   useEffect(() => {
@@ -277,6 +311,7 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
               {hint && <p className="muted">{hint}</p>}
             </div>
           )}
+          {snap?.step_timer && !snap.ended && <StepTimerPanel timer={snap.step_timer} send={send} />}
           <TimerStrip timers={snap?.timers ?? []} />
           <div className="controls" role="group" aria-label="Session controls">
             <Button big icon={paused ? "play" : "pause"} onClick={togglePause} disabled={!snap || snap.ended} aria-keyshortcuts="Space">

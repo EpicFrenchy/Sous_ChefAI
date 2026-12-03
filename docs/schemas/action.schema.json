@@ -153,6 +153,82 @@
       "title": "LogNote",
       "type": "object"
     },
+    "PauseTimer": {
+      "additionalProperties": false,
+      "description": "Freeze a running timer: the runtime cancels its deadline; the engine keeps what is left.",
+      "properties": {
+        "timer_id": {
+          "title": "Timer Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "pause_timer",
+          "default": "pause_timer",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "timer_id"
+      ],
+      "title": "PauseTimer",
+      "type": "object"
+    },
+    "PlaySound": {
+      "additionalProperties": false,
+      "description": "A short sound on the cooking screen (the chime when a step's timer runs out).",
+      "properties": {
+        "sound": {
+          "const": "chime",
+          "default": "chime",
+          "title": "Sound",
+          "type": "string"
+        },
+        "type": {
+          "const": "play_sound",
+          "default": "play_sound",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "PlaySound",
+      "type": "object"
+    },
+    "ResumeTimer": {
+      "additionalProperties": false,
+      "description": "Run a paused timer again for the ``seconds`` it had left when it was paused.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/TimerKind"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "seconds": {
+          "title": "Seconds",
+          "type": "number"
+        },
+        "timer_id": {
+          "title": "Timer Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "resume_timer",
+          "default": "resume_timer",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "timer_id",
+        "label",
+        "seconds",
+        "kind"
+      ],
+      "title": "ResumeTimer",
+      "type": "object"
+    },
     "ShowStep": {
       "additionalProperties": false,
       "description": "Display a step on screen.",
@@ -376,7 +452,7 @@
       "type": "object"
     },
     "TimerKind": {
-      "description": "Why a timer exists.\n\n- ``recipe``: a parallel oven/stovetop timer; firing interrupts with a SAFETY alert.\n- ``step``: backs a ``TimerElapsed`` completion condition.\n- ``user``: set by voice (\"set a timer for 5 minutes\").\n- ``internal``: engine bookkeeping (mixing min/max windows); never spoken.",
+      "description": "Why a timer exists.\n\n- ``recipe``: a parallel oven/stovetop timer; firing interrupts with a SAFETY alert.\n- ``step``: backs a ``TimerElapsed`` completion condition.\n- ``user``: set by voice (\"set a timer for 5 minutes\").\n- ``internal``: engine bookkeeping (e.g. the manual-confirmation offer); never spoken.",
       "enum": [
         "recipe",
         "step",
@@ -394,6 +470,9 @@
       "end_session": "#/$defs/EndSession",
       "expect_container": "#/$defs/ExpectContainer",
       "log_note": "#/$defs/LogNote",
+      "pause_timer": "#/$defs/PauseTimer",
+      "play_sound": "#/$defs/PlaySound",
+      "resume_timer": "#/$defs/ResumeTimer",
       "show_step": "#/$defs/ShowStep",
       "speak": "#/$defs/Speak",
       "start_mixing_detection": "#/$defs/StartMixingDetection",
@@ -420,6 +499,15 @@
     },
     {
       "$ref": "#/$defs/CancelTimer"
+    },
+    {
+      "$ref": "#/$defs/PauseTimer"
+    },
+    {
+      "$ref": "#/$defs/ResumeTimer"
+    },
+    {
+      "$ref": "#/$defs/PlaySound"
     },
     {
       "$ref": "#/$defs/StartWeightTracking"

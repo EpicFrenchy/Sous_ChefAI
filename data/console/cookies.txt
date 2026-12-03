@@ -10,9 +10,12 @@ this is butter
 # Too much brown sugar: spoon some out.
 too much
 :remove 14
+# Timed steps wait for you: say start when you begin.
+start
 :mix 100
 done
 done
+start
 :mix 40
 :show
 :fill
@@ -20,12 +23,16 @@ done
 :fill
 :show
 :fill
+start
 :mix 25
 :show
 :fill
+start
 :mix 20
 done
 how much time is left?
+start
 :wait 600
+start
 :wait 120
 done

@@ -20,7 +20,7 @@ from app.engine.flow import (
     maybe_advance,
     step_complete,
 )
-from app.engine.handlers import info, mixing, timers, weight
+from app.engine.handlers import info, mixing, step_timer, timers, weight
 from app.engine.state import Status, WeightPhase
 from app.engine.txn import Txn
 
@@ -159,6 +159,11 @@ def on_voice(tx: Txn, ev: VoiceCommand) -> None:
 def _dispatch(tx: Txn, ev: VoiceCommand) -> None:
     intent = ev.intent
     status = tx.state.status
+    if intent in step_timer.TIMER_INTENTS and step_timer.active(tx) and tx.state.hold is None:
+        # A step with its own timer: start / wait / resume act on that timer. Elsewhere
+        # these words keep their usual meaning ("wait" during a pour holds the step).
+        step_timer.command(tx, intent)
+        return
     if intent is Intent.START:
         start(tx)
         return
@@ -250,9 +255,7 @@ def done(tx: Txn) -> None:
     if plan.has("mixing_done") and mixing.user_done(tx):
         return
     if plan.has("timer_elapsed") and "timer_elapsed" not in s.satisfied:
-        t = s.timer(f"step:{s.step.id}")
-        left = T.fmt_duration(t.ends_at - tx.now) if t else "a little time"
-        tx.say(T.TIMER_STEP_NOT_DONE.format(left=left), P.CUE, "timer_not_done")
+        step_timer.not_done_reply(tx)
         return
     maybe_advance(tx)
 

@@ -8,7 +8,7 @@ the contract the code and tests implement. Each rule names the test that covers 
 ## 1. Step progression
 - A step advances **only** when its effective completion condition is satisfied, or on an explicit
   `skip`. Property test: `test_never_advances_without_completion_or_skip`.
-- Completion events: `TargetReached`, `TimerFired` (step timer), `MixingDone` (plus the min window),
+- Completion events: `TargetReached`, `TimerFired` (the step's own timer, once started by the cook), `done` on mixing steps (vision `MixingDone` only suggests),
   `done` / `UserDone`, `close enough`. `continue` / `resume` only *release* a completion that
   already happened while held.
 - `Composite(all|any)` steps arm every leaf at once and advance when the boolean combination holds.
@@ -38,28 +38,41 @@ told, and `done` accepts the amount (logged as `user_confirmed_weight`).
 - **Cooldown:** at most once per `wrong_container_cooldown_s` (default 10 s), whichever wrong container. Unregistered tags produce no event (an on-screen hint only); hands and other objects produce nothing.
 - **"(No,) this is {X}"** is a manual confirmation request: accepted only where manual confirmation is allowed (see 3.1) and X names the expected ingredient; otherwise *"I can only tell the X by its tag..."* or *"...This step needs the Y."*. Every outcome writes an `ingredient_manual` LogNote (claim, expected, allowed, accepted, the last wrong tag).
 
-## 5. Mixing steps (HEURISTIC)
-- The mixing window starts on step entry and restarts once when vision reports `MixingStarted`.
-- `MixingDone` before `min_seconds`: wait for an internal min-window timer, then say stop. Never earlier.
-- `done` before `min_seconds`: *"Keep mixing for about N more."*
-- No detection by `max_seconds`: stop detection, log `vision_inconclusive`, ask the user. `done` then completes the step.
-- `MixingInconclusive(reason)` (too dark, no contrast, camera lost): stop detection, cancel the max window, log `vision_inconclusive` with the reason, and give a **time cue**: *"I can't judge the mix from the camera. Keep mixing for about N, then say done."* (or *"...Say done when it looks smooth."* once `min_seconds` have passed). `done` before `min_seconds` still gets *"Keep mixing..."*.
+## 5. Mixing steps (HEURISTIC: the detector only suggests)
+- The mixing detector is armed on step entry (when the camera works). It **never completes the step and never starts, pauses or stops a timer.** `MixingStarted` is logged only.
+- `MixingDone` from vision: said once, *"This looks mixed. Say done when you're happy."* (CUE), logged as `mixing_detected`; detection stops. The step stays.
+- A mixing step completes on **`done`** (or the Done button), at any time, or when its **duration timer** (`min_seconds`, see 6.1) runs out. An explicit `done` wins: the engine never stops you, you stop.
+- `MixingInconclusive(reason)` (too dark, no contrast, camera lost) or entering the step without a camera: detection stops, `vision_inconclusive` is logged with the reason. Without a running timer the engine says *"I can't judge the mix from the camera. Say done when it looks smooth."*
+- `max_seconds` is passed to the detector (how long it judges) but no longer drives the engine.
 - A step's tuned detector parameters (`completion.detector`) travel in `StartMixingDetection.detector`.
-- Vision is never ground truth. Every vision detection is logged (`mixing_detected`).
 
 ## 6. Timers
-- Kinds: **recipe** (oven or stovetop, started by a step's `starts_timers`), **step** (backs `TimerElapsed`), **user** (by voice), **internal** (mixing windows; never spoken).
+- Kinds: **recipe** (oven or stovetop, started by a step's `starts_timers`), **step** (the step's own duration, 6.1), **user** (by voice), **internal** (the manual-confirmation offer; never spoken).
 - Recipe and user timers are independent of step flow. They survive skip, back and pause.
-- Any non-internal `TimerFired` gives a SAFETY Speak, **even mid-pour**. For recipe and user timers it is followed by an INSTRUCTION reminder: *"Back to step N. {last instruction}"*. The pour continues.
-- **TimerFired is never lost:** every firing yields a Speak or a LogNote. An unknown timer with a label is still announced. Property test: `test_timer_fired_is_never_lost`.
-- Leaving a step cancels its step and internal timers, but not recipe or user timers.
+- Any non-internal `TimerFired` gives a SAFETY Speak, **even mid-pour**. For recipe and user timers it is followed by an INSTRUCTION reminder: *"Back to step N. {last instruction}"* (without *"Say start when you begin."* once the step's timer is going). The pour continues.
+- **TimerFired is never lost:** every firing yields a Speak or a LogNote. An unknown timer with a label is still announced. A late deadline of a *paused* timer is logged (`timer_paused_fired`) and ignored. Property test: `test_timer_fired_is_never_lost`.
+- Leaving a step cancels its step and internal timers (running or paused), but not recipe or user timers.
 - After the last step, if recipe or user timers are still running, the session is `finishing`. It ends when the last one fires.
 
+### 6.1 The step's own timer, by voice (`handlers/step_timer.py`)
+- A step **has a duration** if it has a `TimerElapsed` leaf ("rest 5 minutes", "bake 10 minutes"), else a mixing leaf with `min_seconds > 0` ("beat for 90 seconds"; label *Mixing*).
+- On entry it waits in **READY**: the instruction ends with *"Say start when you begin."* Nothing runs yet: the cook may still be getting the tray in.
+- **start / begin / go** (or the Start button): READY → RUNNING, *"Timer started, 3 minutes."* (`StartTimer`). On RUNNING: *"Already running."* On PAUSED: resumes.
+- **wait / pause / hold on** (or Pause): RUNNING → PAUSED, *"Okay, waiting until you resume."* (`PauseTimer`; the remaining time is frozen in `TimerInfo.paused_remaining`). Otherwise *"Nothing is running."*
+- **resume / continue / keep going** (or Resume): PAUSED → RUNNING, *"Resuming, 1 minute 42 seconds left."* (`ResumeTimer` with the frozen seconds). Otherwise *"Nothing is paused."*
+- Time up: `PlaySound(chime)` and *"Time's up."* (SAFETY); the leaf (`timer_elapsed`, or `mixing_done`) is satisfied and the step advances.
+- Only the current step's timer pauses: the oven and timers you set keep running and still interrupt.
+- `time left` works while paused: *"Beating: 2 minutes left, paused."*
+- `done` on a timed non-mixing step: *"The timer hasn't started..."* (READY) or *"There's still N on this step's timer. Say skip to move on anyway."*
+- Precedence: on a step with an unfinished timer, start/wait/pause/resume/continue act on that timer (unless the session is held or paused for another reason, e.g. the scale was lost). On every other step they keep the meanings in section 7 ("wait" during a pour holds the step).
+- Pure: remaining time is `ends_at - now` from event timestamps; the runtime only cancels and reschedules deadlines on the injected clock.
+- While the assistant is speaking, "wait" and "pause" are barge-in intents (`voice/intent_router.py` `BARGE_IN`) and act at once. "start" and "resume" are not: heard over the assistant's own voice (which itself says "Say start...") they are more likely echo, so they are dropped and must be said again once it stops.
+
 ## 7. Pause, wait, repeat, back, time left
-- `pause` / `wait`: hold step advancement. Completion events are still recorded; the step advances on `resume` / `continue`. Timers keep running and still interrupt. Pour cues are suppressed while held, but *stop* is still said.
+- `pause` / `wait` (on a step without its own running timer, see 6.1): hold step advancement. Completion events are still recorded; the step advances on `resume` / `continue`. Timers keep running and still interrupt. Pour cues are suppressed while held, but *stop* is still said.
 - `repeat`: re-speaks the last INSTRUCTION verbatim. Returns the identical state object. Property test: `test_repeat_does_not_change_state`.
 - `back`: returns to the previous step and re-announces it. If that step's ingredient is already in the bowl (pouring had started), the engine says it can't be taken out and offers `continue`. Nothing is re-weighed.
-- `time left`: lists non-internal timers, soonest first.
+- `time left`: lists non-internal timers, soonest first (paused ones last, marked *paused*).
 
 ## 8. Race rules
 | Situation | Winner | Behavior |
@@ -69,12 +82,12 @@ told, and `done` accepts the amount (logged as `user_confirmed_weight`).
 | **skip** while a target-reached event is in flight | Skip | Step advances once; the late `TargetReached` has a stale target and is ignored |
 | **done** said twice within `voice_debounce_s` (1 s) | First | Duplicate ignored, so a double "done" cannot skip two steps |
 | **Overshoot** then **TargetReached** after spooning out | Weight | Accept ("That's right now.") |
-| Vision **MixingDone** before `min_seconds` | Min time | Wait for the min window |
+| Vision **MixingDone** | The cook | A suggestion only (*"This looks mixed..."*); `done` or the step's timer completes the step |
 | Scale **disconnects** mid-pour | User | **Pause the step** (`hold=paused`): *"I've lost the scale, so I've paused this step... say continue and I'll take your word for it."* **continue**/**done** accepts the amount (logged `user_confirmed_weight`). If the scale returns first: *"The scale is back. Say continue to carry on."*, then **continue** resumes weighing. Waiting for a container: *"...say done once the X is in"* (unchanged) |
 | **Marker** seen while a pour is being weighed | Pour | Fusion drops it (`fusion: marker_during_pour`); no wrong-container correction. When the next step expects a container, the one still in view is re-announced |
 | **Bowl lifted** during mixing | Mixing pauses | Fusion suspends the mixing detector; on replace it restarts its plateau window |
 | **Camera lost** while a container is expected | Evidence | Said once: *"The camera isn't sending video, so I can't check the X tag yet. I'll wait."* The engine keeps waiting; **continue**/**done** confirm nothing. After 20 s (an internal timer) it offers manual confirmation (*"Say this is X, or press confirm..."*). Camera back: the offer is cancelled. Entering such a step with the camera out does the same |
-| **Camera lost** on a mixing step (or entering one without a camera) | Time | Same as `MixingInconclusive` with reason `vision_lost`: time cue |
+| **Camera lost** on a mixing step (or entering one without a camera) | The cook | Same as `MixingInconclusive` with reason `vision_lost`; the timer and `done` still work |
 | Events after the session ended | None | Ignored, except a late `TimerFired`, which is logged |
 
 ### Sensor fusion (`app/fusion/`)

@@ -257,3 +257,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 .stats dt { font-size: var(--fs-sm, 0.875rem); color: var(--muted, #666); }
 .stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .camera-test .camera-view { aspect-ratio: 4 / 3; }
+
+/* The current step's own timer */
+.step-timer h2 { margin: 0; font-size: var(--fs-lg); }
+.step-timer-time { font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; margin: var(--space-1) 0; }
+.step-timer.paused .step-timer-time { opacity: 0.6; }

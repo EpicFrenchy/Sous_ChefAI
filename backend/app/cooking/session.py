@@ -32,9 +32,11 @@ from app.domain.actions import (
     Action,
     EndSession,
     ExpectContainer,
+    PlaySound,
     Speak,
     StartMixingDetection,
     StartWeightTracking,
+    TimerKind,
 )
 from app.domain.events import (
     CameraLost,
@@ -47,7 +49,7 @@ from app.domain.events import (
 from app.domain.recipe import Recipe
 from app.engine.config import EngineConfig
 from app.engine.flow import current_plan
-from app.engine.state import EngineState, MixPhase, Status, WeightPhase
+from app.engine.state import EngineState, MixPhase, Status, TimerPhase, WeightPhase
 from app.fusion.signals import SignalLogger
 from app.runtime import SessionRuntime
 from app.scenarios.simulation import Simulation
@@ -115,6 +117,8 @@ class CookingSession:
         self.fast_timers = fast_timers
         self.feed = DashboardFeed()
         self.captions: deque[Caption] = deque(maxlen=200)
+        #: Chimes played so far (the screen plays one each time this goes up).
+        self.chimes = 0
         self.ended = False
         self.end_reason = ""
         self.log_path = log_path
@@ -197,6 +201,8 @@ class CookingSession:
     def _on_action(self, t: float, a: Action) -> None:
         if isinstance(a, Speak):
             self.captions.append(Caption(round(self.now, 1), "assistant", a.text))
+        if isinstance(a, PlaySound):
+            self.chimes += 1
         self.feed.on_action(t, a)
         if isinstance(a, EndSession):
             self.ended = True
@@ -240,8 +246,10 @@ class CookingSession:
         plan = current_plan(s)
         if plan.has("voice_confirm") and "voice_confirm" not in s.satisfied:
             return True
-        if s.mix_phase is MixPhase.FALLBACK:
-            return True
+        if s.timer_phase is TimerPhase.READY:
+            return True  # the simulated cook says "start"
+        if s.mix_phase is MixPhase.SUGGESTED and s.timer_phase is None:
+            return True  # no duration: the simulated cook says "done" after the suggestion
         if s.weight_phase is WeightPhase.AWAIT_CONTAINER:
             from app.engine.handlers.weight import manual_allowed
 
@@ -262,8 +270,9 @@ class CookingSession:
             self.on_heard(f"this is {name} (autopilot)")
             sim.inject(t, VoiceCommand(intent=Intent.OVERRIDE_CONTAINER, slot=name, source="sim"))
             return
-        self.on_heard("done (autopilot)")
-        sim.inject(t, to_command("done"))
+        word = "start" if s.timer_phase is TimerPhase.READY else "done"
+        self.on_heard(f"{word} (autopilot)")
+        sim.inject(t, to_command(word))
 
     def _only_timer_waiting(self, s: EngineState) -> bool:
         if self._plans:
@@ -274,7 +283,9 @@ class CookingSession:
             return False
         plan = current_plan(s)
         return (
-            plan.has("timer_elapsed") and not plan.has("voice_confirm") and s.weight_phase is None
+            s.timer_phase is TimerPhase.RUNNING
+            and not plan.has("voice_confirm")
+            and s.weight_phase is None
         )
 
     # --- run loop -------------------------------------------------------------------------
@@ -440,10 +451,14 @@ class CookingSession:
                     {
                         "id": tm.id,
                         "label": tm.label,
-                        "remaining_s": max(0.0, round(tm.ends_at - self.now, 1)),
+                        "remaining_s": round(tm.remaining(self.now), 1),
+                        "paused": tm.paused_remaining is not None,
+                        "step": tm.kind is TimerKind.STEP,
                     }
                     for tm in s.user_visible_timers()
                 ],
+                "step_timer": self._step_timer(s),
+                "chimes": self.chimes,
                 "captions": [c.__dict__ for c in list(self.captions)[-30:]],
                 "detections": self.detections(),
                 "paused": s.hold is not None,
@@ -451,6 +466,23 @@ class CookingSession:
             }
         )
         return base
+
+    def _step_timer(self, s: EngineState) -> dict[str, Any] | None:
+        """The current step's own timer, for the Start / Pause / Resume buttons."""
+        from app.engine.flow import step_duration, step_timer_id
+
+        if s.status is not Status.RUNNING or s.timer_phase is None:
+            return None
+        dur = step_duration(s)
+        if dur is None:
+            return None
+        info = s.timer(step_timer_id(s.step.id))
+        return {
+            "phase": s.timer_phase.value,
+            "label": dur[1],
+            "seconds": dur[0],
+            "remaining_s": round(info.remaining(self.now), 1) if info else None,
+        }
 
     def _vision_state(self, s: EngineState) -> dict[str, Any]:
         """What the screen needs to say about identification. Never claims a detection without

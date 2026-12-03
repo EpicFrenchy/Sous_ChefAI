@@ -32,13 +32,24 @@ class WeightPhase(StrEnum):
 
 
 class MixPhase(StrEnum):
-    """Sub-state of a mixing leaf on the current step."""
+    """Sub-state of a mixing leaf on the current step.
+
+    The mixing detector (a HEURISTIC) only suggests: it never completes the step."""
 
     MIXING = "mixing"
-    #: Vision said done before ``min_seconds``; waiting for the min window.
-    DETECTED_EARLY = "detected_early"
-    #: ``max_seconds`` passed with no detection; asked the user.
-    FALLBACK = "fallback"
+    #: The detector thinks it is mixed and said so once; the user decides ("done").
+    SUGGESTED = "suggested"
+    DONE = "done"
+
+
+class TimerPhase(StrEnum):
+    """The current step's own duration timer ("beat for 3 minutes"), controlled by voice."""
+
+    #: Announced; waits for "start" (the user may still be getting ready).
+    READY = "ready"
+    RUNNING = "running"
+    #: Frozen by "wait"/"pause"; "resume" carries on with the time that was left.
+    PAUSED = "paused"
     DONE = "done"
 
 
@@ -54,6 +65,14 @@ class TimerInfo(BaseModel):
     kind: TimerKind
     ends_at: float
     step_id: str | None = None
+    #: Seconds left when paused (None while running). A paused timer never fires.
+    paused_remaining: float | None = None
+
+    def remaining(self, now: float) -> float:
+        """Seconds left at ``now`` (frozen while paused)."""
+        if self.paused_remaining is not None:
+            return self.paused_remaining
+        return max(0.0, self.ends_at - now)
 
 
 class EngineState(BaseModel):
@@ -73,7 +92,8 @@ class EngineState(BaseModel):
     cues_given: tuple[float, ...] = ()
     mix_phase: MixPhase | None = None
     mix_started_at: float | None = None
-    mix_seen_start: bool = False
+    #: The step's own duration timer (None if the step has no duration).
+    timer_phase: TimerPhase | None = None
     #: Re-visiting a step whose ingredient is already in the bowl (after "back").
     review_only: bool = False
     #: Scale state captured on step entry; the step's plan does not change mid-step.
@@ -123,5 +143,5 @@ class EngineState(BaseModel):
         """Non-internal timers, soonest first."""
         return sorted(
             (t for t in self.timers if t.kind is not TimerKind.INTERNAL),
-            key=lambda t: (t.ends_at, t.id),
+            key=lambda t: (t.paused_remaining is not None, t.ends_at, t.id),
         )

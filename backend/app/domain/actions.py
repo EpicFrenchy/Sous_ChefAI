@@ -28,7 +28,7 @@ class TimerKind(StrEnum):
     - ``recipe``: a parallel oven/stovetop timer; firing interrupts with a SAFETY alert.
     - ``step``: backs a ``TimerElapsed`` completion condition.
     - ``user``: set by voice ("set a timer for 5 minutes").
-    - ``internal``: engine bookkeeping (mixing min/max windows); never spoken.
+    - ``internal``: engine bookkeeping (e.g. the manual-confirmation offer); never spoken.
     """
 
     RECIPE = "recipe"
@@ -84,6 +84,30 @@ class CancelTimer(_Action):
 
     type: Literal["cancel_timer"] = "cancel_timer"
     timer_id: str
+
+
+class PauseTimer(_Action):
+    """Freeze a running timer: the runtime cancels its deadline; the engine keeps what is left."""
+
+    type: Literal["pause_timer"] = "pause_timer"
+    timer_id: str
+
+
+class ResumeTimer(_Action):
+    """Run a paused timer again for the ``seconds`` it had left when it was paused."""
+
+    type: Literal["resume_timer"] = "resume_timer"
+    timer_id: str
+    label: str
+    seconds: float
+    kind: TimerKind
+
+
+class PlaySound(_Action):
+    """A short sound on the cooking screen (the chime when a step's timer runs out)."""
+
+    type: Literal["play_sound"] = "play_sound"
+    sound: Literal["chime"] = "chime"
 
 
 class StartWeightTracking(_Action):
@@ -152,6 +176,9 @@ Action = Annotated[
     | ExpectContainer
     | StartTimer
     | CancelTimer
+    | PauseTimer
+    | ResumeTimer
+    | PlaySound
     | StartWeightTracking
     | StopWeightTracking
     | StartMixingDetection

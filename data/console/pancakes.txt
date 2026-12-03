@@ -10,6 +10,8 @@ done
 :fill
 :show
 :fill
+# Timed steps wait for you: say start when you begin.
+start
 :mix 20
 done
 # Milk and butter have no tags: confirm them yourself.
@@ -19,10 +21,14 @@ repeat
 done
 this is butter
 :fill
+start
 :mix 25
 how much time is left?
+start
 :wait 300
+start
 :wait 120
+start
 :wait 90
 done
 done

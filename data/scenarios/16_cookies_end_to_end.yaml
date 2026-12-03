@@ -13,9 +13,11 @@ timeline:
   - {at: 20, show_tag: 12}
   - {at: 21.5, pour: {grams: 159.8, rate: 30}}
   - {at: 29, mix: {duration: 150, converge_tau: 20}}
+  - {at: 30, voice: "start"}                     # cream: 90 s timer
   - {at: 130, voice: "done"}                     # vanilla (voice confirm: 4 g)
   - {at: 133, voice: "done"}                     # eggs
   - {at: 135, mix: {duration: 60, converge_tau: 5}}
+  - {at: 136, voice: "start"}                    # beat eggs: 30 s
   - {at: 175, show_tag: 1}
   - {at: 176.5, pour: {grams: 270, rate: 40}}
   - {at: 186, show_tag: 13}
@@ -23,10 +25,14 @@ timeline:
   - {at: 194, show_tag: 14}
   - {at: 195.5, pour: {grams: 6, rate: 2}}
   - {at: 202, mix: {duration: 60, converge_tau: 5}}
+  - {at: 203, voice: "start"}                    # combine: 20 s
   - {at: 232, show_tag: 15}
   - {at: 233.5, pour: {grams: 340, rate: 50}}
   - {at: 243, mix: {duration: 40, converge_tau: 3}}
+  - {at: 244, voice: "start"}                    # fold: 10 s
   - {at: 265, voice: "done"}                     # tray scooped
+  - {at: 267, voice: "start"}                    # bake: 10 minutes, once the tray is in
+  - {at: 870, voice: "start"}                    # cool on the tray: 2 minutes
   - {at: 1010, voice: "done"}                    # moved to rack
 expect:
   - step: preheat
@@ -36,7 +42,8 @@ expect:
   - step: brown_sugar
   - speak: "Pour the brown sugar. Three quarters of a cup, about 160 grams."
   - step: cream
-  - speak: "well mixed"
+  - speak: "Timer started, 1 minute 30 seconds."
+  - speak: "Time's up."
   - step: vanilla
   - speak: "below what the scale can measure reliably"
   - step: eggs
@@ -55,7 +62,7 @@ expect:
   - speak: "Oven preheat timer is done!"
     priority: safety
   - speak: "Back to step 16."
-  - speak: "Cookies timer is done!"
+  - speak: "Time's up."
   - step: cool
   - step: rack
   - ended: completed

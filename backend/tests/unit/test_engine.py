@@ -5,11 +5,13 @@ from app.domain.actions import (
     EndSession,
     ExpectContainer,
     LogNote,
+    PlaySound,
     ShowStep,
     SpeechPriority,
     StartMixingDetection,
     StartTimer,
     StartWeightTracking,
+    StopMixingDetection,
     StopWeightTracking,
     Tare,
     TimerKind,
@@ -22,6 +24,7 @@ from app.domain.events import (
     IngredientConfirmed,
     Intent,
     MixingDoneEvent,
+    MixingInconclusive,
     MixingStarted,
     Overshoot,
     PourProgress,
@@ -37,7 +40,7 @@ from app.domain.events import (
 )
 from app.engine.config import EngineConfig
 from app.engine.machine import _HANDLERS, initial_state, step
-from app.engine.state import Status, WeightPhase
+from app.engine.state import Status, TimerPhase, WeightPhase
 from tests.engine_helpers import Driver, has_priority, keys, make_recipe, of_type, phase, said
 
 P = SpeechPriority
@@ -544,65 +547,55 @@ def test_scale_min_configurable() -> None:
 # --- mixing -------------------------------------------------------------------------------
 
 
-def test_mixing_detection_after_min_time() -> None:
+def test_mixing_detector_only_suggests() -> None:
     d = Driver()
     d.start()
     to_step(d, "mix")
     t0 = d.t
     assert of_type(d.last, StartMixingDetection)
-    d.at(t0 + 2).send(MixingStarted(source="vision"))
+    assert said(d.last)[-1].endswith("Say start when you begin.")
+    assert said(d.at(t0 + 2).send(MixingStarted(source="vision"))) == []  # camera never starts
+    assert d.state.timer_phase is TimerPhase.READY
     acts = d.at(t0 + 20).send(MixingDoneEvent(confidence=0.8))
-    assert "well mixed" in said(acts)[0]
+    assert said(acts) == ["This looks mixed. Say done when you're happy."]
+    assert of_type(acts, LogNote)[0].code == "mixing_detected"
+    assert d.state.step.id == "mix"  # a suggestion, not a decision
+    assert said(d.at(t0 + 25).send(MixingDoneEvent(confidence=0.9))) == []  # said once
+    d.at(t0 + 30).voice(Intent.DONE)
     assert d.state.step.id == "rest"
 
 
-def test_mixing_detected_early_waits_for_min() -> None:
+def test_mixing_done_by_voice_completes_even_while_timer_runs() -> None:
     d = Driver()
     d.start()
     to_step(d, "mix")
-    t0 = d.t
-    d.at(t0 + 1).send(MixingStarted())
-    acts = d.at(t0 + 4).send(MixingDoneEvent())
-    assert said(acts) == [] and d.state.step.id == "mix"
-    st = next(a for a in of_type(acts, StartTimer) if a.timer_id.startswith("mixmin"))
-    assert st.seconds == 7 and st.kind is TimerKind.INTERNAL
-    acts = d.at(t0 + 11).send(TimerFired(timer_id=st.timer_id))
-    assert "well mixed" in said(acts)[0]
+    acts = d.at(d.t + 1).voice(Intent.START)
+    assert said(acts) == ["Timer started, 10 seconds."]
+    acts = d.at(d.t + 3).voice(Intent.DONE)
+    assert "step:mix" in [a.timer_id for a in of_type(acts, CancelTimer)]
     assert d.state.step.id == "rest"
 
 
-def test_mixing_done_by_voice_respects_min() -> None:
+def test_mixing_timer_runs_out_completes_the_step() -> None:
     d = Driver()
     d.start()
     to_step(d, "mix")
-    t0 = d.t
-    assert "Keep mixing for about 7 seconds" in said(d.at(t0 + 3).voice(Intent.DONE))[0]
-    d.at(t0 + 12).voice(Intent.DONE)
+    d.at(d.t + 1).voice(Intent.START)
+    acts = d.at(d.t + 10).send(TimerFired(timer_id="step:mix", label="Mixing"))
+    assert of_type(acts, PlaySound) and said(acts)[0] == "Time's up."
+    assert of_type(acts, StopMixingDetection)
     assert d.state.step.id == "rest"
 
 
-def test_mixing_max_exceeded_falls_back_and_logs() -> None:
+def test_mixing_camera_inconclusive_says_so_once() -> None:
     d = Driver()
     d.start()
     to_step(d, "mix")
-    t0 = d.t
-    acts = d.at(t0 + 60).send(TimerFired(timer_id="mixmax:mix"))
+    acts = d.at(d.t + 5).send(MixingInconclusive(reason="low_contrast"))
     assert of_type(acts, LogNote)[0].code == "vision_inconclusive"
-    assert "can't tell from the camera" in said(acts)[0]
-    assert d.state.step.id == "mix"
-    d.at(t0 + 70).voice(Intent.DONE)
+    assert "Say done when it looks smooth" in said(acts)[0]
+    d.at(d.t + 2).voice(Intent.DONE)
     assert d.state.step.id == "rest"
-
-
-def test_mixing_started_restarts_max_window() -> None:
-    d = Driver()
-    d.start()
-    to_step(d, "mix")
-    t0 = d.t
-    acts = d.at(t0 + 5).send(MixingStarted())
-    assert of_type(acts, CancelTimer)[0].timer_id == "mixmax:mix"
-    timer = d.state.timer("mixmax:mix")
-    assert timer is not None and timer.ends_at == t0 + 65
 
 
 # --- timers -------------------------------------------------------------------------------
@@ -626,10 +619,13 @@ def test_step_timer_completes_step() -> None:
     d = Driver()
     d.start()
     to_step(d, "rest")
+    assert d.state.timer("step:rest") is None  # waits for "start"
+    assert "hasn't started" in said(d.voice(Intent.DONE))[0]
+    d.at(d.t + 1).voice(Intent.START)
     assert d.state.timer("step:rest") is not None
-    assert "still 30 seconds" in said(d.voice(Intent.DONE))[0]
+    assert "still 30 seconds" in said(d.at(d.t).voice(Intent.DONE))[0]
     acts = d.at(d.t + 30).send(TimerFired(timer_id="step:rest"))
-    assert has_priority(acts, P.SAFETY)
+    assert has_priority(acts, P.SAFETY) and said(acts)[0] == "Time's up."
     assert d.state.step.id == "serve"
 
 
@@ -646,6 +642,7 @@ def test_skip_cancels_step_timers_only() -> None:
     d = Driver()
     d.start()
     to_step(d, "rest")
+    d.at(d.t + 1).voice(Intent.START)
     acts = d.at(d.t + 1).voice(Intent.SKIP)
     assert "step:rest" in [a.timer_id for a in of_type(acts, CancelTimer)]
 

@@ -239,6 +239,36 @@ describe("live cooking", () => {
     expect(ended).toHaveBeenCalled();
   });
 
+  it("controls the step's timer with Start, Pause and Resume, and chimes at time's up", async () => {
+    vi.stubGlobal("WebSocket", FakeWS);
+    const chime = vi.spyOn(await import("../../audio/chime"), "playChime").mockReturnValue(true);
+    at("/record/live/s1", <Routes><Route path="live/:sid" element={<Live makeSocket={(u) => new FakeWS(u) as unknown as WebSocket} />} /></Routes>);
+    const ws = FakeWS.last!;
+    const timer = { label: "Beating", seconds: 180 };
+    const stepTimer = { id: "step:beat", label: "Beating", step: true };
+    act(() => {
+      ws.open();
+      ws.push({ step_timer: { ...timer, phase: "ready", remaining_s: null }, timers: [], chimes: 0 });
+    });
+    const panel = () => screen.getByRole("region", { name: "Beating" });
+    expect(within(panel()).getByText("Not started")).toBeInTheDocument();
+    expect(within(panel()).getByText("3:00")).toBeInTheDocument();
+    await userEvent.click(within(panel()).getByRole("button", { name: "Start" }));
+    act(() => ws.push({ step_timer: { ...timer, phase: "running", remaining_s: 120 }, timers: [{ ...stepTimer, remaining_s: 120 }], chimes: 0 }));
+    expect(within(panel()).getByText("2:00")).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Timers" })).toBeNull(); // shown in the panel only
+    await userEvent.click(within(panel()).getByRole("button", { name: "Pause" }));
+    act(() => ws.push({ step_timer: { ...timer, phase: "paused", remaining_s: 102 }, timers: [{ ...stepTimer, remaining_s: 102, paused: true }], chimes: 0 }));
+    expect(within(panel()).getByText("Paused")).toBeInTheDocument();
+    expect(within(panel()).getByText("1:42")).toBeInTheDocument();
+    await userEvent.click(within(panel()).getByRole("button", { name: "Resume" }));
+    expect(ws.sent.map((x) => JSON.parse(x).text)).toEqual(["start", "wait", "resume"]);
+    expect(chime).not.toHaveBeenCalled();
+    act(() => ws.push({ step_timer: null, timers: [], chimes: 1 }));
+    expect(chime).toHaveBeenCalledTimes(1);
+    chime.mockRestore();
+  });
+
   it("explains a missing scale", () => {
     vi.stubGlobal("WebSocket", FakeWS);
     at("/record/live/s1", <Routes><Route path="live/:sid" element={<Live makeSocket={(u) => new FakeWS(u) as unknown as WebSocket} />} /></Routes>);

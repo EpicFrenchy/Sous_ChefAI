@@ -3,11 +3,12 @@ description: >
   The full cookie recipe driven only by synthesized speech (test-user voice) through the real
   VAD, Whisper and intent router. Covers "done", "repeat that", "skip" (with the low-confidence
   confirmation if it is asked), "how much time is left", "this is butter" (an untagged
-  ingredient, confirmed by the cook) and "no, this is flour" (refused: the flour must be shown
-  by its tag, which happens next).
+  ingredient, confirmed by the cook), "no, this is flour" (refused: the flour must be shown
+  by its tag, which happens next), and the step timers: "start", "wait" (the bake timer
+  freezes) and "resume".
 recipe: chocolate_chip_cookies
 requires_models: true
-duration: 1050
+duration: 1080
 timeline:
   - {at: 0.5, say_audio: "let's start"}
   - {at: 3.5, say_audio: "repeat that"}
@@ -19,10 +20,12 @@ timeline:
   - {at: 30, show_tag: 12}
   - {at: 31.5, pour: {grams: 159.8, rate: 30}}
   - {at: 35, mix: {duration: 150, converge_tau: 20}}
+  - {at: 37, say_audio: "start"}                     # cream: 90 s timer
   - {at: 132, say_audio: "how much time is left"}
   - {at: 136, say_audio: "done"}                     # vanilla
   - {at: 140, say_audio: "done"}                     # eggs
   - {at: 143, mix: {duration: 60, converge_tau: 5}}
+  - {at: 145, say_audio: "start"}                    # beat eggs: 30 s
   - {at: 178, show_tag: 11}                          # wrong container for flour
   - {at: 180, say_audio: "no, this is flour"}        # refused: needs the flour's tag
   - {at: 184, show_tag: 1}                           # the flour, by its tag
@@ -32,12 +35,17 @@ timeline:
   - {at: 204, show_tag: 14}
   - {at: 205.5, pour: {grams: 6, rate: 2}}
   - {at: 212, mix: {duration: 60, converge_tau: 5}}
+  - {at: 214, say_audio: "start"}                    # combine: 20 s
   - {at: 239, show_tag: 15}
   - {at: 240.5, pour: {grams: 340, rate: 50}}
   - {at: 251, say_audio: "skip"}                     # skip the fold step
   - {at: 255, say_audio: "yes"}                      # confirms if a confirmation was asked
   - {at: 260, say_audio: "done"}                     # tray scooped -> bake
-  - {at: 985, say_audio: "done"}                     # moved to rack
+  - {at: 264, say_audio: "start"}                    # bake: 10 minutes
+  - {at: 300, say_audio: "wait a second"}            # the bake timer freezes
+  - {at: 312, say_audio: "resume the timer"}         # ... and carries on
+  - {at: 880, say_audio: "start"}                    # cool on the tray: 2 minutes
+  - {at: 1010, say_audio: "done"}                    # moved to rack
 expect:
   - step: preheat
   - speak: "Let's start by preheating the oven"
@@ -55,6 +63,10 @@ expect:
   - step: fold
   - step: scoop
   - step: bake
+  - speak: "Timer started, 10 minutes."
+  - speak: "Okay, waiting until you resume."
+  - speak: "Resuming, 9 minutes"
   - speak: "Oven preheat timer is done!"
+  - speak: "Time's up."
   - step: rack
   - ended: completed

@@ -13,6 +13,8 @@ timeline:
   - {at: 22.5, voice: "this is water"}  # water: untagged, the cook confirms it
   - {at: 23, pour: {grams: 118.3, rate: 30}}
   - {at: 30, mix: {duration: 30, converge_tau: 4}}
+  - {at: 31, voice: "start"}           # mix: the 10 s timer starts on the cook's word
+  - {at: 45, voice: "go"}              # rest: the 20 s timer
   - {at: 85, voice: "done"}            # serve
 expect:
   - step: flour
@@ -30,9 +32,13 @@ expect:
   - step: water
   - speak: "Stop."
   - step: mix
-  - speak: "well mixed"
+  - speak: "Say start when you begin."
+  - speak: "Timer started, 10 seconds."
+  - speak: "Time's up."
+    priority: safety
   - step: rest
-  - speak: "Resting timer is done!"
+  - speak: "Timer started, 20 seconds."
+  - speak: "Time's up."
     priority: safety
   - step: serve
   - speak: "I'll let you know when the Oven timer is done"

@@ -10,6 +10,7 @@ say: done
 :fill
 :show
 :fill
+say: start the timer
 :mix 30
 say: done
 say: this is milk
@@ -18,10 +19,14 @@ say: repeat that
 say: done
 say: this is butter
 :fill
+say: start the timer
 :mix 30
 say: how much time is left
+say: start the timer
 :wait 300
+say: start the timer
 :wait 120
+say: start the timer
 :wait 90
 say: done
 say: done

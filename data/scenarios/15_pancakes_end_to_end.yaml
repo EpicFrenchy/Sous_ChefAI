@@ -15,6 +15,7 @@ timeline:
   - {at: 28, show_tag: 11}
   - {at: 29.5, pour: {grams: 12.4, rate: 4}}
   - {at: 36, mix: {duration: 30, converge_tau: 3}}
+  - {at: 37, voice: "start"}                     # whisk dry: 10 s timer
   - {at: 60, voice: "done"}                      # griddle on
   - {at: 61.4, voice: "this is milk"}            # milk, untagged carton
   - {at: 62, pour: {grams: 283.8, rate: 40}}
@@ -22,7 +23,11 @@ timeline:
   - {at: 73.4, voice: "this is butter"}          # melted butter, untagged
   - {at: 74, pour: {grams: 42, rate: 10}}
   - {at: 81, mix: {duration: 40, converge_tau: 4}}
+  - {at: 82, voice: "begin"}                     # whisk batter: 15 s timer
+  - {at: 100, voice: "start"}                    # batter rest: 5 minutes
   - {at: 200, voice: "how much time is left?"}
+  - {at: 402, voice: "start"}                    # side one: 2 minutes
+  - {at: 525, voice: "go"}                       # side two: 90 seconds
   - {at: 640, voice: "done"}                     # batter used up
   - {at: 645, voice: "done"}                     # served
 expect:
@@ -35,7 +40,8 @@ expect:
   - step: salt
   - step: sugar
   - step: whisk_dry
-  - speak: "well mixed"
+  - speak: "Timer started, 10 seconds."
+  - speak: "Time's up."
   - step: heat_pan
   - step: milk
   - speak: "Pour the whole milk."
@@ -49,8 +55,10 @@ expect:
     priority: safety
   - speak: "Back to step 12."
   - step: side_one
-  - speak: "Pancake side one timer is done!"
+  - speak: "Timer started, 2 minutes."
+  - speak: "Time's up."
   - step: side_two
+  - speak: "Timer started, 1 minute 30 seconds."
   - step: repeat
   - step: serve
   - ended: completed

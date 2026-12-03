@@ -148,7 +148,7 @@ Each says what to check and what result to expect.
 **Mixing (heuristic)**
 
 13. Record at least 5 videos of one mixing step from the real camera position into `data/mixing_videos/`. Label them with `python -m app.vision.tune_mixing serve`, then run `tune --recipe ... --step ... --write`. Report the leave-one-out error from `docs/mixing_tuning_report.md`.
-14. Mix with the tuned parameters on the dashboard. Note when "well mixed" is said compared with your own judgement, and try a lighting change mid-mix.
+14. Mix with the tuned parameters on the dashboard. Note when "This looks mixed" is suggested compared with your own judgement, and try a lighting change mid-mix.
 
 **Whole session and logs**
 

@@ -51,13 +51,20 @@ MANUAL_OFFER = (
 )
 MANUAL_CONFIRMED = "Okay, {ingredient}, confirmed by you. Start pouring."
 MANUAL_NOT_ALLOWED = "I can only tell the {ingredient} by its tag. Show the tag to the camera."
-MIX_STOP = "That looks well mixed. You can stop."
-MIX_KEEP_GOING = "Keep mixing for about {seconds} more."
-MIX_FALLBACK = (
-    "I can't tell from the camera whether it's mixed. It's been {seconds}. "
-    "If it looks smooth, say done."
-)
+#: The mixing detector is a heuristic: it suggests, the user decides.
+MIX_SUGGEST = "This looks mixed. Say done when you're happy."
 TIMER_STEP_NOT_DONE = "There's still {left} on this step's timer. Say skip to move on anyway."
+# The current step's own timer ("beat for 3 minutes"), controlled by voice or the buttons.
+TIMER_READY = "Say start when you begin."
+TIMER_STARTED = "Timer started, {left}."
+TIMER_WAITING = "Okay, waiting until you resume."
+TIMER_RESUMING = "Resuming, {left} left."
+TIMER_NOTHING_RUNNING = "Nothing is running."
+TIMER_ALREADY_RUNNING = "Already running."
+TIMER_NOTHING_PAUSED = "Nothing is paused."
+TIMER_NOT_STARTED = "The timer hasn't started. Say start when you begin, it's {left}."
+TIMES_UP = "Time's up."
+TIME_LEFT_PAUSED = "{label}: {left} left, paused."
 TIMER_FIRED = "{label} timer is done!"
 TIMER_REMINDER = "Back to step {order}. {instruction}"
 TIME_LEFT_ONE = "{label}: {left} left."
@@ -112,7 +119,11 @@ VARIANTS: dict[str, tuple[str, ...]] = {
     "stop": (STOP, "Stop. {grams} grams, perfect.", "Stop. That's {grams} grams, right on."),
     "cue0": (CUES[0], "Nearly there.", "Getting close."),
     "cue1": (CUES[1], "Just a touch more.", "Slowly, nearly done."),
-    "mix_stop": (MIX_STOP, "Looks well mixed now. You can stop.", "That's well mixed. Stop there."),
+    "mix_suggest": (
+        MIX_SUGGEST,
+        "Looks mixed to me. Say done when you're happy.",
+        "That looks well mixed. Say done when you're happy.",
+    ),
     "skip": (SKIPPING, "Okay, skipping it.", "Skipping ahead."),
     "resumed": (RESUMED, "Alright, back to it.", "Okay, on we go."),
     "finished": (
@@ -126,7 +137,7 @@ VARIANTS: dict[str, tuple[str, ...]] = {
 TERSE: dict[str, str] = {
     "pour": "{ingredient}: pour it into the bowl.",
     "stop": "Stop.",
-    "mix_stop": "Well mixed. Stop.",
+    "mix_suggest": "Looks mixed. Say done if so.",
     "skip": "Skipping.",
 }
 
@@ -301,7 +312,4 @@ WHAT_IS_THIS_UNKNOWN = (
 )
 
 # Mixing when the camera can't judge it (MixingInconclusive).
-MIX_TIME_CUE = (
-    "I can't judge the mix from the camera. Keep mixing for about {seconds}, then say done."
-)
 MIX_TIME_CUE_NOW = "I can't judge the mix from the camera. Say done when it looks smooth."

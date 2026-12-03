@@ -3,10 +3,11 @@
 **This is a heuristic, not general intelligence.** It doesn't know what "well mixed" means for a
 batter. It notices that a uniformity signal inside the bowl has stopped changing after it fell,
 while something was moving. It has to be tuned per recipe on real videos of that recipe, and the
-engine treats its answer as a hint (design decision 7):
-- never before `min_seconds`;
-- after `max_seconds` without a detection, it asks you;
-- when the detector says it can't judge, you get a time cue instead.
+engine treats its answer as a **suggestion only** (design decision 7):
+- it says *"This looks mixed. Say done when you're happy."* once, and nothing else changes;
+- it never completes the step and never starts, pauses or stops a timer: the step ends when you
+  say done or when its timer (started by you, `docs/engine_rules.md` 6.1) runs out;
+- when the detector says it can't judge, the engine says so and leaves it to you.
 
 **Status: tuned on synthetic videos only.** `docs/mixing_tuning_report.md` has the numbers and
 says so at the top.
@@ -42,7 +43,7 @@ live values for debugging; the tuning page shows them over time.
    - no contrast to measure.
 
    The engine's later camera-lost rule (H7) uses the same event.
-6. After `max_mix_seconds` the detector stops judging; the engine's max-time fallback asks you.
+6. After `max_mix_seconds` the detector stops judging (it says nothing more).
 7. Frames without flow are skipped: if you stop to scrape the bowl, nothing changes.
 
 ## Tuning per recipe (`python -m app.vision.tune_mixing`)
@@ -74,7 +75,7 @@ tooling can be tested. Those results only show that the tuner works.
 - **Moving shadows** (your head and arm over the bowl) add slow swings that can hide a plateau.
 - **Spoon, whisk or hand filling the view**: the features describe the utensil, not the batter.
 - **Batters that look uniform long before they're mixed** (wet into dry with similar colours):
-  the detector can say done too early. This is why the engine never stops you before `min_seconds`.
+  the detector can say done too early. This is why it only suggests: you decide.
 - **Overmixing is not detected.** The detector reports "stopped changing", which for muffins and
   pancakes can already be too much. Keep `max_seconds` and the recipe's "don't overmix" wording.
 - **Camera angle**: a bowl seen strongly from the side becomes an ellipse. The circle fit then

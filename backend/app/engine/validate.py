@@ -6,7 +6,7 @@ import math
 
 from app.domain.actions import TimerKind
 from app.engine.flow import current_plan, step_timer_id
-from app.engine.state import EngineState, Status
+from app.engine.state import EngineState, Status, TimerPhase
 
 
 class InvariantError(AssertionError):
@@ -49,7 +49,18 @@ def check_invariants(state: EngineState) -> None:
                 problems.append(f"step-scoped timer {t.id} outlived its step")
             if t.kind is TimerKind.STEP and t.id != step_timer_id(state.step.id):
                 problems.append(f"unexpected step timer {t.id}")
-    if state.status is not Status.RUNNING and (state.weight_phase or state.mix_phase):
+        st = state.timer(step_timer_id(state.step.id))
+        if state.timer_phase in (TimerPhase.RUNNING, TimerPhase.PAUSED) and st is None:
+            problems.append(f"step timer {state.timer_phase.value} but not in timers")
+        if st is not None and state.timer_phase not in (TimerPhase.RUNNING, TimerPhase.PAUSED):
+            problems.append("step timer exists while the step's timer is not started")
+        if st is not None and (st.paused_remaining is not None) != (
+            state.timer_phase is TimerPhase.PAUSED
+        ):
+            problems.append("step timer pause flag disagrees with the timer phase")
+    if state.status is not Status.RUNNING and (
+        state.weight_phase or state.mix_phase or state.timer_phase
+    ):
         problems.append("sensor phases set while not running")
     if problems:
         raise InvariantError("; ".join(problems))
