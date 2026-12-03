@@ -89,6 +89,8 @@ class Step(_Frozen):
     starts_timers: list[TimerSpec] = Field(default_factory=list)
     #: Optional alternate phrasings for "say it differently" (same placeholders as spoken_text).
     spoken_alternates: list[str] = Field(default_factory=list)
+    #: What "done" looks like ("golden brown"), from the instruction; used in timer checks.
+    done_cue: str | None = None
 
     @model_validator(mode="after")
     def _check_composite(self) -> Step:

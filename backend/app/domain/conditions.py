@@ -49,11 +49,23 @@ class VoiceConfirm(_Leaf):
 
 
 class TimerElapsed(_Leaf):
-    """Complete when a step timer of ``seconds`` fires."""
+    """Complete when a step timer of ``seconds`` fires.
+
+    A range ("bake 9 to 11 minutes") keeps both ends: ``seconds`` is the low end (the timer),
+    ``max_seconds`` the high end. At the low end the cook is asked to check; a second alert
+    follows at the high end.
+    """
 
     kind: Literal["timer_elapsed"] = "timer_elapsed"
     seconds: float = Field(gt=0)
+    max_seconds: float | None = None
     label: str | None = None
+
+    @model_validator(mode="after")
+    def _check_range(self) -> TimerElapsed:
+        if self.max_seconds is not None and self.max_seconds <= self.seconds:
+            raise ValueError("max_seconds must be greater than seconds (the low end)")
+        return self
 
 
 class MixingDone(_Leaf):

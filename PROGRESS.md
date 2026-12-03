@@ -701,6 +701,15 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
   - **Ruled out:** a unit mix-up, pause arithmetic, a late `TimerFired` re-entering a step, the echo filter.
   - **Fixed on the way:** simulated sessions logged `vision_mode: real` in the header while the engine ran with `simulated`, so their logs could not be replayed. `CookingSession` now logs the configuration the engine really uses.
   - **Failing tests first:** `backend/tests/regression/test_bugfix7.py` (7 strict xfails, 2 passing evidence tests) and a Vitest `it.fails` for the overview steps.
+- **M1 Timer correctness** (done).
+  - **Timer model:** `TimerInfo` holds `duration_s` (whole seconds), `state` (NOT_STARTED / RUNNING / PAUSED / FINISHED / CANCELLED), `step_id`, `accumulated_s` and `running_since`. Remaining = duration − running time, from event timestamps on the injected clock. Finished and cancelled timers are kept in `past_timers`.
+  - **`TimerFired` acceptance:** only a RUNNING timer that has run its duration (0.5 s tolerance), for its own step. Early fires are logged (`timer_fired_early`) and re-armed; paused, foreign-step, duplicate and stale fires are logged and ignored. `StartTimer`/`ResumeTimer`/`TimerFired` carry `step_id`.
+  - **Real clock:** real sessions refuse `speed != 1` or `fast_timers` (engine-side `ValueError`, API 400). Simulated sessions default to real-time timers; fast-forward is opt-in (`?fast=1`) and the banner says so.
+  - **Ranges:** `TimerElapsed.max_seconds` + `Step.done_cue`. Cookies bake is 9 to 11 minutes (540/660 s): a check at 9:00 ("It has been 9 minutes. Check if it is golden brown. I will check again in 2 minutes."), the alert at 11:00. The importer keeps both ends.
+  - **`/debug/timers`** page and `GET /api/debug/timers` (owner's live sessions).
+  - **Existing databases:** `refresh_seeded` updates unowned bundled recipe rows when the bundled file changes, so installs seeded before the fix get the corrected bake step.
+  - **Interface changes (why):** `TimerInfo` fields replace `ends_at`/`paused_remaining` (remaining must come from running time, not a wall-clock deadline); `step_id` on timer actions/events (drop fires for another step); `max_seconds`/`done_cue` (ranges). The log format change is additive, so the log version is not bumped.
+  - **Tests:** `tests/unit/test_timer_correctness.py` (FakeClock 10-minute timer with early/duplicate fires, runtime 600 s, hypothesis property on remaining time, ranges, real-clock refusal, debug endpoint, `refresh_seeded`); M0 xfails for fast timers and the range now pass. Golden logs, scenarios 16/17 and the cookies console script updated for the range check.
 
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).

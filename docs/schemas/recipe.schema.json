@@ -308,6 +308,18 @@
           ],
           "title": "Completion"
         },
+        "done_cue": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Done Cue"
+        },
         "id": {
           "title": "Id",
           "type": "string"
@@ -360,7 +372,7 @@
     },
     "TimerElapsed": {
       "additionalProperties": false,
-      "description": "Complete when a step timer of ``seconds`` fires.",
+      "description": "Complete when a step timer of ``seconds`` fires.\n\nA range (\"bake 9 to 11 minutes\") keeps both ends: ``seconds`` is the low end (the timer),\n``max_seconds`` the high end. At the low end the cook is asked to check; a second alert\nfollows at the high end.",
       "properties": {
         "auto": {
           "default": false,
@@ -384,6 +396,18 @@
           ],
           "default": null,
           "title": "Label"
+        },
+        "max_seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Seconds"
         },
         "seconds": {
           "exclusiveMinimum": 0,

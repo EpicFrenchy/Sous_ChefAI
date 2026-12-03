@@ -64,6 +64,8 @@ TIMER_ALREADY_RUNNING = "Already running."
 TIMER_NOTHING_PAUSED = "Nothing is paused."
 TIMER_NOT_STARTED = "The timer hasn't started. Say start when you begin, it's {left}."
 TIMES_UP = "Time's up."
+#: The low end of a range timer ("bake 9 to 11 minutes").
+RANGE_CHECK = "It has been {elapsed}. Check if it is {cue}. I will check again in {gap}."
 TIME_LEFT_PAUSED = "{label}: {left} left, paused."
 TIMER_FIRED = "{label} timer is done!"
 TIMER_REMINDER = "Back to step {order}. {instruction}"
@@ -173,6 +175,14 @@ def fmt_duration(seconds: float) -> str:
     if sec or not parts:
         parts.append(f"{sec} second{'s' if sec != 1 else ''}")
     return " ".join(parts)
+
+
+def fmt_range(low: float, high: float) -> str:
+    """A duration range: "9 to 11 minutes" (whole minutes), else "90 seconds to 2 minutes"."""
+    lo, hi = round(low), round(high)
+    if lo % 60 == 0 and hi % 60 == 0 and hi < 3600:
+        return f"{lo // 60} to {hi // 60} minutes"
+    return f"{fmt_duration(lo)} to {fmt_duration(hi)}"
 
 
 def fmt_quantity(q: float | None) -> str:

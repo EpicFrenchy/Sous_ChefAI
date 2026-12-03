@@ -118,9 +118,9 @@ class SessionRuntime:
         for a in actions:
             self._execute(a, event.ts_mono)
 
-    def _fire(self, timer_id: str, label: str) -> None:
+    def _fire(self, timer_id: str, label: str, step_id: str | None) -> None:
         self._timers.pop(timer_id, None)
-        self.post(TimerFired(source="timer", timer_id=timer_id, label=label))
+        self.post(TimerFired(source="timer", timer_id=timer_id, label=label, step_id=step_id))
 
     def _execute(self, a: Action, event_t: float) -> None:
         t = self.clock.monotonic()
@@ -132,21 +132,14 @@ class SessionRuntime:
         if isinstance(a, Speak):
             if self.speech:
                 self.speech.say(a, t)
-        elif isinstance(a, StartTimer):
+        elif isinstance(a, StartTimer | ResumeTimer):
             old = self._timers.pop(a.timer_id, None)
             if old:
                 old.cancel()
-            tid, label = a.timer_id, a.label
+            tid, label, sid = a.timer_id, a.label, a.step_id
             # Schedule relative to the triggering event so engine and runtime agree on the deadline.
             delay = a.seconds - max(0.0, t - event_t)
-            self._timers[tid] = self.clock.call_later(delay, lambda: self._fire(tid, label))
-        elif isinstance(a, ResumeTimer):
-            old = self._timers.pop(a.timer_id, None)
-            if old:
-                old.cancel()
-            tid, label = a.timer_id, a.label
-            delay = a.seconds - max(0.0, t - event_t)
-            self._timers[tid] = self.clock.call_later(delay, lambda: self._fire(tid, label))
+            self._timers[tid] = self.clock.call_later(delay, lambda: self._fire(tid, label, sid))
         elif isinstance(a, (CancelTimer, PauseTimer)):
             # A paused timer keeps no deadline here; the engine holds what is left.
             h = self._timers.pop(a.timer_id, None)

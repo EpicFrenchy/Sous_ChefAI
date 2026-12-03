@@ -134,7 +134,9 @@ export function Setup() {
     const { data, error: err } = await api.POST("/api/sessions", {
       body: {
         recipe_id: id, vision: mode, scale_source: "auto", scale: scaleOk, camera: camOk || mode === "simulated", voice: micOk,
-        autopilot: mode === "simulated" ? autopilot : "off", speed: Number.isFinite(speed) ? speed : 1, fast_timers: mode === "simulated",
+        autopilot: mode === "simulated" ? autopilot : "off", speed: mode === "simulated" && Number.isFinite(speed) ? speed : 1,
+        // Timers run in real time unless a simulated session explicitly asks (?fast=1).
+        fast_timers: mode === "simulated" && params.get("fast") === "1",
       },
     });
     setBusy(false);

@@ -157,6 +157,57 @@ def seed(db: Session) -> int:
     return n
 
 
+def refresh_seeded(db: Session) -> int:
+    """Bring the built-in recipes (no owner) up to date with their bundled files.
+
+    ``seed`` only fills an empty database, so a corrected bundled recipe (e.g. a bake range
+    that was stored as one midpoint) would otherwise never reach an existing install. Only
+    rows the app added itself are touched; user recipes and edits by admins to other rows are
+    not. Returns how many rows changed."""
+    n = 0
+    for name in SEED:
+        path = RECIPE_DIR / f"{name}.json"
+        if not path.exists():
+            continue
+        r = load_recipe(path)
+        key = canonicalize(r.title).key
+        row = db.scalar(
+            select(RecipeRow).where(RecipeRow.canonical_key == key, RecipeRow.created_by.is_(None))
+        )
+        if row is None:
+            continue
+        body = r.model_copy(update={"id": row.id, "canonical_key": key, "variant_of": None})
+        new = body.model_dump(mode="json")
+        if new == row.body:
+            continue
+        row.body = new
+        row.title = r.title
+        row.servings = r.servings
+        row.total_time_minutes = r.total_time_minutes
+        row.ingredients = [
+            RecipeIngredient(
+                position=k,
+                name=i.name,
+                norm_name=normalize_name(i.name),
+                quantity=i.quantity,
+                unit=i.unit,
+                grams=i.grams,
+            )
+            for k, i in enumerate(r.ingredients)
+        ]
+        row.steps = []
+        for st in r.steps:
+            kind, auto = _condition_kind(st)
+            row.steps.append(
+                RecipeStep(order=st.order, text=st.instruction_text, condition_kind=kind, auto=auto)
+            )
+        touch(row)
+        log_change(db, row.id)
+        n += 1
+    db.commit()
+    return n
+
+
 @dataclass(frozen=True)
 class RecipeSummary:
     """What lists show."""

@@ -10,19 +10,40 @@ begin." Then:
 - PAUSED --resume/continue/start--> RUNNING: "Resuming, 1 minute 42 seconds left."
 - RUNNING --time up--> DONE: a chime and "Time's up.", and the step's leaf is satisfied.
 
-Remaining time is ``ends_at - now`` while running and frozen in ``paused_remaining`` while
-paused; ``now`` is the event timestamp, so this module stays pure. The runtime only cancels and
-reschedules deadlines (``PauseTimer`` / ``ResumeTimer``); it never counts ticks.
+A range ("bake 9 to 11 minutes") runs to the low end, asks the cook to check ("It has been 9
+minutes. Check if it is golden brown. I will check again in 2 minutes."), runs on to the high end
+and only then says "Time's up."
+
+Remaining time is the duration minus the time spent RUNNING, from event timestamps
+(``TimerInfo``), so this module stays pure. The runtime only cancels and reschedules deadlines
+(``PauseTimer`` / ``ResumeTimer``); it never counts ticks.
 """
 
 from __future__ import annotations
 
-from app.domain.actions import PauseTimer, PlaySound, ResumeTimer, SpeechPriority, TimerKind
+from app.domain.actions import (
+    PauseTimer,
+    PlaySound,
+    ResumeTimer,
+    SpeechPriority,
+    StartTimer,
+    TimerKind,
+)
+from app.domain.conditions import TimerElapsed
 from app.domain.events import Intent
 from app.engine import templates as T
-from app.engine.flow import current_plan, mark_satisfied, start_timer, step_duration, step_timer_id
+from app.engine.flow import (
+    cancel_timer,
+    current_plan,
+    mark_satisfied,
+    put_timer,
+    retire_timer,
+    start_timer,
+    step_duration,
+    step_timer_id,
+)
 from app.engine.handlers import mixing
-from app.engine.state import Status, TimerInfo, TimerPhase
+from app.engine.state import Status, TimerInfo, TimerPhase, TimerState
 from app.engine.txn import Txn
 
 P = SpeechPriority
@@ -71,13 +92,11 @@ def pause(tx: Txn) -> None:
     if tx.state.timer_phase is not TimerPhase.RUNNING or info is None:
         tx.say(T.TIMER_NOTHING_RUNNING, P.CUE, "timer_nothing_running")
         return
-    left = info.remaining(tx.now)
-    paused = info.model_copy(update={"paused_remaining": left})
-    tx.set(
-        timers=tuple(paused if t.id == info.id else t for t in tx.state.timers),
-        timer_phase=TimerPhase.PAUSED,
-    )
+    paused = info.paused_at(tx.now)
+    put_timer(tx, paused)
+    tx.set(timer_phase=TimerPhase.PAUSED)
     tx.emit(PauseTimer(timer_id=info.id))
+    left = paused.remaining(tx.now)
     tx.note("step_timer_paused", "Step timer paused", step_id=tx.state.step.id, left_s=left)
     tx.say(T.TIMER_WAITING, P.CUE, "timer_paused")
 
@@ -88,13 +107,15 @@ def resume(tx: Txn) -> None:
     if tx.state.timer_phase is not TimerPhase.PAUSED or info is None:
         tx.say(T.TIMER_NOTHING_PAUSED, P.CUE, "timer_nothing_paused")
         return
-    left = info.remaining(tx.now)
-    running = info.model_copy(update={"paused_remaining": None, "ends_at": tx.now + left})
-    tx.set(
-        timers=tuple(running if t.id == info.id else t for t in tx.state.timers),
-        timer_phase=TimerPhase.RUNNING,
+    running = info.resumed_at(tx.now)
+    put_timer(tx, running)
+    tx.set(timer_phase=TimerPhase.RUNNING)
+    left = running.remaining(tx.now)
+    tx.emit(
+        ResumeTimer(
+            timer_id=info.id, label=info.label, seconds=left, kind=info.kind, step_id=info.step_id
+        )
     )
-    tx.emit(ResumeTimer(timer_id=info.id, label=info.label, seconds=left, kind=info.kind))
     tx.note("step_timer_resumed", "Step timer resumed", step_id=tx.state.step.id, left_s=left)
     tx.say(T.TIMER_RESUMING.format(left=T.fmt_duration(left)), P.CUE, "timer_resumed")
 
@@ -109,9 +130,55 @@ def command(tx: Txn, intent: Intent) -> None:
         resume(tx)
 
 
-def time_up(tx: Txn) -> None:
-    """The step's timer ran out: chime, "Time's up.", and the step's duration is satisfied."""
+def _range(tx: Txn) -> TimerElapsed | None:
+    for leaf in current_plan(tx.state).leaves:
+        if isinstance(leaf, TimerElapsed) and leaf.max_seconds is not None:
+            return leaf
+    return None
+
+
+def time_up(tx: Txn, info: TimerInfo) -> None:
+    """The step's timer ran its full duration (the caller checked ``info.due``).
+
+    A range's low end asks the cook to check and runs on to the high end; otherwise a chime,
+    "Time's up.", and the step's duration is satisfied."""
     s = tx.state
+    rng = _range(tx)
+    if rng is not None and rng.max_seconds is not None and not s.range_checked:
+        gap = rng.max_seconds - rng.seconds
+        retire_timer(tx, info, TimerState.FINISHED)
+        # The same timer runs on for the rest of the range (a fresh deadline, same id).
+        follow = TimerInfo(
+            id=info.id,
+            label=info.label,
+            kind=info.kind,
+            duration_s=max(1, round(gap)),
+            step_id=info.step_id,
+            state=TimerState.RUNNING,
+            running_since=tx.now,
+        )
+        put_timer(tx, follow)
+        tx.set(range_checked=True)
+        tx.emit(
+            StartTimer(
+                timer_id=follow.id,
+                label=follow.label,
+                seconds=follow.duration_s,
+                kind=follow.kind,
+                step_id=follow.step_id,
+            )
+        )
+        tx.emit(PlaySound(sound="chime"))
+        cue = s.step.done_cue or "ready"
+        tx.say(
+            T.RANGE_CHECK.format(
+                elapsed=T.fmt_duration(rng.seconds), cue=cue, gap=T.fmt_duration(gap)
+            ),
+            P.SAFETY,
+            "range_check",
+        )
+        return
+    retire_timer(tx, info, TimerState.FINISHED)
     tx.set(timer_phase=TimerPhase.DONE)
     tx.emit(PlaySound(sound="chime"))
     tx.say(T.TIMES_UP, P.SAFETY, "times_up")
@@ -119,6 +186,15 @@ def time_up(tx: Txn) -> None:
         mark_satisfied(tx, "timer_elapsed")
     else:
         mixing.complete(tx)
+
+
+def done_after_check(tx: Txn) -> None:
+    """ "done" after a range's low-end check ("it's golden brown"): the step is done."""
+    s = tx.state
+    cancel_timer(tx, step_timer_id(s.step.id))
+    tx.set(timer_phase=TimerPhase.DONE)
+    tx.note("range_done_by_user", "Cook ended a range timer after the check", step_id=s.step.id)
+    mark_satisfied(tx, "timer_elapsed")
 
 
 def not_done_reply(tx: Txn) -> None:

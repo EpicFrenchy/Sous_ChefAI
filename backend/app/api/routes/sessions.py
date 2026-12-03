@@ -72,8 +72,11 @@ class StartIn(BaseModel):
     voice: bool = True
     #: Simulation only: "hands" (default) or "full" (also confirms steps; demos and tests).
     autopilot: Literal["off", "hands", "full"] = "hands"
+    #: Simulation only: simulated seconds per real second. Real sessions refuse anything but 1.
     speed: float = Field(default=1.0, ge=0, le=100)
-    fast_timers: bool = True
+    #: Simulation only: skip real-time waiting while only a timer is running (demos, tests).
+    #: Off by default: a 10-minute timer takes 10 minutes. Real sessions refuse it.
+    fast_timers: bool = False
 
 
 class SessionOut(BaseModel):
@@ -186,12 +189,52 @@ def _live(
     return live
 
 
+class DebugTimer(BaseModel):
+    """One timer, as the engine sees it."""
+
+    id: str
+    label: str
+    kind: str
+    step_id: str | None
+    duration_s: int
+    running_s: float
+    remaining_s: float
+    state: str
+
+
+class DebugSessionTimers(BaseModel):
+    """A session's timers (``/debug/timers``)."""
+
+    session_id: str
+    recipe: str
+    step_id: str
+    status: str
+    now: float
+    clock: str
+    time_scale: dict[str, Any]
+    ended: bool
+    timers: list[DebugTimer]
+
+
+@router.get("/api/debug/timers")
+def debug_timers(request: Request, user: CurrentUser) -> list[DebugSessionTimers]:
+    """Your live sessions' timers: id, step, duration, running time, remaining and state."""
+    return [
+        DebugSessionTimers.model_validate(cs.timers_debug())
+        for cs in registry(request).of_user(user.id)
+    ]
+
+
 @router.post("/api/sessions", status_code=201)
 async def start_session(body: StartIn, request: Request, user: CurrentUser, db: DB) -> SessionOut:
     """Start a cooking session for a recipe (simulated sensors or real hardware)."""
     rrow = db.get(RecipeRow, body.recipe_id)
     if rrow is None or rrow.status != "visible":
         raise HTTPException(404, "Recipe not found.")
+    if resolve_vision(body) != "simulated" and (body.speed != 1 or body.fast_timers):
+        raise HTTPException(
+            400, "Real sessions run on the real clock: speed must be 1 and fast timers off."
+        )
     recipe = Recipe.model_validate(rrow.body)
     tags = list(db.scalars(select(ContainerTag).where(ContainerTag.user_id == user.id)))
     recipe = _with_user_tags(recipe, tags)

@@ -19,7 +19,15 @@ from app.domain.actions import (
 from app.domain.conditions import MixingDone, TimerElapsed, is_satisfied
 from app.engine import templates as T
 from app.engine.plan import StepPlan, plan_step
-from app.engine.state import EngineState, MixPhase, Status, TimerInfo, TimerPhase, WeightPhase
+from app.engine.state import (
+    EngineState,
+    MixPhase,
+    Status,
+    TimerInfo,
+    TimerPhase,
+    TimerState,
+    WeightPhase,
+)
 from app.engine.txn import Txn
 
 P = SpeechPriority
@@ -55,24 +63,58 @@ def step_duration(state: EngineState) -> tuple[float, str] | None:
     return None
 
 
+#: Finished and cancelled timers kept in ``EngineState.past_timers`` (for the debug page).
+PAST_TIMERS_KEPT = 20
+
+
+def put_timer(tx: Txn, info: TimerInfo) -> None:
+    """Insert or replace a live timer in state (no action)."""
+    others = tuple(t for t in tx.state.timers if t.id != info.id)
+    tx.set(timers=(*others, info))
+
+
+def retire_timer(tx: Txn, info: TimerInfo, state: TimerState) -> None:
+    """Move a live timer to ``past_timers`` as FINISHED or CANCELLED (no action)."""
+    done = info.ended(state, tx.now)
+    tx.set(
+        timers=tuple(t for t in tx.state.timers if t.id != info.id),
+        past_timers=(*tx.state.past_timers, done)[-PAST_TIMERS_KEPT:],
+    )
+
+
 def start_timer(
     tx: Txn, timer_id: str, label: str, seconds: float, kind: TimerKind, step_id: str | None
 ) -> None:
-    """Record a timer in state and ask the runtime to run it (replacing one with the same id)."""
-    others = tuple(t for t in tx.state.timers if t.id != timer_id)
-    info = TimerInfo(id=timer_id, label=label, kind=kind, ends_at=tx.now + seconds, step_id=step_id)
-    if len(others) != len(tx.state.timers):
+    """Start a timer now and ask the runtime to run it (replacing a live one with the same id).
+
+    Durations are whole seconds (at least 1)."""
+    old = tx.state.timer(timer_id)
+    if old is not None and old.state is not TimerState.NOT_STARTED:
         tx.emit(CancelTimer(timer_id=timer_id))
-    tx.set(timers=(*others, info))
-    tx.emit(StartTimer(timer_id=timer_id, label=label, seconds=seconds, kind=kind))
+    duration = max(1, round(seconds))
+    info = TimerInfo(
+        id=timer_id,
+        label=label,
+        kind=kind,
+        duration_s=duration,
+        step_id=step_id,
+        state=TimerState.RUNNING,
+        running_since=tx.now,
+    )
+    put_timer(tx, info)
+    tx.emit(
+        StartTimer(timer_id=timer_id, label=label, seconds=duration, kind=kind, step_id=step_id)
+    )
 
 
 def cancel_timer(tx: Txn, timer_id: str) -> None:
-    """Cancel a timer if the engine thinks it is running."""
-    if tx.state.timer(timer_id) is None:
+    """Cancel a live timer (the runtime drops its deadline if it had one)."""
+    info = tx.state.timer(timer_id)
+    if info is None:
         return
-    tx.set(timers=tuple(t for t in tx.state.timers if t.id != timer_id))
-    tx.emit(CancelTimer(timer_id=timer_id))
+    retire_timer(tx, info, TimerState.CANCELLED)
+    if info.state is not TimerState.NOT_STARTED:
+        tx.emit(CancelTimer(timer_id=timer_id))
 
 
 def arm_manual_offer(tx: Txn, ingredient: str) -> None:
@@ -120,6 +162,7 @@ def _reset_step_fields(tx: Txn, index: int, review_only: bool) -> None:
         mix_phase=None,
         mix_started_at=None,
         timer_phase=None,
+        range_checked=False,
         review_only=review_only,
         last_wrong=None,
         step_scale_ok=tx.state.scale_connected,
@@ -199,8 +242,23 @@ def enter_step(tx: Txn, index: int, review_only: bool = False) -> None:
                     reason="vision_lost",
                     elapsed_s=0.0,
                 )
-    if step_duration(tx.state) is not None:
-        # The step's own timer waits for "start": the user may still be getting ready.
+    dur = step_duration(tx.state)
+    if dur is not None:
+        # The step's own timer waits for "start": the user may still be getting ready. It is
+        # known (NOT_STARTED) so "how much time is left" can say so, but has no deadline yet.
+        seconds, label = dur
+        sid = tx.state.step.id
+        put_timer(
+            tx,
+            TimerInfo(
+                id=step_timer_id(sid),
+                label=label,
+                kind=TimerKind.STEP,
+                duration_s=max(1, round(seconds)),
+                step_id=sid,
+                state=TimerState.NOT_STARTED,
+            ),
+        )
         tx.set(timer_phase=TimerPhase.READY)
 
 
@@ -260,6 +318,6 @@ def end_session(tx: Txn, reason: str) -> None:
         cleanup_step(tx)
     _reset_step_fields(tx, tx.state.step_index, False)
     for t in tx.state.timers:
-        tx.emit(CancelTimer(timer_id=t.id))
+        cancel_timer(tx, t.id)
     tx.set(status=Status.ENDED, timers=(), hold=None)
     tx.emit(EndSession(reason=reason))

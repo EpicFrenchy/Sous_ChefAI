@@ -185,6 +185,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/debug/timers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Debug Timers
+         * @description Your live sessions' timers: id, step, duration, running time, remaining and state.
+         */
+        get: operations["debug_timers_api_debug_timers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/markers.pdf": {
         parameters: {
             query?: never;
@@ -1077,6 +1097,54 @@ export interface components {
             password: string;
         };
         /**
+         * DebugSessionTimers
+         * @description A session's timers (``/debug/timers``).
+         */
+        DebugSessionTimers: {
+            /** Clock */
+            clock: string;
+            /** Ended */
+            ended: boolean;
+            /** Now */
+            now: number;
+            /** Recipe */
+            recipe: string;
+            /** Session Id */
+            session_id: string;
+            /** Status */
+            status: string;
+            /** Step Id */
+            step_id: string;
+            /** Time Scale */
+            time_scale: {
+                [key: string]: unknown;
+            };
+            /** Timers */
+            timers: components["schemas"]["DebugTimer"][];
+        };
+        /**
+         * DebugTimer
+         * @description One timer, as the engine sees it.
+         */
+        DebugTimer: {
+            /** Duration S */
+            duration_s: number;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Remaining S */
+            remaining_s: number;
+            /** Running S */
+            running_s: number;
+            /** State */
+            state: string;
+            /** Step Id */
+            step_id: string | null;
+        };
+        /**
          * DeleteAccount
          * @description Confirmation for deleting an account.
          */
@@ -1484,7 +1552,7 @@ export interface components {
             camera: boolean;
             /**
              * Fast Timers
-             * @default true
+             * @default false
              */
             fast_timers: boolean;
             /** Mode */
@@ -1909,6 +1977,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    debug_timers_api_debug_timers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebugSessionTimers"][];
                 };
             };
         };

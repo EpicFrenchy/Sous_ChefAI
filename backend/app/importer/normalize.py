@@ -58,9 +58,12 @@ _HEAT = re.compile(
     r"\b(?:bake|roast|preheat|cook|fry|simmer|boil|grill|toast|saut[ée]|broil|heat)\b", re.I
 )
 _DUR = re.compile(
-    r"(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*\d+(?:\.\d+)?)?\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b",
+    r"(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*"
+    r"(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b",
     re.I,
 )
+#: "until golden brown", "until a toothpick comes out clean" (what done looks like).
+_UNTIL = re.compile(r"\buntil\s+([^.,;]{3,60})", re.I)
 _DESSERT = re.compile(
     r"\b(?:dessert|cake|cookie|pie|tart|brownie|muffin|cupcake|pudding|crumble|"
     r"sweet|ice cream|cheesecake|pastry|biscuit|scone|fudge|candy|sugar cookie)",
@@ -132,12 +135,28 @@ def _ing_id(name: str, used: set[str]) -> str:
     return cand
 
 
-def _duration_s(text: str) -> float | None:
+def _duration_range(text: str) -> tuple[float, float | None] | None:
+    """The first duration in ``text`` as (low, high) seconds; high is None unless a range
+    ("9 to 11 minutes", "25-30 min")."""
     m = _DUR.search(text)
     if not m:
         return None
-    v, u = float(m.group(1)), m.group(2).lower()
-    return v * 3600 if u.startswith("h") else v * 60 if u.startswith("m") else v
+    u = m.group(3).lower()
+    mult = 3600 if u.startswith("h") else 60 if u.startswith("m") else 1
+    low = float(m.group(1)) * mult
+    high = float(m.group(2)) * mult if m.group(2) else None
+    return low, (high if high is not None and high > low else None)
+
+
+def _duration_s(text: str) -> float | None:
+    rng = _duration_range(text)
+    return None if rng is None else rng[0]
+
+
+def _done_cue(text: str) -> str | None:
+    """What done looks like, from "... until golden brown"."""
+    m = _UNTIL.search(text)
+    return m.group(1).strip().rstrip(".") if m else None
 
 
 def _key_words(name: str) -> list[str]:
@@ -294,7 +313,9 @@ def build_draft(
             spoken = "Add {grams} grams of {ingredient}."
             refs = [ing]
         elif dur is not None and (_WAIT.search(text) or _HEAT.search(text)) and dur >= 30:
-            cond = TimerElapsed(seconds=dur, label=None, auto=True)
+            rng = _duration_range(text)
+            high = rng[1] if rng else None
+            cond = TimerElapsed(seconds=dur, max_seconds=high, label=None, auto=True)
             action = ActionType.WAIT if _WAIT.search(text) else ActionType.HEAT
         elif (mix_verb is not None and verb in _MIX) or (mix_verb and not _ADD.search(text)):
             lo, hi = _MIX[mix_verb or "mix"]
@@ -317,6 +338,7 @@ def build_draft(
                 action_type=action,
                 ingredient_refs=[i.id for i in refs],
                 completion=cond,
+                done_cue=_done_cue(text) if isinstance(cond, TimerElapsed) else None,
             )
         )
     if not steps:

@@ -971,6 +971,18 @@
           "title": "Source",
           "type": "string"
         },
+        "step_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Id"
+        },
         "timer_id": {
           "title": "Timer Id",
           "type": "string"

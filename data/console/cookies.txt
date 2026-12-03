@@ -32,7 +32,8 @@ start
 done
 how much time is left?
 start
-:wait 600
+:wait 540
+:wait 120
 start
 :wait 120
 done

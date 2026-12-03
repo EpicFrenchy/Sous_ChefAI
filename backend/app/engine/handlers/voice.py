@@ -255,7 +255,10 @@ def done(tx: Txn) -> None:
     if plan.has("mixing_done") and mixing.user_done(tx):
         return
     if plan.has("timer_elapsed") and "timer_elapsed" not in s.satisfied:
-        step_timer.not_done_reply(tx)
+        if s.range_checked:
+            step_timer.done_after_check(tx)  # past the low end of the range: the cook decides
+        else:
+            step_timer.not_done_reply(tx)
         return
     maybe_advance(tx)
 

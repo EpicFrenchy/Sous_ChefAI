@@ -41,11 +41,11 @@ timeline:
   - {at: 251, say_audio: "skip"}                     # skip the fold step
   - {at: 255, say_audio: "yes"}                      # confirms if a confirmation was asked
   - {at: 260, say_audio: "done"}                     # tray scooped -> bake
-  - {at: 264, say_audio: "start"}                    # bake: 10 minutes
+  - {at: 264, say_audio: "start"}                    # bake: 9 to 11 minutes
   - {at: 300, say_audio: "wait a second"}            # the bake timer freezes
   - {at: 312, say_audio: "resume the timer"}         # ... and carries on
-  - {at: 880, say_audio: "start"}                    # cool on the tray: 2 minutes
-  - {at: 1010, say_audio: "done"}                    # moved to rack
+  - {at: 940, say_audio: "start"}                    # cool on the tray: 2 minutes
+  - {at: 1070, say_audio: "done"}                    # moved to rack
 expect:
   - step: preheat
   - speak: "Let's start by preheating the oven"
@@ -63,10 +63,11 @@ expect:
   - step: fold
   - step: scoop
   - step: bake
-  - speak: "Timer started, 10 minutes."
+  - speak: "Timer started, 9 minutes."
   - speak: "Okay, waiting until you resume."
-  - speak: "Resuming, 9 minutes"
+  - speak: "Resuming, 8 minutes 24 seconds left."     # 540 - 36 s run; the pause adds nothing
   - speak: "Oven preheat timer is done!"
+  - speak: "It has been 9 minutes. Check if it is golden brown."
   - speak: "Time's up."
   - step: rack
   - ended: completed

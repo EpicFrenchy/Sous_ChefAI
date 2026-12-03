@@ -40,7 +40,7 @@ from app.domain.events import (
 )
 from app.engine.config import EngineConfig
 from app.engine.machine import _HANDLERS, initial_state, step
-from app.engine.state import Status, TimerPhase, WeightPhase
+from app.engine.state import Status, TimerPhase, TimerState, WeightPhase
 from tests.engine_helpers import Driver, has_priority, keys, make_recipe, of_type, phase, said
 
 P = SpeechPriority
@@ -619,10 +619,12 @@ def test_step_timer_completes_step() -> None:
     d = Driver()
     d.start()
     to_step(d, "rest")
-    assert d.state.timer("step:rest") is None  # waits for "start"
+    st = d.state.timer("step:rest")
+    assert st is not None and st.state is TimerState.NOT_STARTED  # waits for "start"
     assert "hasn't started" in said(d.voice(Intent.DONE))[0]
     d.at(d.t + 1).voice(Intent.START)
-    assert d.state.timer("step:rest") is not None
+    st = d.state.timer("step:rest")
+    assert st is not None and st.state is TimerState.RUNNING
     assert "still 30 seconds" in said(d.at(d.t).voice(Intent.DONE))[0]
     acts = d.at(d.t + 30).send(TimerFired(timer_id="step:rest"))
     assert has_priority(acts, P.SAFETY) and said(acts)[0] == "Time's up."

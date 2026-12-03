@@ -50,22 +50,27 @@ told, and `done` accepts the amount (logged as `user_confirmed_weight`).
 - Kinds: **recipe** (oven or stovetop, started by a step's `starts_timers`), **step** (the step's own duration, 6.1), **user** (by voice), **internal** (the manual-confirmation offer; never spoken).
 - Recipe and user timers are independent of step flow. They survive skip, back and pause.
 - Any non-internal `TimerFired` gives a SAFETY Speak, **even mid-pour**. For recipe and user timers it is followed by an INSTRUCTION reminder: *"Back to step N. {last instruction}"* (without *"Say start when you begin."* once the step's timer is going). The pour continues.
-- **TimerFired is never lost:** every firing yields a Speak or a LogNote. An unknown timer with a label is still announced. A late deadline of a *paused* timer is logged (`timer_paused_fired`) and ignored. Property test: `test_timer_fired_is_never_lost`.
+- **Timer model** (`engine/state.py` `TimerInfo`): `duration_s` (whole seconds), `state` NOT_STARTED / RUNNING / PAUSED / FINISHED / CANCELLED, `step_id`, `accumulated_s` (running time banked by earlier pauses) and `running_since`. **Remaining = duration − running time**, computed from event timestamps on the injected clock; pauses are excluded and nothing ticks. Finished and cancelled timers move to `past_timers` (last 20) so the review and `/debug/timers` can show them.
+- **Accepting `TimerFired`:** only when the timer is RUNNING, has run at least `duration − 0.5 s` (`FIRE_TOLERANCE_S`), and the event's `step_id` (if any) is the timer's own step. Otherwise it is ignored and logged: `timer_fired_early` (re-armed with a `ResumeTimer` for the time really left, so the timer keeps running), `timer_fired_not_running` (paused, not started), `timer_fired_wrong_step`, `timer_unknown` (already finished: a duplicate is never re-applied), `timer_stale` (a step timer firing after its step ended).
+- **TimerFired is never lost:** every firing yields a Speak or a LogNote. An unknown timer with a label is still announced. Property tests: `test_timer_fired_is_never_lost`, `test_remaining_stays_in_range_and_never_rises_while_running` (remaining stays in 0..duration, never rises while running, is frozen while paused, and a timer finishes only after its whole duration).
+- **Real clock:** a hardware/real session refuses `speed != 1` or `fast_timers` (`CookingSession` raises; `POST /api/sessions` answers 400 "Real sessions run on the real clock"). Simulated sessions run at speed 1 with `fast_timers` off unless asked (`?fast=1`); when either is on, the SIMULATED banner says timers are not real time.
+- **`/debug/timers`** (`GET /api/debug/timers`, owner-scoped): each live session's clock, time scale and timers (id, step, duration, running time, remaining, state), refreshed every second.
 - Leaving a step cancels its step and internal timers (running or paused), but not recipe or user timers.
 - After the last step, if recipe or user timers are still running, the session is `finishing`. It ends when the last one fires.
 
 ### 6.1 The step's own timer, by voice (`handlers/step_timer.py`)
 - A step **has a duration** if it has a `TimerElapsed` leaf ("rest 5 minutes", "bake 10 minutes"), else a mixing leaf with `min_seconds > 0` ("beat for 90 seconds"; label *Mixing*).
-- On entry it waits in **READY**: the instruction ends with *"Say start when you begin."* Nothing runs yet: the cook may still be getting the tray in.
+- On entry it waits in **READY**: the instruction ends with *"Say start when you begin."* Nothing runs yet: the cook may still be getting the tray in. The timer exists in state NOT_STARTED (so "time left" can mention it).
 - **start / begin / go** (or the Start button): READY → RUNNING, *"Timer started, 3 minutes."* (`StartTimer`). On RUNNING: *"Already running."* On PAUSED: resumes.
-- **wait / pause / hold on** (or Pause): RUNNING → PAUSED, *"Okay, waiting until you resume."* (`PauseTimer`; the remaining time is frozen in `TimerInfo.paused_remaining`). Otherwise *"Nothing is running."*
+- **wait / pause / hold on** (or Pause): RUNNING → PAUSED, *"Okay, waiting until you resume."* (`PauseTimer`; the running time is banked in `TimerInfo.accumulated_s`). Otherwise *"Nothing is running."*
 - **resume / continue / keep going** (or Resume): PAUSED → RUNNING, *"Resuming, 1 minute 42 seconds left."* (`ResumeTimer` with the frozen seconds). Otherwise *"Nothing is paused."*
 - Time up: `PlaySound(chime)` and *"Time's up."* (SAFETY); the leaf (`timer_elapsed`, or `mixing_done`) is satisfied and the step advances.
+- **Ranges** ("bake 9 to 11 minutes, until golden brown"): `TimerElapsed.seconds` is the low end, `max_seconds` the high end, `Step.done_cue` the cue. At the low end: chime and *"It has been 9 minutes. Check if it is golden brown. I will check again in 2 minutes."* (`T.RANGE_CHECK`); the same timer id restarts for the gap. "done" after the check finishes the step; at the high end the normal time-up applies. The importer keeps both ends (`importer/normalize.py` `_duration_range`, `_done_cue`).
 - Only the current step's timer pauses: the oven and timers you set keep running and still interrupt.
 - `time left` works while paused: *"Beating: 2 minutes left, paused."*
 - `done` on a timed non-mixing step: *"The timer hasn't started..."* (READY) or *"There's still N on this step's timer. Say skip to move on anyway."*
 - Precedence: on a step with an unfinished timer, start/wait/pause/resume/continue act on that timer (unless the session is held or paused for another reason, e.g. the scale was lost). On every other step they keep the meanings in section 7 ("wait" during a pour holds the step).
-- Pure: remaining time is `ends_at - now` from event timestamps; the runtime only cancels and reschedules deadlines on the injected clock.
+- Pure: remaining time is `duration − running time` from event timestamps; the runtime only cancels and reschedules deadlines on the injected clock.
 - While the assistant is speaking, "wait" and "pause" are barge-in intents (`voice/intent_router.py` `BARGE_IN`) and act at once. "start" and "resume" are not: heard over the assistant's own voice (which itself says "Say start...") they are more likely echo, so they are dropped and must be said again once it stops.
 
 ## 7. Pause, wait, repeat, back, time left

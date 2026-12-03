@@ -233,6 +233,8 @@ class TimerFired(EventBase):
     type: Literal["timer_fired"] = "timer_fired"
     timer_id: str
     label: str = ""
+    #: The step the timer was started for (from ``StartTimer.step_id``); None if unknown.
+    step_id: str | None = None
 
 
 class UserDone(EventBase):

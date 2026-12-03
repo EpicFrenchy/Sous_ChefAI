@@ -10,7 +10,7 @@ from __future__ import annotations
 from app.domain.actions import PauseTimer, PlaySound, ResumeTimer, Speak, StartTimer
 from app.domain.events import Intent, SessionStarted, TimerFired, VoiceCommand
 from app.domain.recipe import Recipe
-from app.engine.state import TimerPhase
+from app.engine.state import TimerPhase, TimerState
 from app.events.bus import EventBus
 from app.events.clock import FakeClock
 from app.recipes.loader import find_recipe, load_recipe
@@ -41,7 +41,9 @@ def test_ready_start_wait_resume_and_times_up() -> None:
     d.start()
     at_beat(d)
     assert said(d.last)[-1].endswith(". Say start when you begin.")
-    assert d.state.timer_phase is TimerPhase.READY and d.state.timer("step:rest") is None
+    st = d.state.timer("step:rest")
+    assert d.state.timer_phase is TimerPhase.READY
+    assert st is not None and st.state is TimerState.NOT_STARTED and st.duration_s == 180
     t0 = d.t + 5
     acts = d.at(t0).voice(Intent.START)
     assert said(acts) == ["Timer started, 3 minutes."]

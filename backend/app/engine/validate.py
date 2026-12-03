@@ -6,7 +6,7 @@ import math
 
 from app.domain.actions import TimerKind
 from app.engine.flow import current_plan, step_timer_id
-from app.engine.state import EngineState, Status, TimerPhase
+from app.engine.state import EngineState, Status, TimerPhase, TimerState
 
 
 class InvariantError(AssertionError):
@@ -23,8 +23,16 @@ def check_invariants(state: EngineState) -> None:
     if len(ids) != len(set(ids)):
         problems.append(f"duplicate timer ids {ids}")
     for t in state.timers:
-        if not math.isfinite(t.ends_at):
-            problems.append(f"timer {t.id} has non-finite end")
+        if t.state in (TimerState.FINISHED, TimerState.CANCELLED):
+            problems.append(f"timer {t.id} is {t.state.value} but still live")
+        if (t.state is TimerState.RUNNING) != (t.running_since is not None):
+            problems.append(f"timer {t.id}: running_since disagrees with state {t.state.value}")
+        if t.running_since is not None and not math.isfinite(t.running_since):
+            problems.append(f"timer {t.id} has a non-finite start")
+        if t.accumulated_s > t.duration_s + 1.0:
+            problems.append(f"timer {t.id} ran {t.accumulated_s:.1f} s of {t.duration_s} s")
+        if t.state is TimerState.NOT_STARTED and t.kind is not TimerKind.STEP:
+            problems.append(f"only a step's own timer waits for start ({t.id})")
     if state.status is Status.ENDED and state.timers:
         problems.append("ended session still has timers")
     if state.status is Status.FINISHING and not state.user_visible_timers():
@@ -50,14 +58,20 @@ def check_invariants(state: EngineState) -> None:
             if t.kind is TimerKind.STEP and t.id != step_timer_id(state.step.id):
                 problems.append(f"unexpected step timer {t.id}")
         st = state.timer(step_timer_id(state.step.id))
-        if state.timer_phase in (TimerPhase.RUNNING, TimerPhase.PAUSED) and st is None:
-            problems.append(f"step timer {state.timer_phase.value} but not in timers")
-        if st is not None and state.timer_phase not in (TimerPhase.RUNNING, TimerPhase.PAUSED):
-            problems.append("step timer exists while the step's timer is not started")
-        if st is not None and (st.paused_remaining is not None) != (
-            state.timer_phase is TimerPhase.PAUSED
-        ):
-            problems.append("step timer pause flag disagrees with the timer phase")
+        expected = (
+            {
+                TimerPhase.READY: TimerState.NOT_STARTED,
+                TimerPhase.RUNNING: TimerState.RUNNING,
+                TimerPhase.PAUSED: TimerState.PAUSED,
+            }.get(state.timer_phase)
+            if state.timer_phase is not None
+            else None
+        )
+        if expected is not None and (st is None or st.state is not expected):
+            got = None if st is None else st.state.value
+            problems.append(f"step timer phase {state.timer_phase} but timer state {got}")
+        if st is not None and expected is None:
+            problems.append("step timer exists while the step's timer is not live")
     if state.status is not Status.RUNNING and (
         state.weight_phase or state.mix_phase or state.timer_phase
     ):

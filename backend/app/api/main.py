@@ -32,7 +32,7 @@ from app.cooking.session import SessionRegistry
 from app.db.engine import make_engine, migrate, session_factory
 from app.events.clock import RealClock
 from app.recipes.loader import find_recipe, load_recipe
-from app.recipes.store import seed
+from app.recipes.store import refresh_seeded, seed
 from app.voice.config import VoiceSettings
 from app.voice.llm_fallback import ClaudeIntentFallback, credentials_available
 from app.voice.readiness import voice_status
@@ -86,7 +86,8 @@ def create_app(
     app.state.db_factory = session_factory(engine)
     if settings.seed:
         with app.state.db_factory() as db:
-            seed(db)
+            if not seed(db):
+                refresh_seeded(db)  # an existing database gets corrected built-in recipes
     app.state.limiter = RateLimiter()
     app.state.cooking = SessionRegistry()
     app.router.on_shutdown.append(app.state.cooking.stop_all)

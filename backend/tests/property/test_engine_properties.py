@@ -5,7 +5,7 @@ from __future__ import annotations
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from app.domain.actions import LogNote, Speak, SpeechPriority, TimerKind
+from app.domain.actions import LogNote, ResumeTimer, Speak, SpeechPriority, TimerKind
 from app.domain.events import (
     BowlLifted,
     BowlReplaced,
@@ -166,17 +166,33 @@ def test_never_advances_without_completion_or_skip(seq: list[tuple[float, EventB
 @SETTINGS
 @given(timeline)
 def test_timer_fired_is_never_lost(seq: list[tuple[float, EventBase]]) -> None:
-    for old, ev, _, actions in _drive(seq):
+    """Every TimerFired leaves a trace. A genuine one (the timer ran its whole duration, for its
+    own step) alerts with SAFETY speech; an early, stale or unknown one is logged instead (and
+    an early one is re-armed, never treated as finished)."""
+    for old, ev, new, actions in _drive(seq):
         if not isinstance(ev, TimerFired):
             continue
         assert actions, "TimerFired produced no action at all"
         info = old.timer(ev.timer_id)
-        if info is not None and info.kind is not TimerKind.INTERNAL:
+        genuine = (
+            info is not None
+            and info.kind is not TimerKind.INTERNAL
+            and info.due(ev.ts_mono)
+            and (ev.step_id is None or ev.step_id == info.step_id)
+            and (
+                info.kind is not TimerKind.STEP
+                or (old.status is Status.RUNNING and info.step_id == old.step.id)
+            )
+        )
+        if genuine:
             assert any(
                 isinstance(a, Speak) and a.priority is SpeechPriority.SAFETY for a in actions
             )
-        if info is None:
+        elif info is None or not info.due(ev.ts_mono):
             assert any(isinstance(a, LogNote) for a in actions)
+        if info is not None and not info.due(ev.ts_mono) and info.state.value == "running":
+            assert any(isinstance(a, ResumeTimer) for a in actions), "early fire not re-armed"
+            assert any(t.id == info.id for t in new.timers), "early fire ended the timer"
 
 
 @SETTINGS

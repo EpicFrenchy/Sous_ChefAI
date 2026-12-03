@@ -196,7 +196,7 @@
     },
     "ResumeTimer": {
       "additionalProperties": false,
-      "description": "Run a paused timer again for the ``seconds`` it had left when it was paused.",
+      "description": "Run a paused timer again for the ``seconds`` it had left when it was paused (also used\nto re-arm a deadline that fired too early).",
       "properties": {
         "kind": {
           "$ref": "#/$defs/TimerKind"
@@ -208,6 +208,18 @@
         "seconds": {
           "title": "Seconds",
           "type": "number"
+        },
+        "step_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Id"
         },
         "timer_id": {
           "title": "Timer Id",
@@ -362,6 +374,18 @@
         "seconds": {
           "title": "Seconds",
           "type": "number"
+        },
+        "step_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Id"
         },
         "timer_id": {
           "title": "Timer Id",

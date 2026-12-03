@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { AuthPage } from "./pages/Auth";
 import { AudioCheck } from "./pages/audio/AudioCheck";
 import { CameraTest } from "./pages/camera/CameraTest";
+import { DebugTimers } from "./pages/debug/DebugTimers";
 import { AddRecipeSheet } from "./pages/add/AddRecipeSheet";
 import { Home } from "./pages/home/Home";
 import { Placeholder } from "./pages/Placeholder";
@@ -41,6 +42,7 @@ export function AppRoutes({ pages }: { pages?: Partial<Record<string, ReactNode>
       <Route path="/settings" element={<RequireAuth>{p.settings ?? <Settings />}</RequireAuth>} />
       <Route path="/settings/containers" element={<RequireAuth>{p.containers ?? <Containers />}</RequireAuth>} />
       <Route path="/camera-test" element={<RequireAuth>{p.cameraTest ?? <CameraTest />}</RequireAuth>} />
+      <Route path="/debug/timers" element={<RequireAuth>{p.debugTimers ?? <DebugTimers />}</RequireAuth>} />
       <Route path="/profile" element={<RequireAuth>{p.profile ?? <Profile />}</RequireAuth>} />
       <Route path="*" element={<RequireAuth><Placeholder title="Not found" /></RequireAuth>} />
     </Routes>

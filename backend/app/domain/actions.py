@@ -77,6 +77,8 @@ class StartTimer(_Action):
     label: str
     seconds: float
     kind: TimerKind
+    #: The step the timer belongs to; echoed back on its ``TimerFired``.
+    step_id: str | None = None
 
 
 class CancelTimer(_Action):
@@ -94,13 +96,16 @@ class PauseTimer(_Action):
 
 
 class ResumeTimer(_Action):
-    """Run a paused timer again for the ``seconds`` it had left when it was paused."""
+    """Run a paused timer again for the ``seconds`` it had left when it was paused (also used
+    to re-arm a deadline that fired too early)."""
 
     type: Literal["resume_timer"] = "resume_timer"
     timer_id: str
     label: str
     seconds: float
     kind: TimerKind
+    #: The step the timer belongs to; echoed back on its ``TimerFired``.
+    step_id: str | None = None
 
 
 class PlaySound(_Action):

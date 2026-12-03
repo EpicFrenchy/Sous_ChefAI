@@ -17,13 +17,13 @@ import pytest
 
 from app.api.routes.sessions import StartIn
 from app.cooking.session import CookingSession
+from app.domain.actions import ShowStep
 from app.domain.conditions import TimerElapsed
 from app.domain.events import Intent, TimerFired
 from app.domain.recipe import Recipe
 from app.engine.state import TimerPhase
 from app.notes.metrics import compute_metrics
 from app.recipes.loader import find_recipe, load_recipe
-from app.storage.replay import replay
 from app.storage.session_log import read_log
 from app.voice.intent_router import IntentRouter
 from tests.engine_helpers import Driver, said
@@ -32,10 +32,14 @@ from tests.unit.test_step_timers import at_beat, beat_recipe
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "bugfix7" / "cookies_symptoms.jsonl"
 
 
-def test_fixture_replays_identically() -> None:
-    """The reproduction is a faithful engine log (not a hand-written story)."""
-    res = replay(read_log(FIXTURE))
-    assert res.identical, res.divergence
+def test_fixture_is_the_recorded_run() -> None:
+    """The reproduction is a real engine log (it replayed identically with the engine that
+    recorded it, commit e2e5c17; the fixed engine now answers differently, so it diverges by
+    design). The review metrics read it as a log, without re-running the engine."""
+    log = read_log(FIXTURE)
+    assert log.recipe.id == "chocolate_chip_cookies" and len(log.recipe.steps) == 18
+    shows = [a.step_id for acts in log.actions for a in acts if isinstance(a, ShowStep)]
+    assert shows.count("cool") == 2 and shows.count("rack") == 2  # the re-entry
 
 
 # --- 1. "finishing 20 of 18 steps" ---------------------------------------------------------
@@ -77,7 +81,6 @@ def _ten_minute_recipe() -> Recipe:
     return Recipe.model_validate(d)
 
 
-@pytest.mark.xfail(strict=True, reason="M1: simulated sessions fast-forward timers by default")
 def test_a_ten_minute_timer_takes_ten_minutes_with_the_default_session_settings() -> None:
     """A session started as the setup screen starts it: 2 s of wall time is 2 s of timer."""
     body = StartIn(recipe_id="x", vision="simulated")
@@ -100,13 +103,12 @@ def test_a_ten_minute_timer_takes_ten_minutes_with_the_default_session_settings(
     assert asyncio.run(go()) >= 595
 
 
-@pytest.mark.xfail(strict=True, reason="M1: '9 to 11 minutes' is stored as 600 s, range lost")
 def test_bake_range_keeps_both_ends() -> None:
     bake = next(
         s for s in load_recipe(find_recipe("chocolate_chip_cookies")).steps if s.id == "bake"
     )
     assert isinstance(bake.completion, TimerElapsed)
-    assert (bake.completion.seconds, bake.completion.max_seconds) == (540, 660)  # type: ignore[attr-defined]
+    assert (bake.completion.seconds, bake.completion.max_seconds) == (540, 660)
 
 
 # --- 4. "how much time is left?" ------------------------------------------------------------

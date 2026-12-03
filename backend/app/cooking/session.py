@@ -38,6 +38,7 @@ from app.domain.actions import (
     StartWeightTracking,
     TimerKind,
 )
+from app.domain.conditions import TimerElapsed
 from app.domain.events import (
     CameraLost,
     EventBase,
@@ -50,6 +51,7 @@ from app.domain.recipe import Recipe
 from app.engine.config import EngineConfig
 from app.engine.flow import current_plan
 from app.engine.state import EngineState, MixPhase, Status, TimerPhase, WeightPhase
+from app.engine.templates import fmt_range
 from app.fusion.signals import SignalLogger
 from app.runtime import SessionRuntime
 from app.scenarios.simulation import Simulation
@@ -105,6 +107,9 @@ class CookingSession:
         hardware_factory: Callable[[TextIO | None], Any] | None = None,
         fast_timers: bool = False,
     ) -> None:
+        if mode != "sim" and (speed != 1 or fast_timers):
+            # Simulated time is only allowed where the SIMULATED banner shows.
+            raise ValueError("a real session runs on the real clock (speed 1, no fast timers)")
         self.id = session_id
         self.recipe = recipe
         self.mode = mode
@@ -433,6 +438,12 @@ class CookingSession:
                 "session_id": self.id,
                 "mode": self.mode,
                 "simulated": self.mode == "sim",
+                # Simulated time: only ever in a simulated session, and shown on its banner.
+                "time_scale": {
+                    "speed": self.speed,
+                    "fast_timers": self.fast_timers,
+                    "real_time": self.mode != "sim" or (self.speed == 1 and not self.fast_timers),
+                },
                 "capabilities": self.caps.__dict__,
                 "ended": self.ended,
                 "end_reason": self.end_reason,
@@ -456,7 +467,7 @@ class CookingSession:
                         "id": tm.id,
                         "label": tm.label,
                         "remaining_s": round(tm.remaining(self.now), 1),
-                        "paused": tm.paused_remaining is not None,
+                        "paused": tm.paused,
                         "step": tm.kind is TimerKind.STEP,
                     }
                     for tm in s.user_visible_timers()
@@ -471,6 +482,36 @@ class CookingSession:
         )
         return base
 
+    def timers_debug(self) -> dict[str, Any]:
+        """Every timer the engine knows, live and past, for the ``/debug/timers`` page."""
+        s = self.runtime.state
+        now = self.now
+        rows = []
+        for tm in (*s.timers, *reversed(s.past_timers)):
+            rows.append(
+                {
+                    "id": tm.id,
+                    "label": tm.label,
+                    "kind": tm.kind.value,
+                    "step_id": tm.step_id,
+                    "duration_s": tm.duration_s,
+                    "running_s": round(tm.running_s(now), 1),
+                    "remaining_s": round(tm.remaining(now), 1),
+                    "state": tm.state.value,
+                }
+            )
+        return {
+            "session_id": self.id,
+            "recipe": self.recipe.title,
+            "step_id": s.step.id,
+            "status": s.status.value,
+            "now": round(now, 1),
+            "clock": "simulated" if self.sim is not None else "real",
+            "time_scale": {"speed": self.speed, "fast_timers": self.fast_timers},
+            "ended": self.ended,
+            "timers": rows,
+        }
+
     def _step_timer(self, s: EngineState) -> dict[str, Any] | None:
         """The current step's own timer, for the Start / Pause / Resume buttons."""
         from app.engine.flow import step_duration, step_timer_id
@@ -481,11 +522,23 @@ class CookingSession:
         if dur is None:
             return None
         info = s.timer(step_timer_id(s.step.id))
+        rng = next(
+            (
+                leaf
+                for leaf in current_plan(s).leaves
+                if isinstance(leaf, TimerElapsed) and leaf.max_seconds is not None
+            ),
+            None,
+        )
         return {
             "phase": s.timer_phase.value,
             "label": dur[1],
             "seconds": dur[0],
             "remaining_s": round(info.remaining(self.now), 1) if info else None,
+            "range": fmt_range(rng.seconds, rng.max_seconds)
+            if rng is not None and rng.max_seconds is not None
+            else None,
+            "checked": s.range_checked,
         }
 
     def _vision_state(self, s: EngineState) -> dict[str, Any]:
@@ -567,6 +620,10 @@ class SessionRegistry:
             *(s.stop(reason) for s in self.sessions.values() if not s.ended),
             return_exceptions=True,
         )
+
+    def of_user(self, user_id: str) -> list[CookingSession]:
+        """The user's sessions, newest last."""
+        return [s for sid, s in self.sessions.items() if self.owners.get(sid) == user_id]
 
     def has_live_hardware(self, user_id: str) -> bool:
         """True while one of the user's hardware sessions is running (it holds the scale)."""

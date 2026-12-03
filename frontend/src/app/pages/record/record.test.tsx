@@ -284,6 +284,23 @@ describe("live cooking", () => {
     chime.mockRestore();
   });
 
+  it("shows a range and labels simulated time on the banner", () => {
+    vi.stubGlobal("WebSocket", FakeWS);
+    at("/record/live/s1", <Routes><Route path="live/:sid" element={<Live makeSocket={(u) => new FakeWS(u) as unknown as WebSocket} />} /></Routes>);
+    const timer = { label: "Baking", seconds: 540, range: "9 to 11 minutes", checked: false };
+    act(() => FakeWS.last!.push({ step_timer: { ...timer, phase: "running", remaining_s: 300 }, timers: [], chimes: 0,
+      camera_simulated: true, time_scale: { speed: 1, fast_timers: true, real_time: false } }));
+    expect(screen.getByText("9 to 11 minutes")).toBeInTheDocument();
+    expect(screen.getByText(/Timers are not real time: waiting is fast-forwarded/)).toBeInTheDocument();
+  });
+
+  it("does not mention time on the banner when timers are real time", () => {
+    vi.stubGlobal("WebSocket", FakeWS);
+    at("/record/live/s1", <Routes><Route path="live/:sid" element={<Live makeSocket={(u) => new FakeWS(u) as unknown as WebSocket} />} /></Routes>);
+    act(() => FakeWS.last!.push({ camera_simulated: true, time_scale: { speed: 1, fast_timers: false, real_time: true } }));
+    expect(screen.queryByText(/Timers are not real time/)).toBeNull();
+  });
+
   it("explains a missing scale", () => {
     vi.stubGlobal("WebSocket", FakeWS);
     at("/record/live/s1", <Routes><Route path="live/:sid" element={<Live makeSocket={(u) => new FakeWS(u) as unknown as WebSocket} />} /></Routes>);

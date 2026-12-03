@@ -50,6 +50,10 @@ export interface StepTimer {
   label: string;
   seconds: number;
   remaining_s: number | null;
+  /** A range step ("9 to 11 minutes"): the timer runs to the low end, then a check. */
+  range?: string | null;
+  /** The low-end check was given; the timer now runs to the high end. */
+  checked?: boolean;
 }
 
 export interface Snapshot {
@@ -74,6 +78,8 @@ export interface Snapshot {
   detections: Detection[];
   vision_mode?: VisionMode;
   camera_simulated?: boolean;
+  /** Simulated time (simulated sessions only; always shown on the SIMULATED banner). */
+  time_scale?: { speed: number; fast_timers: boolean; real_time: boolean };
   scale_simulated?: boolean;
   expected?: { ingredient: string; marker_id: number | null } | null;
   detection?: DetectionState;

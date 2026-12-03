@@ -150,6 +150,7 @@ export function StepTimerPanel({ timer, send, disabled }: { timer: StepTimer; se
         <span className={`badge${timer.phase === "paused" ? " warn" : timer.phase === "running" ? " ok" : ""}`} role="status">{badge}</span>
       </div>
       <p className="step-timer-time" aria-label={`${mmss(left)} left`}>{timer.phase === "done" ? "0:00" : mmss(left)}</p>
+      {timer.range && <p className="muted">{timer.checked ? `${timer.range}: checking again at the end of the range` : timer.range}</p>}
       <div className="row wrap">
         {timer.phase === "ready" && <Button big variant="primary" icon="play" onClick={() => send("start")} disabled={disabled}>Start</Button>}
         {timer.phase === "running" && <Button big icon="pause" onClick={() => send("wait")} disabled={disabled}>Pause</Button>}
@@ -270,6 +271,9 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
       {simParts.length > 0 && (
         <div className="sim-banner" role="status">
           SIMULATED {simParts.join(" and ")}: {simParts.includes("camera") ? "containers are shown by the simulator, not seen by your camera" : "weights come from the simulator, not a real scale"}.
+          {snap?.time_scale && !snap.time_scale.real_time && (
+            <strong> Timers are not real time{snap.time_scale.fast_timers ? ": waiting is fast-forwarded" : ""}{snap.time_scale.speed !== 1 ? ` (×${snap.time_scale.speed})` : ""}.</strong>
+          )}
         </div>
       )}
       {wantsVoice && !soundOn && (

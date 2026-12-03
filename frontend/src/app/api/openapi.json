@@ -293,6 +293,120 @@
     "title": "Credentials",
     "type": "object"
    },
+   "DebugSessionTimers": {
+    "description": "A session's timers (``/debug/timers``).",
+    "properties": {
+     "clock": {
+      "title": "Clock",
+      "type": "string"
+     },
+     "ended": {
+      "title": "Ended",
+      "type": "boolean"
+     },
+     "now": {
+      "title": "Now",
+      "type": "number"
+     },
+     "recipe": {
+      "title": "Recipe",
+      "type": "string"
+     },
+     "session_id": {
+      "title": "Session Id",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "step_id": {
+      "title": "Step Id",
+      "type": "string"
+     },
+     "time_scale": {
+      "additionalProperties": true,
+      "title": "Time Scale",
+      "type": "object"
+     },
+     "timers": {
+      "items": {
+       "$ref": "#/components/schemas/DebugTimer"
+      },
+      "title": "Timers",
+      "type": "array"
+     }
+    },
+    "required": [
+     "session_id",
+     "recipe",
+     "step_id",
+     "status",
+     "now",
+     "clock",
+     "time_scale",
+     "ended",
+     "timers"
+    ],
+    "title": "DebugSessionTimers",
+    "type": "object"
+   },
+   "DebugTimer": {
+    "description": "One timer, as the engine sees it.",
+    "properties": {
+     "duration_s": {
+      "title": "Duration S",
+      "type": "integer"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "remaining_s": {
+      "title": "Remaining S",
+      "type": "number"
+     },
+     "running_s": {
+      "title": "Running S",
+      "type": "number"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     },
+     "step_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Step Id"
+     }
+    },
+    "required": [
+     "id",
+     "label",
+     "kind",
+     "step_id",
+     "duration_s",
+     "running_s",
+     "remaining_s",
+     "state"
+    ],
+    "title": "DebugTimer",
+    "type": "object"
+   },
    "DeleteAccount": {
     "description": "Confirmation for deleting an account.",
     "properties": {
@@ -1137,7 +1251,7 @@
       "type": "boolean"
      },
      "fast_timers": {
-      "default": true,
+      "default": false,
       "title": "Fast Timers",
       "type": "boolean"
      },
@@ -1813,6 +1927,32 @@
     "summary": "Register",
     "tags": [
      "auth"
+    ]
+   }
+  },
+  "/api/debug/timers": {
+   "get": {
+    "description": "Your live sessions' timers: id, step, duration, running time, remaining and state.",
+    "operationId": "debug_timers_api_debug_timers_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DebugSessionTimers"
+         },
+         "title": "Response Debug Timers Api Debug Timers Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Debug Timers",
+    "tags": [
+     "sessions"
     ]
    }
   },

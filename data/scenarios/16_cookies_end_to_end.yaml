@@ -31,9 +31,9 @@ timeline:
   - {at: 243, mix: {duration: 40, converge_tau: 3}}
   - {at: 244, voice: "start"}                    # fold: 10 s
   - {at: 265, voice: "done"}                     # tray scooped
-  - {at: 267, voice: "start"}                    # bake: 10 minutes, once the tray is in
-  - {at: 870, voice: "start"}                    # cool on the tray: 2 minutes
-  - {at: 1010, voice: "done"}                    # moved to rack
+  - {at: 267, voice: "start"}                    # bake: 9 to 11 minutes, once the tray is in
+  - {at: 930, voice: "start"}                    # cool on the tray: 2 minutes
+  - {at: 1060, voice: "done"}                    # moved to rack
 expect:
   - step: preheat
   - step: butter
@@ -62,6 +62,7 @@ expect:
   - speak: "Oven preheat timer is done!"
     priority: safety
   - speak: "Back to step 16."
+  - speak: "It has been 9 minutes. Check if it is golden brown. I will check again in 2 minutes."
   - speak: "Time's up."
   - step: cool
   - step: rack
