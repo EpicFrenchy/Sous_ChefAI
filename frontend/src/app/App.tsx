@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthPage } from "./pages/Auth";
+import { AudioCheck } from "./pages/audio/AudioCheck";
 import { AddRecipeSheet } from "./pages/add/AddRecipeSheet";
 import { Home } from "./pages/home/Home";
 import { Placeholder } from "./pages/Placeholder";
@@ -31,6 +32,7 @@ export function AppRoutes({ pages }: { pages?: Partial<Record<string, ReactNode>
     <Routes>
       <Route path="/signin" element={<AuthPage mode="signin" />} />
       <Route path="/signup" element={<AuthPage mode="signup" />} />
+      <Route path="/audio-check" element={<AudioCheck />} />
       <Route path="/" element={<RequireAuth>{p.home ?? <Home addSheet={(open, close) => <AddRecipeSheet open={open} onClose={close} />} />}</RequireAuth>} />
       <Route path="/record/*" element={<RequireAuth>{p.record ?? <RecordRoutes liveSlots={{ recorder: (sid, snap) => <RecorderSlot sessionId={sid} snap={snap} /> }} />}</RequireAuth>} />
       <Route path="/review/:sessionId" element={<RequireAuth>{p.review ?? <Review />}</RequireAuth>} />

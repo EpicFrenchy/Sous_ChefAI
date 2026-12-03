@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from pathlib import Path
+from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -33,6 +35,7 @@ from app.recipes.loader import find_recipe, load_recipe
 from app.recipes.store import seed
 from app.voice.config import VoiceSettings
 from app.voice.llm_fallback import ClaudeIntentFallback, credentials_available
+from app.voice.readiness import voice_status
 from app.voice.session import VoiceSession
 from app.voice.stt.factory import LazySTT
 from app.voice.transport import Outbox, VoiceSessionRegistry
@@ -48,6 +51,9 @@ def _recipe_exists(name: str) -> bool:
     except FileNotFoundError:
         return False
     return True
+
+
+log = logging.getLogger("app")
 
 
 class SPAStaticFiles(StaticFiles):
@@ -94,7 +100,11 @@ def create_app(
     )
     clock = RealClock()
     voice_settings = VoiceSettings.from_env()
+    app.state.voice_settings = voice_settings
     if registry is None:
+        for part, c in voice_status(voice_settings).items():
+            if not c["ok"]:
+                log.warning("voice %s unavailable: %s %s", part, c["detail"], c["fix"])
         stt = LazySTT(voice_settings)  # loaded on first use, shared by sessions (calls serialized)
         tts = make_tts(voice_settings)  # models load lazily on first synthesis
         use_llm = voice_settings.llm_fallback and credentials_available()
@@ -137,6 +147,12 @@ def create_app(
     app.state.voice_registry = registry
     app.state.recipe_check = _recipe_exists
     app.state.clock = clock
+
+    @app.get("/api/voice/status")
+    def voice_ready() -> dict[str, Any]:
+        """Whether speech recognition and the assistant's voice can work on this server (model
+        files / API keys; nothing is loaded). The browser's audio check starts here."""
+        return voice_status(voice_settings)
 
     @app.get("/health")
     def health() -> dict[str, str]:

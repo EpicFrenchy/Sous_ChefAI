@@ -40,6 +40,7 @@ from app.events.clock import Clock
 from app.voice.audio import float_to_pcm16
 from app.voice.normalize import normalize_for_speech, split_sentences
 from app.voice.protocol import server_message
+from app.voice.readiness import explain
 from app.voice.transport import Outbox
 from app.voice.tts.base import TTSProvider
 
@@ -116,6 +117,7 @@ class SpeechQueue:
     ) -> None:
         self.tts = tts
         self.outbox = outbox
+        self._last_tts_error = float("-inf")
         self.clock = clock
         self.voice = voice
         self.rate = rate
@@ -259,9 +261,17 @@ class SpeechQueue:
         t0 = self.clock.monotonic()
         try:
             audio = await self.tts.synthesize(normalize_for_speech(text), self.voice, self.rate)
-        except Exception:
+        except Exception as e:
             log.exception("TTS failed for %r", text)
             self._current = None
+            now = self.clock.monotonic()
+            if now - self._last_tts_error >= 10.0:  # don't flood the browser sentence by sentence
+                self._last_tts_error = now
+                await self.outbox.json(
+                    server_message(
+                        "error", code="tts_failed", message=explain(e, "tts"), fatal=False
+                    )
+                )
             return
         if self.on_metric:
             self.on_metric("tts", (self.clock.monotonic() - t0) * 1000)

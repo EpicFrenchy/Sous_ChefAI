@@ -17,3 +17,4 @@ data/app.db*
 data/session_logs/
 data/uploads/
 frontend/dev-dist/
+audio-check.wav

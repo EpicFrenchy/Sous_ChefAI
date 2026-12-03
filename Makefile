@@ -1,6 +1,6 @@
 .PHONY: setup test lint format typecheck dev db-upgrade compose-up console demo scenarios schemas validate-recipes golden ci \
 	fe-setup fe-test fe-lint fe-typecheck fe-build fe-ci api-types test-browser voice-dev models audio-fixtures voice-report \
-	fw-test fw-build fw-vector sensors-dev
+	fw-test fw-build fw-vector sensors-dev audio-check
 
 BACKEND := backend
 UV := cd $(BACKEND) && uv run
@@ -9,6 +9,13 @@ setup:
 	cd $(BACKEND) && uv sync
 	cd frontend && npm ci
 	-cd $(BACKEND) && uv run pre-commit install --config ../.pre-commit-config.yaml
+	@echo "Downloading the voice models (speech recognition + the assistant's voice, a few hundred MB)..."
+	$(MAKE) models
+
+# Test the server side of voice step by step (packages, models, TTS, STT, WebSocket round trip).
+# The microphone and speaker are tested in the browser at /audio-check.
+audio-check:
+	$(UV) python -m app.voice.audio_check --wav ../audio-check.wav
 
 test:
 	$(UV) pytest

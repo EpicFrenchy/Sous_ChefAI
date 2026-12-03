@@ -80,6 +80,8 @@ Text frames carry one JSON object with a `type` field.
 | `bad_audio_format` | yes | Wrong frame size, sample rate or protocol version. Close code 4000 |
 | `no_hello` | yes | Audio or messages arrived before `hello`. Close code 4000 |
 | `unknown_recipe` | yes | `?recipe=` was not found |
+| `stt_failed` | no | Speech recognition failed for an utterance (for example, the model isn't downloaded). `message` is one plain sentence with the fix. Sent once per failed utterance |
+| `tts_failed` | no | The assistant's voice couldn't be synthesized. `message` says why; sent at most once every 10 s |
 
 Client-side error states, shown on the debug page: `permission_denied`, `no_device`,
 `device_busy`, `device_lost` (track ended), `insecure_context` (not HTTPS or localhost),

@@ -61,7 +61,7 @@ export class TtsPlayer {
       this.nextTime = u.endTime;
       if (!u.started) {
         u.started = true;
-        u.timers.push(window.setTimeout(() => !u.done && this.report("started", u.id), (start - this.ctx.currentTime) * 1000));
+        u.timers.push(window.setTimeout(() => this.reportStarted(u), (start - this.ctx.currentTime) * 1000));
       }
     }
     if (last) {
@@ -69,6 +69,22 @@ export class TtsPlayer {
       const ms = Math.max(0, (u.endTime - this.ctx.currentTime) * 1000);
       u.timers.push(window.setTimeout(() => this.finish(u, "ended"), ms));
     }
+  }
+
+  /** "started" only once sound is really coming out: a suspended AudioContext (no user tap
+   * yet) keeps its clock at zero and plays nothing, and must not be reported as speaking. */
+  private reportStarted(u: Utterance): void {
+    if (u.done) return;
+    if (this.ctx.state === "running") {
+      this.report("started", u.id);
+      return;
+    }
+    const once = () => {
+      if (this.ctx.state !== "running") return;
+      this.ctx.removeEventListener("statechange", once);
+      if (!u.done) this.report("started", u.id);
+    };
+    this.ctx.addEventListener("statechange", once);
   }
 
   /** Stop some or all utterances now. */

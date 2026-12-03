@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import math
+import os
 import time
 from typing import Any
 
@@ -52,7 +53,17 @@ class FasterWhisperSTT:
         if device == "cuda" and compute_type == "int8":
             compute_type = "float16"
         path = whisper_model_path(model)
-        src = str(path) if (path / "model.bin").exists() else model
+        if (path / "model.bin").exists():
+            src = str(path)
+        elif os.environ.get("VOICE_ALLOW_DOWNLOAD") == "1":
+            src = model  # faster-whisper downloads it from Hugging Face
+        else:
+            # Fail fast: a silent multi-minute download in the middle of a session (or a hang
+            # without network) looks to the user like "the mic doesn't work".
+            raise FileNotFoundError(
+                f"Whisper model {model!r} not downloaded (run `make models`, "
+                "or set VOICE_ALLOW_DOWNLOAD=1)"
+            )
         self.model_name = model
         self.device = device
         self.beam_size = beam_size

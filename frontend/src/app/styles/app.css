@@ -224,3 +224,18 @@ input[type="range"] { width: 100%; min-height: var(--tap); accent-color: var(--a
 .skip-link { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: var(--radius); font-weight: 700; }
 .skip-link:focus { top: 8px; }
 h1[tabindex="-1"]:focus { outline: none; }
+
+/* Audio check */
+.live-notice { margin: var(--space-2) var(--space-4) 0; }
+.check-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.check-step { display: flex; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.check-step.running { border-color: var(--accent); }
+.check-step.fail { border-color: var(--danger); background: var(--danger-soft); }
+.check-step.skip { opacity: 0.75; }
+.check-icon { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); }
+.check-step.pass .check-icon { background: var(--ok); color: #fff; }
+.check-step.fail .check-icon { background: var(--danger); color: #fff; }
+.check-step p { margin: 4px 0 0; }
+.check-prompt { font-weight: 700; font-size: var(--fs-lg); }
+.check-fix { font-size: var(--fs-sm); }
+.audio-check code { background: var(--surface-2); padding: 1px 6px; border-radius: 4px; }

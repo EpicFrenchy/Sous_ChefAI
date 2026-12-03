@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../../api/client";
 import { CookSocket, type CookStatus, type Detection, type Snapshot, type TimerLine } from "../../live/cookSocket";
+import { audioRunning, onAudioState, unlockAudio } from "../../audio/context";
 import { LiveVoice, type VoiceState } from "../../live/voice";
 import { formatWeight } from "../../format";
 import { useMedia } from "../../state/media";
@@ -85,6 +86,8 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [status, setStatus] = useState<CookStatus>("connecting");
   const [voice, setVoice] = useState<{ state: VoiceState; detail?: string }>({ state: "off" });
+  const [soundOn, setSoundOn] = useState(audioRunning());
+  useEffect(() => onAudioState(setSoundOn), []);
   const sock = useRef<CookSocket | null>(null);
   const voiceRef = useRef<LiveVoice | null>(null);
   const [ending, setEnding] = useState(false);
@@ -163,6 +166,18 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
           {snap?.ended ? "Finish" : "End session"}
         </Button>
       </header>
+      {wantsVoice && !soundOn && (
+        <div className="notice warn row wrap live-notice" role="alert">
+          <span className="grow">Sound is off in this tab, so the assistant can't speak or hear you. Browsers only turn it on after a tap.</span>
+          <Button variant="primary" icon="play" onClick={() => void unlockAudio()}>Tap to turn on sound</Button>
+        </div>
+      )}
+      {voice.state === "error" && voice.detail && (
+        <div className="notice danger row wrap live-notice" role="alert">
+          <span className="grow">{voice.detail} The on-screen buttons still work.</span>
+          <a className="btn" href="/audio-check">Run the audio check</a>
+        </div>
+      )}
 
       <main id="main" className="live-grid">
         <h1 className="visually-hidden">Cooking</h1>

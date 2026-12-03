@@ -70,6 +70,10 @@ export function VoiceSection() {
           onChange={(e) => setSpeed(Number(e.target.value))} onPointerUp={() => void save({ voice_speed: speed })}
           onKeyUp={() => void save({ voice_speed: speed })} />
       </div>
+      <div className="row wrap">
+        <a className="btn" href="/audio-check"><Icon name="mic" /> Test audio</a>
+        <span className="muted small">Microphone, connection, speech recognition and the assistant's voice, step by step.</span>
+      </div>
       <Radio name="verbosity" label="How much it says" value={s.verbosity} onChange={(v) => void save({ verbosity: v })}
         options={[["terse", "Brief"], ["normal", "Normal"], ["detailed", "Detailed"]]} />
     </Section>

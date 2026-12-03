@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api, errorMessage } from "../../api/client";
+import { audioContext, unlockAudio } from "../../audio/context";
 import { DEVICE_HELP, useMedia, type DeviceStatus } from "../../state/media";
 import { Button, IconButton } from "../../ui/controls";
 import { Icon, type IconName } from "../../ui/Icon";
@@ -20,11 +21,11 @@ export function useLevel(stream: MediaStream | null): number {
   const [level, setLevel] = useState(-90);
   useEffect(() => {
     if (!stream || typeof AudioContext === "undefined") return;
-    const ctx = new AudioContext();
-    void ctx.resume().catch(() => {});
+    const ctx = audioContext();
     const an = ctx.createAnalyser();
     an.fftSize = 1024;
-    ctx.createMediaStreamSource(stream).connect(an);
+    const src = ctx.createMediaStreamSource(stream);
+    src.connect(an);
     const buf = new Float32Array(an.fftSize);
     let raf = 0;
     const tick = () => {
@@ -37,7 +38,7 @@ export function useLevel(stream: MediaStream | null): number {
     tick();
     return () => {
       cancelAnimationFrame(raf);
-      void ctx.close();
+      src.disconnect();
     };
   }, [stream]);
   return level;
@@ -118,6 +119,7 @@ export function Setup() {
   ].filter(Boolean) as string[];
 
   async function start() {
+    void unlockAudio(); // inside the click: lets the assistant speak and hear on every browser
     setBusy(true);
     setError("");
     const autopilot = (params.get("autopilot") as "off" | "hands" | "full" | null) ?? "hands";
@@ -172,6 +174,7 @@ export function Setup() {
               </div>
             )}
             {!micOk && <Button onClick={() => void media.openMic()}>Check again</Button>}
+            <a className="small" href="/audio-check">Full audio check</a>
           </Check>
 
           <Check icon="scale" title="Scale" status={server ? (scaleOk ? "ok" : "fail") : "wait"} detail={server?.scale.detail}>

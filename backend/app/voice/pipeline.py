@@ -27,6 +27,7 @@ from app.voice.config import VoiceSettings
 from app.voice.endpointer import Discarded, Endpointer, SpeechStarted, Utterance, UtteranceTiming
 from app.voice.intent_router import BARGE_IN, IntentRouter, RouteResult
 from app.voice.protocol import ClientMessage, server_message
+from app.voice.readiness import explain
 from app.voice.selftest import EchoReport, analyze_leak, make_chirp
 from app.voice.speech_queue import SpeechQueue
 from app.voice.stt.base import SttContext, STTProvider, Transcript
@@ -212,8 +213,14 @@ class VoicePipeline:
             utt, n = await self._queue.get()
             try:
                 await self._transcribe_and_route(utt, n)
-            except Exception:
+            except Exception as e:
                 log.exception("STT/routing failed for utterance %d", n)
+                # Tell the browser (once per utterance): otherwise a missing model is just silence.
+                await self.outbox.json(
+                    server_message(
+                        "error", code="stt_failed", message=explain(e, "stt"), fatal=False
+                    )
+                )
             finally:
                 self.turns.processed(self.clock.monotonic())
                 self._queue.task_done()

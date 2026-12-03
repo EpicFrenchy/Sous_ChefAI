@@ -4,6 +4,7 @@ import { MicCapture } from "../../voice/capture";
 import { VoiceConnection } from "../../voice/connection";
 import { TtsPlayer } from "../../voice/player";
 import { FLAG_LAST, type ServerMessage } from "../../voice/protocol";
+import { audioContext } from "../audio/context";
 import { wsUrl } from "./cookSocket";
 
 export type VoiceState = "off" | "starting" | "listening" | "error";
@@ -39,7 +40,7 @@ export class LiveVoice {
   async start(): Promise<void> {
     this.onState("starting");
     try {
-      this.ctx = new AudioContext();
+      this.ctx = audioContext(); // shared, unlocked by the user's first tap (see audio/context.ts)
       this.player = new TtsPlayer(this.ctx, (event, uttId) => {
         this.conn.send({ type: "playback", event, utt_id: uttId, t: performance.now() });
         if (this.capture && this.halfDuplex) this.capture.muted = this.player?.playing ?? false;
@@ -65,7 +66,6 @@ export class LiveVoice {
     this.stopped = true;
     this.capture?.stop();
     this.conn.close();
-    void this.ctx?.close();
     this.onState("off");
   }
 }

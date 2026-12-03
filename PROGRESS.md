@@ -559,6 +559,27 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
     - all 10 browser tests, with the product e2e passing 5 times in a row;
     - the Vite dev server.
 
+- **Audio check and fixes** (`docs/audio_check.md`).
+  - Browser page `/audio-check` (Settings → Voice → Test audio; linked from the setup check and from voice errors on the live screen). Seven steps, each with a status, the reason and the fix:
+    1. mic permission (secure context, permission, and whether the browser left audio switched off);
+    2. mic level (silence vs too quiet);
+    3. WebSocket;
+    4. voice models on the server (new `GET /api/voice/status`);
+    5. STT ("say what's next");
+    6. TTS;
+    7. playback (did the player start, did you hear it; iPhone silent-switch tip).
+    It also has a test beep and Copy results. The logic (`audio/check.ts`) runs against an injected environment.
+  - `make audio-check` (`app/voice/audio_check.py`): packages, models, TTS, STT, and a real `/ws/voice` round trip, with PASS/FAIL/SKIP and a fix per step.
+  - Fixes for what it found:
+    - Missing models were silent and Whisper downloaded itself mid-session. Now Whisper fails fast (`VOICE_ALLOW_DOWNLOAD=1` for the old behaviour); new non-fatal protocol errors `stt_failed` / `tts_failed` carry one plain sentence with the fix, and the live screen shows it; the server warns at startup; `make setup` runs `make models`.
+    - The live screen's AudioContext was created outside a tap, which browsers (strictly Safari/iOS) keep suspended: silent mic and voice. Now one shared context is turned on at the first tap anywhere and by Start cooking, with a "Tap to turn on sound" notice when still off.
+    - The player no longer reports "started" while audio is off.
+  - Verified:
+    - 10 backend tests (readiness, plain errors, fail-fast Whisper, `stt_failed`/`tts_failed` reach the browser, status endpoint, audio-check with and without models);
+    - 16 Vitest tests (every failure mode of the runner, the player rule, the sound-off notice, the page);
+    - a Chromium test of `/audio-check`: all 7 steps pass with models, and step 4 fails with the fix (rest skipped) without them.
+  - Not verifiable here: headless Chromium always starts audio, so the suspended-audio fix is covered by unit tests only. Check it on a real iPhone.
+
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).
 - Dedupe thresholds (`app/recipes/dedupe.py`, report in `docs/dedupe_report.md`):
@@ -589,6 +610,7 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
 
 ## Needs real-world testing
 - A real scale and camera end to end (hardware mode): tag detection distance with printed markers, pour accuracy, the calibration wizard on the ESP32 firmware, and scale port contention.
+- Audio on a real iPhone/iPad (Safari): sound turns on at the first tap, and the Ring/Silent switch.
 - Recording on real devices: Safari/iOS (MP4 path, OPFS support, wake lock), long sessions (storage growth, 1 h+), backgrounding and recovery on a phone.
 - Voice in a real kitchen through the app (the mic shares the cooking engine; noise and echo).
 - Import on real recipe sites (layouts, robots.txt, paywalls) and real scanned PDFs (no OCR here).
