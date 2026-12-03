@@ -129,6 +129,10 @@ class CookingSession:
         self._subscribers: list[Send] = []
         self._pending: list[EventBase] = []
         cfg = config or EngineConfig()
+        if mode == "sim" and cfg.vision_mode == "real":
+            # Everything is simulated here; the log must record the config the engine really
+            # runs with (``Simulation`` makes the same change), or the log can't be replayed.
+            cfg = cfg.model_copy(update={"vision_mode": "simulated"})
         self.config = cfg
         writer = None
         if log_path is not None:

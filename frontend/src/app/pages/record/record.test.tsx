@@ -56,6 +56,21 @@ describe("overview", () => {
   });
 });
 
+describe("overview steps (bugfix 7, problem 5)", () => {
+  // Fails until M5/M6: the overview never shows the steps, so there is no way to read the
+  // recipe before starting.
+  it.fails("lists every step before cooking", async () => {
+    fakeApi({
+      "GET /api/recipes/a": () => ({ card: card("a", "Apple pie"), sources: [], variants: [], ingredients: [],
+        recipe: { steps: [{ id: "s1", order: 1, instruction_text: "Preheat the oven." }, { id: "s2", order: 2, instruction_text: "Bake 40 minutes." }] } }),
+    });
+    at("/record/overview/a");
+    expect(await screen.findByRole("heading", { name: "Apple pie" })).toBeInTheDocument();
+    expect(screen.getByText("Preheat the oven.")).toBeInTheDocument();
+    expect(screen.getByText("Bake 40 minutes.")).toBeInTheDocument();
+  });
+});
+
 describe("setup", () => {
   it("explains missing devices and starts with reduced capabilities", async () => {
     vi.stubGlobal("navigator", { ...navigator, mediaDevices: { getUserMedia: () => Promise.reject(Object.assign(new Error("x"), { name: "NotAllowedError" })) } });

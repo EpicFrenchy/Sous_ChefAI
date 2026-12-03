@@ -688,6 +688,20 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
     - **Intent precedence:** on a step with its own timer, start / wait / pause / resume / continue act on that timer. Elsewhere they keep their old meanings. "Pause" therefore no longer pauses the whole session on a timed step. Say if you want it the other way.
     - **Tiny amounts** (below `scale_min_reliable_g`, 5 g; for example 1/4 tsp salt or vanilla) are confirmed by voice ("done"). They get no container check, because the scale can't verify them either. A tag check could be added to these steps if you want it.
 
+## Bugfix 7: timers, step counting, "time left", bake timer, complete steps, read-out (M0–M7)
+
+- **M0 Reproduce and diagnose** (done; no behaviour change except the replay fix below). Full evidence in `docs/bugfix_report_7.md`.
+  - **No log from the real run:** it lives on the machine that ran the server. `scripts/make_bugfix7_fixture.py` records `backend/tests/fixtures/sessions/cookies_symptoms.jsonl` from a real `CookingSession` started as the setup screen starts a simulated one. It replays identically.
+  - **Root causes found:**
+    1. Progress counts `ShowStep` actions, not unique steps (`notes/metrics.py`).
+    2. Step 17 was entered again by a BACK command ("last step"), and the review lists one row per visit.
+    3. Simulated sessions fast-forward timers by default (`fast_timers`: API default true, sent by `Setup.tsx`, no banner), so a 10-minute bake passes in about 2 s. The "9 to 11 minutes" range is stored as 600 s.
+    4. "Time left": the router drops it while the assistant speaks; the answer leaves out a step timer that hasn't started; "done" answers with the time left; "what's the timer at" is parsed as *what's next*.
+    5. The overview shows no steps.
+  - **Ruled out:** a unit mix-up, pause arithmetic, a late `TimerFired` re-entering a step, the echo filter.
+  - **Fixed on the way:** simulated sessions logged `vision_mode: real` in the header while the engine ran with `simulated`, so their logs could not be replayed. `CookingSession` now logs the configuration the engine really uses.
+  - **Failing tests first:** `backend/tests/regression/test_bugfix7.py` (7 strict xfails, 2 passing evidence tests) and a Vitest `it.fails` for the overview steps.
+
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).
 - Dedupe thresholds (`app/recipes/dedupe.py`, report in `docs/dedupe_report.md`):
