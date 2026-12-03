@@ -700,6 +700,25 @@
     "title": "PantryOut",
     "type": "object"
    },
+   "ReadoutOut": {
+    "description": "The spoken read-out of a recipe (the same template text the session speaks).",
+    "properties": {
+     "estimated_s": {
+      "title": "Estimated S",
+      "type": "number"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text",
+     "estimated_s"
+    ],
+    "title": "ReadoutOut",
+    "type": "object"
+   },
    "RecipeCard": {
     "description": "A recipe in a list.",
     "properties": {
@@ -1270,6 +1289,22 @@
       ],
       "title": "Mode"
      },
+     "readout": {
+      "anyOf": [
+       {
+        "enum": [
+         "on",
+         "off",
+         "ask"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Readout"
+     },
      "recipe_id": {
       "title": "Recipe Id",
       "type": "string"
@@ -1470,6 +1505,16 @@
    "UserSettings": {
     "description": "Preferences (stored in ``users.settings``; staples have their own endpoint).",
     "properties": {
+     "readout": {
+      "default": "on",
+      "enum": [
+       "on",
+       "off",
+       "ask"
+      ],
+      "title": "Readout",
+      "type": "string"
+     },
      "recording_enabled": {
       "default": true,
       "title": "Recording Enabled",
@@ -3020,6 +3065,49 @@
      }
     },
     "summary": "Get Recipe",
+    "tags": [
+     "recipes"
+    ]
+   }
+  },
+  "/api/recipes/{recipe_id}/readout": {
+   "get": {
+    "description": "The read-out text for the Preview recipe view, at the user's speaking rate.",
+    "operationId": "get_readout_api_recipes__recipe_id__readout_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "recipe_id",
+      "required": true,
+      "schema": {
+       "title": "Recipe Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReadoutOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Readout",
     "tags": [
      "recipes"
     ]

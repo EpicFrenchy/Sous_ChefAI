@@ -5,7 +5,7 @@ import type { components } from "../api/schema";
 export type UserSettings = components["schemas"]["UserSettings"];
 
 export const DEFAULT_SETTINGS: UserSettings = {
-  voice: "en_US-joe-medium", voice_speed: 1, verbosity: "normal", units: "metric",
+  voice: "en_US-joe-medium", voice_speed: 1, verbosity: "normal", readout: "on", units: "metric",
   recording_enabled: true, recording_storage: "local",
 };
 

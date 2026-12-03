@@ -16,6 +16,8 @@ class Status(StrEnum):
     """Session lifecycle."""
 
     IDLE = "idle"
+    #: Before step 1: the recipe is read out; "start" (or "skip") begins cooking.
+    BRIEFING = "briefing"
     RUNNING = "running"
     #: All steps done but parallel timers (e.g. the oven) are still running.
     FINISHING = "finishing"
@@ -198,6 +200,8 @@ class EngineState(BaseModel):
     last_voice: tuple[str, float] | None = None
     #: Uses per phrase-variant key (drives deterministic rotation).
     phrase_counts: dict[str, int] = Field(default_factory=dict)
+    #: Read-out set to "ask": waiting for yes (read it) or no (start cooking).
+    briefing_asked: bool = False
     #: A destructive command awaiting yes/no: (intent value, expires_at).
     pending_confirm: tuple[str, float] | None = None
 

@@ -70,7 +70,15 @@ def ws_cookie(c: TestClient) -> dict[str, str]:
 
 
 def start(c: TestClient, rid: str, **kw: Any) -> dict[str, Any]:
-    body = {"recipe_id": rid, "vision": "simulated", "autopilot": "full", "speed": 0, **kw}
+    # The read-out has its own tests (test_readout_api); these start at step 1.
+    body = {
+        "recipe_id": rid,
+        "vision": "simulated",
+        "autopilot": "full",
+        "speed": 0,
+        "readout": "off",
+        **kw,
+    }
     r = c.post("/api/sessions", json=body, headers=csrf(c))
     assert r.status_code == 201, r.text
     return dict(r.json())
@@ -290,3 +298,39 @@ async def test_voice_joins_the_cooking_session() -> None:
     await vs.close()
     assert vs._on_action not in cs.runtime.listeners
     await cs.stop()
+
+
+def test_readout_api(app: FastAPI) -> None:
+    """Bugfix 7 M6: the read-out setting (default on), the per-session override, the briefing in
+    the snapshot, buttons that go through it, and the Preview recipe's read-out endpoint."""
+    with TestClient(app, base_url="https://testserver") as c:
+        signup(c)
+        rid = recipe_id(app)
+        assert c.get("/api/me/settings").json()["readout"] == "on"
+        ro = c.get(f"/api/recipes/{rid}/readout").json()
+        assert ro["text"].startswith("Here is the plan for") and 0 < ro["estimated_s"] <= 75
+        assert c.get("/api/recipes/nope/readout").status_code == 404
+
+        # The user's setting (on) applies when the session doesn't say.
+        body = {"recipe_id": rid, "vision": "simulated", "autopilot": "off", "speed": 0}
+        sid = c.post("/api/sessions", json=body, headers=csrf(c)).json()["id"]
+        cs = app.state.cooking.sessions[sid]
+        wait_for(lambda: cs.runtime.state.status.value == "briefing")
+        snap = cs.snapshot()
+        assert snap["briefing"]["text"] == ro["text"] and snap["briefing"]["asked"] is False
+        c.post(f"/api/sessions/{sid}/command", json={"text": "read it again"}, headers=csrf(c))
+        wait_for(lambda: sum(cap.text == ro["text"] for cap in cs.captions) >= 2)
+        c.post(f"/api/sessions/{sid}/command", json={"text": "start"}, headers=csrf(c))
+        wait_for(lambda: cs.runtime.state.status.value == "running")
+        assert cs.runtime.state.step_index == 0 and cs.snapshot()["briefing"] is None
+
+        # "ask" from settings; the simulated cook answers "no" and cooks.
+        s = c.get("/api/me/settings").json()
+        assert (
+            c.put("/api/me/settings", json={**s, "readout": "ask"}, headers=csrf(c)).status_code
+            == 200
+        )
+        sid = start(c, rid, readout=None)["id"]
+        cs = app.state.cooking.sessions[sid]
+        wait_for(lambda: cs.runtime.state.status.value in ("running", "finishing", "ended"))
+        assert any("read the recipe first" in cap.text for cap in cs.captions)

@@ -186,6 +186,28 @@ def get_recipe(recipe_id: str, user: CurrentUser, db: DB) -> RecipeDetail:
     )
 
 
+class ReadoutOut(BaseModel):
+    """The spoken read-out of a recipe (the same template text the session speaks)."""
+
+    text: str
+    estimated_s: float
+
+
+@router.get("/api/recipes/{recipe_id}/readout")
+def get_readout(recipe_id: str, user: CurrentUser, db: DB) -> ReadoutOut:
+    """The read-out text for the Preview recipe view, at the user's speaking rate."""
+    from app.api.routes.me_data import user_settings
+    from app.domain.recipe import Recipe
+    from app.engine.templates import plan_seconds, render_plan
+
+    row = db.get(RecipeRow, recipe_id)
+    if row is None or row.status == "removed" or (row.status == "hidden" and not user.is_admin):
+        raise HTTPException(404, "Not found.")
+    rate = user_settings(user.settings).voice_speed
+    text = render_plan(Recipe.model_validate(row.body), rate=rate)
+    return ReadoutOut(text=text, estimated_s=round(plan_seconds(text, rate), 1))
+
+
 class Change(BaseModel):
     """One change since the cursor."""
 

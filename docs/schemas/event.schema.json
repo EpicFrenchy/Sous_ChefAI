@@ -368,6 +368,8 @@
         "quieter",
         "confirm_yes",
         "confirm_no",
+        "plan",
+        "read_again",
         "other_question",
         "unknown"
       ],

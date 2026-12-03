@@ -52,7 +52,9 @@ def test_flour_step_real_camera_and_simulated_scale(tmp_path: Path) -> None:
             r["id"] for r in c.get("/api/recipes").json()["items"] if "Pancakes" in r["title"]
         )
         sid = c.post(
-            "/api/sessions", json={"recipe_id": rid, "voice": False}, headers=csrf(c)
+            "/api/sessions",
+            json={"recipe_id": rid, "voice": False, "readout": "off"},
+            headers=csrf(c),
         ).json()["id"]
         uid = c.get("/api/auth/me").json()["id"]
         cs = c.app.state.cooking.get(sid, uid)  # type: ignore[attr-defined]

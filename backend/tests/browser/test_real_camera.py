@@ -74,7 +74,10 @@ def to_flour_step(browser_factory: Any, video: Path, base: str) -> tuple[Any, st
     page.get_by_role("button", name="Start cooking").or_(
         page.get_by_role("button", name="Continue with reduced capabilities")
     ).click(timeout=20_000)
-    page.locator(".step-card").wait_for()
+    # The read-out comes first by default (bugfix 7 M6): skip it as a user would.
+    page.get_by_text("The plan", exact=True).wait_for(timeout=20_000)
+    page.get_by_role("button", name="Skip, start cooking").click()
+    page.get_by_text("Step 1 of", exact=False).wait_for()
     page.get_by_role("button", name="Next").click()  # melted butter: confirmed by "done"
     page.get_by_role("heading", name="Looking for: all-purpose flour").wait_for(timeout=15_000)
     return page, page.url.rsplit("/", 1)[-1]

@@ -89,7 +89,7 @@ def test_default_session_streams_the_camera_and_confirms_nothing(tmp_path: Path)
         rid = next(
             r["id"] for r in c.get("/api/recipes").json()["items"] if "Pancakes" in r["title"]
         )
-        body = {"recipe_id": rid, "scale": True, "camera": True, "voice": False}  # UI defaults
+        body = {"recipe_id": rid, "scale": True, "camera": True, "voice": False, "readout": "off"}
         sid = c.post("/api/sessions", json=body, headers=csrf(c)).json()["id"]
         cs = c.app.state.cooking.get(sid, c.get("/api/auth/me").json()["id"])  # type: ignore[attr-defined]
         assert cs.config.vision_mode == "real" and cs.sim is None

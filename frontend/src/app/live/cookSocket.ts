@@ -94,6 +94,8 @@ export interface Snapshot {
   detection?: DetectionState;
   camera?: CameraState;
   manual_allowed?: boolean;
+  /** The read-out before step 1 (null once cooking starts); ``asked``: "read it first?" */
+  briefing?: { text: string | null; asked: boolean } | null;
 }
 
 export type CookStatus = "connecting" | "open" | "reconnecting" | "closed" | "not_found";

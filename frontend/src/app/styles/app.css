@@ -146,6 +146,7 @@ fieldset.plain legend { padding: 0; margin-bottom: var(--space-2); font-weight: 
 .transcript h2 { margin: 0 0 var(--space-2); font-size: var(--fs-base); }
 .step-card { padding: var(--space-5); border: 2px solid var(--accent); }
 .step-card.paused { border-color: var(--warn); }
+.briefing-text { font-size: var(--fs-xl); line-height: 1.4; margin: var(--space-2) 0; }
 .step-no { margin: 0; color: var(--muted); font-weight: 700; }
 .step-text { font-size: var(--fs-xxl); line-height: 1.25; margin: var(--space-2) 0; font-weight: 600; }
 .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); position: sticky; bottom: var(--space-2); z-index: 2; }

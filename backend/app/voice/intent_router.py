@@ -47,7 +47,7 @@ log = logging.getLogger(__name__)
 #: Commands honoured while the assistant is talking ("stop" maps to WAIT).
 BARGE_IN = frozenset({Intent.WAIT, Intent.PAUSE, Intent.REPEAT})
 #: Read-only questions heard while the assistant talks: held, then answered when it stops.
-AFTER_SPEECH = frozenset({Intent.TIME_LEFT})
+AFTER_SPEECH = frozenset({Intent.TIME_LEFT, Intent.PLAN, Intent.READ_AGAIN})
 
 
 @dataclass

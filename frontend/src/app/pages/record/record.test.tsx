@@ -356,3 +356,47 @@ describe("live cooking", () => {
     expect(screen.getByText("Camera off")).toBeInTheDocument();
   });
 });
+
+describe("recipe read-out (bugfix 7 M6)", () => {
+  const detail = () => ({ card: card("a", "Apple pie"), sources: [], variants: [],
+    ingredients: [{ name: "apples", quantity: 900, unit: "g", grams: 900, have: true }],
+    recipe: { ingredients: [{ id: "apples", name: "apples", grams: 900 }],
+      steps: [{ id: "s1", order: 1, instruction_text: "Preheat the oven.", action_type: "setup" }, { id: "s2", order: 2, instruction_text: "Serve.", action_type: "finish" }] } });
+
+  it("previews every step and the read-out, then asks for it at setup", async () => {
+    fakeApi({
+      "GET /api/recipes/a": detail,
+      "GET /api/recipes/a/readout": () => ({ text: "Here is the plan for Apple pie: 2 steps. First, preheat the oven. Finally, serve. Say start when you are ready, or say read it again.", estimated_s: 9.6 }),
+      "GET /api/setup/check": () => ({ scale: { ok: true, simulated: true, detail: "" }, tags: [], tags_ok: true, tags_detail: "" }),
+    });
+    at("/record/overview/a");
+    await userEvent.click(await screen.findByRole("button", { name: "Preview recipe" }));
+    expect(await screen.findByRole("heading", { name: "Preview: Apple pie" })).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Preview steps" })).getAllByRole("listitem")).toHaveLength(2);
+    expect(await screen.findByText(/First, preheat the oven\. Finally, serve\./)).toBeInTheDocument();
+    expect(screen.getByText(/About 10 seconds/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Read me the recipe" }));
+    expect(await screen.findByRole("heading", { name: "Setup check" })).toBeInTheDocument();
+  });
+
+  it("shows the plan in large type with Skip and Read me the recipe, then yes / no when asked", async () => {
+    vi.stubGlobal("WebSocket", FakeWS);
+    at("/record/live/s1", <Routes><Route path="live/:sid" element={<Live makeSocket={(u) => new FakeWS(u) as unknown as WebSocket} />} /></Routes>);
+    const ws = FakeWS.last!;
+    act(() => {
+      ws.open();
+      ws.push({ briefing: { text: "Here is the plan for Pancakes: 16 steps.", asked: false } });
+    });
+    expect(screen.getByText("The plan")).toBeInTheDocument();
+    expect(screen.getByText("Here is the plan for Pancakes: 16 steps.")).toHaveClass("briefing-text");
+    expect(screen.queryByText(/^Step \d+ of/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Read me the recipe" }));
+    await userEvent.click(screen.getByRole("button", { name: "Skip, start cooking" }));
+    act(() => ws.push({ briefing: { text: null, asked: true } }));
+    await userEvent.click(screen.getByRole("button", { name: "Yes, read it" }));
+    await userEvent.click(screen.getByRole("button", { name: "No, start cooking" }));
+    expect(ws.sent.map((s) => JSON.parse(s).text)).toEqual(["read it again", "skip", "yes", "no"]);
+    act(() => ws.push({ briefing: null }));
+    expect(screen.getByText("Step 2 of 3")).toBeInTheDocument();
+  });
+});

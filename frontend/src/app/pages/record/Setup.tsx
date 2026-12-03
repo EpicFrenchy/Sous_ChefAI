@@ -137,6 +137,8 @@ export function Setup() {
         autopilot: mode === "simulated" ? autopilot : "off", speed: mode === "simulated" && Number.isFinite(speed) ? speed : 1,
         // Timers run in real time unless a simulated session explicitly asks (?fast=1).
         fast_timers: mode === "simulated" && params.get("fast") === "1",
+        // "Read me the recipe" asks for the read-out; otherwise the user's setting decides.
+        readout: (params.get("readout") as "on" | "off" | "ask" | null) ?? undefined,
       },
     });
     setBusy(false);

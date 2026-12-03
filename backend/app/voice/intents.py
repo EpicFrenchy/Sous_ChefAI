@@ -190,6 +190,16 @@ PHRASES: dict[Intent, tuple[str, ...]] = {
         "quieter", "softer", "too loud", "volume down", "turn it down", "lower the volume",
         "turn down the volume", "speak quieter", "speak softer",
     ),
+    Intent.PLAN: (
+        "what is the plan", "what is the plan again", "read me the recipe", "read the recipe",
+        "what are the steps", "go through the recipe", "tell me the plan", "give me the plan",
+        "what is the recipe", "read out the recipe", "read me the steps", "the plan",
+        "walk me through the recipe", "what do we have to do",
+    ),
+    Intent.READ_AGAIN: (
+        "read it again", "read that again", "read the recipe again", "read it one more time",
+        "read again", "read the plan again", "say the plan again", "read it out again",
+    ),
     Intent.CONFIRM_YES: (
         "yes", "yeah", "yep", "yup", "yes please", "sure", "correct", "do it", "affirmative",
         "that is right", "right", "yes do it", "uh huh",
@@ -228,7 +238,8 @@ ALIASES: dict[str, Intent] = {
 
 #: Tie-break order (earlier wins on equal score). Confirmations last: "no, skip it" is a skip.
 PRIORITY = [
-    Intent.STOP_SESSION, Intent.TIME_LEFT, Intent.WHATS_NEXT, Intent.HOW_MUCH,
+    Intent.STOP_SESSION, Intent.TIME_LEFT, Intent.READ_AGAIN, Intent.PLAN,
+    Intent.WHATS_NEXT, Intent.HOW_MUCH,
     Intent.SAY_DIFFERENTLY, Intent.REPEAT, Intent.CLOSE_ENOUGH, Intent.REMOVE_SOME, Intent.SKIP,
     Intent.BACK, Intent.RESUME, Intent.CONTINUE, Intent.PAUSE, Intent.WAIT, Intent.SPEAK_SLOWER,
     Intent.SPEAK_FASTER, Intent.LOUDER, Intent.QUIETER, Intent.START, Intent.DONE,

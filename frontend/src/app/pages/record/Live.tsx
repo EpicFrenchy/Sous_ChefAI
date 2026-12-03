@@ -234,6 +234,32 @@ export interface LiveSlots {
 }
 
 /** The live cooking screen: camera with detections, weight, step card, progress, timers, transcript. */
+/** The recipe read-out before step 1: the spoken text in large type, Skip and Read again. */
+export function BriefingCard({ briefing, send }: { briefing: { text: string | null; asked: boolean }; send: (text: string) => void }) {
+  if (briefing.asked) {
+    return (
+      <div className="card step-card" aria-live="polite">
+        <p className="step-no">Before you start</p>
+        <p className="step-text">Do you want me to read the recipe first?</p>
+        <div className="row wrap">
+          <Button big onClick={() => send("yes")}>Yes, read it</Button>
+          <Button big variant="primary" onClick={() => send("no")}>No, start cooking</Button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="card step-card" aria-live="polite">
+      <p className="step-no">The plan</p>
+      <p className="briefing-text">{briefing.text ?? "Reading the recipe…"}</p>
+      <div className="row wrap">
+        <Button big icon="repeat" onClick={() => send("read it again")}>Read me the recipe</Button>
+        <Button big variant="primary" icon="next" onClick={() => send("skip")}>Skip, start cooking</Button>
+      </div>
+    </div>
+  );
+}
+
 export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (url: string) => WebSocket }) {
   const { sid = "" } = useParams();
   const nav = useNavigate();
@@ -375,6 +401,8 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
               <p className="step-text">{snap.end_reason === "completed" || !snap.end_reason ? "Nice work. Review the session to see your notes." : `Session ended: ${snap.end_reason}.`}</p>
               <Button variant="primary" big onClick={() => void finish()} disabled={ending}>Review the session</Button>
             </div>
+          ) : snap?.briefing ? (
+            <BriefingCard briefing={snap.briefing} send={send} />
           ) : (
             <div className={`card step-card${paused ? " paused" : ""}`} aria-live="polite">
               <p className="step-no">Step {stepNo} of {total}{paused ? " · Paused" : ""}</p>

@@ -5,7 +5,8 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from app.domain.recipe import Ingredient, Step
+from app.domain.conditions import MixingDone, TimerElapsed, iter_leaves
+from app.domain.recipe import Ingredient, Recipe, Step
 
 WRONG_CONTAINER = "That looks like {detected}, I need {expected}."
 POUR = "Got the {ingredient}. Start pouring."
@@ -343,3 +344,106 @@ WHAT_IS_THIS_UNKNOWN = (
 
 # Mixing when the camera can't judge it (MixingInconclusive).
 MIX_TIME_CUE_NOW = "I can't judge the mix from the camera. Say done when it looks smooth."
+
+
+# --- the recipe read-out (before step 1, and "what is the plan") ------------------------------
+PLAN_INTRO = "Here is the plan for {title}: {steps} steps, about {time} in all."
+PLAN_INTRO_NO_TIME = "Here is the plan for {title}: {steps} steps."
+PLAN_END = "Say start when you are ready, or say read it again."
+PLAN_ASK = "Do you want me to read the recipe first? Say yes or no."
+PLAN_CONNECTORS = ("First", "Then", "After that", "Next")
+PLAN_LAST = "Finally"
+#: Spoken words per second at normal speed (about 150 words a minute): the read-out's estimate.
+WORDS_PER_S = 2.5
+#: The read-out should take about this long at most; longer recipes are grouped harder.
+PLAN_BUDGET_S = 75.0
+
+
+def _join(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def _clause(step: Step, short: bool) -> str:
+    """One step as a lower-case clause, with its time if the text doesn't say it."""
+    text = " ".join(step.instruction_text.split()).rstrip(".!;:, ")
+    if short:
+        for cut in ("; ", ", "):
+            head = text.split(cut, 1)[0]
+            if len(head.split()) >= 3:
+                text = head
+    if text[:2] != text[:2].upper() or len(text) < 2:
+        text = text[:1].lower() + text[1:]
+    if not any(ch.isdigit() for ch in text):
+        for leaf in iter_leaves(step.completion):
+            if isinstance(leaf, TimerElapsed):
+                text += f" for {fmt_duration(leaf.seconds)}"
+                break
+            if isinstance(leaf, MixingDone) and leaf.min_seconds >= 60:
+                text += f" for about {fmt_duration(round(leaf.min_seconds / 60) * 60)}"
+                break
+    return text
+
+
+def _phrases(recipe: Recipe, short: bool) -> list[str]:
+    """Consecutive weighed additions are one phrase ("add the butter, sugar and brown sugar");
+    every other step is its own phrase. Each step appears once."""
+    names = {i.id: i.name.lower() for i in recipe.ingredients}
+    out: list[str] = []
+    adds: list[str] = []
+    for step in recipe.steps:
+        refs = [names[r] for r in step.ingredient_refs if r in names]
+        if step.action_type.value == "add" and refs:
+            adds.extend(n for n in refs if n not in adds)
+            continue
+        if adds:
+            out.append(f"add the {_join(adds)}")
+            adds = []
+        out.append(_clause(step, short))
+    if adds:
+        out.append(f"add the {_join(adds)}")
+    return [p for p in out if p.strip()]
+
+
+def _sentences(phrases: list[str], per_sentence: int) -> list[str]:
+    groups = [phrases[i : i + per_sentence] for i in range(0, len(phrases), per_sentence)]
+    out = []
+    for k, g in enumerate(groups):
+        if k == 0:
+            conn = PLAN_CONNECTORS[0]  # "First"
+        elif k == len(groups) - 1:
+            conn = PLAN_LAST  # "Finally"
+        else:
+            # Then, After that, Next, Then, ...
+            conn = PLAN_CONNECTORS[1 + (k - 1) % (len(PLAN_CONNECTORS) - 1)]
+        out.append(f"{conn}, {_join(g)}.")
+    return out
+
+
+def plan_seconds(text: str, rate: float = 1.0) -> float:
+    """Estimated speaking time of ``text`` at ``rate`` (1 = normal)."""
+    return len(text.split()) / (WORDS_PER_S * max(0.1, rate))
+
+
+def render_plan(recipe: Recipe, ending: bool = True, rate: float = 1.0) -> str:
+    """The recipe read-out, from the recipe data only (deterministic; no LLM).
+
+    "Here is the plan for X: 18 steps, about 45 minutes in all. First, preheat the oven to
+    375°F. Then, add the butter, granulated sugar and brown sugar. After that, beat butter and
+    sugars until creamy... Finally, move to wire racks to cool completely. Say start when you
+    are ready, or say read it again." Steps are grouped harder (shorter clauses, two per
+    sentence) until it fits ``PLAN_BUDGET_S`` at the speaking ``rate``."""
+    if recipe.total_time_minutes:
+        intro = PLAN_INTRO.format(
+            title=recipe.title,
+            steps=len(recipe.steps),
+            time=fmt_duration(round(recipe.total_time_minutes) * 60),
+        )
+    else:
+        intro = PLAN_INTRO_NO_TIME.format(title=recipe.title, steps=len(recipe.steps))
+    text = ""
+    for short, per in ((False, 1), (True, 1), (True, 2), (True, 3)):
+        body = " ".join(_sentences(_phrases(recipe, short), per))
+        text = " ".join(p for p in (intro, body, PLAN_END if ending else "") if p)
+        if plan_seconds(text, rate) <= PLAN_BUDGET_S:
+            break
+    return text

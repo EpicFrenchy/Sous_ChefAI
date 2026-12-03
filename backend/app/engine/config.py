@@ -32,5 +32,10 @@ class EngineConfig(BaseModel):
     confirm_window_s: float = Field(default=8.0, gt=0)
     #: terse: one short action per utterance; detailed: adds volume measures and notes.
     verbosity: Literal["terse", "normal", "detailed"] = "normal"
+    #: Read the recipe out before step 1: on, off, or ask first. The engine default is off (tests
+    #: and scenarios start at step 1); the app's user setting defaults to on and is passed in.
+    readout: Literal["on", "off", "ask"] = "off"
+    #: The user's TTS speaking rate (1 = normal): the read-out is shortened to fit about 75 s.
+    speech_rate: float = Field(default=1.0, gt=0)
     #: Rotate between equivalent phrasings so the tenth step doesn't sound like the first.
     phrase_variation: bool = True

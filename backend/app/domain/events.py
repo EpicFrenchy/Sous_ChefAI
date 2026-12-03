@@ -42,6 +42,10 @@ class Intent(StrEnum):
     QUIETER = "quieter"
     CONFIRM_YES = "confirm_yes"
     CONFIRM_NO = "confirm_no"
+    #: "What is the plan?": the recipe read-out, any time.
+    PLAN = "plan"
+    #: "Read it again": the read-out again before cooking (a step repeat while cooking).
+    READ_AGAIN = "read_again"
     #: A cooking question (substitutions etc.). Answered via QuestionAnswered; never changes state.
     OTHER_QUESTION = "other_question"
     UNKNOWN = "unknown"

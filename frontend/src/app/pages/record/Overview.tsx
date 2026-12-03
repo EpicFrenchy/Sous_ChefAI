@@ -84,6 +84,8 @@ export function Overview() {
         )}
         <div className="row actions bottom-actions">
           <Button onClick={() => nav("/record")}>Back</Button>
+          <Button onClick={() => nav(`/record/preview/${id}`)}>Preview recipe</Button>
+          <Button onClick={() => nav(`/record/setup/${id}?readout=on`)}>Read me the recipe</Button>
           <Button variant="primary" big onClick={() => nav(`/record/setup/${id}`)}>Continue</Button>
         </div>
       </main>

@@ -77,6 +77,8 @@ export function VoiceSection() {
       </div>
       <Radio name="verbosity" label="How much it says" value={s.verbosity} onChange={(v) => void save({ verbosity: v })}
         options={[["terse", "Brief"], ["normal", "Normal"], ["detailed", "Detailed"]]} />
+      <Radio name="readout" label="Read recipe before cooking" value={s.readout} onChange={(v) => void save({ readout: v })}
+        options={[["on", "On"], ["off", "Off"], ["ask", "Ask"]]} />
     </Section>
   );
 }

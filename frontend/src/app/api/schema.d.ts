@@ -640,6 +640,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recipes/{recipe_id}/readout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Readout
+         * @description The read-out text for the Preview recipe view, at the user's speaking rate.
+         */
+        get: operations["get_readout_api_recipes__recipe_id__readout_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/recipes/{recipe_id}/report": {
         parameters: {
             query?: never;
@@ -1285,6 +1305,16 @@ export interface components {
             norm_name: string;
         };
         /**
+         * ReadoutOut
+         * @description The spoken read-out of a recipe (the same template text the session speaks).
+         */
+        ReadoutOut: {
+            /** Estimated S */
+            estimated_s: number;
+            /** Text */
+            text: string;
+        };
+        /**
          * RecipeCard
          * @description A recipe in a list.
          */
@@ -1557,6 +1587,8 @@ export interface components {
             fast_timers: boolean;
             /** Mode */
             mode?: ("sim" | "hardware") | null;
+            /** Readout */
+            readout?: ("on" | "off" | "ask") | null;
             /** Recipe Id */
             recipe_id: string;
             /**
@@ -1650,6 +1682,12 @@ export interface components {
          * @description Preferences (stored in ``users.settings``; staples have their own endpoint).
          */
         UserSettings: {
+            /**
+             * Readout
+             * @default on
+             * @enum {string}
+             */
+            readout: "on" | "off" | "ask";
             /**
              * Recording Enabled
              * @default true
@@ -2760,6 +2798,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecipeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_readout_api_recipes__recipe_id__readout_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipe_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadoutOut"];
                 };
             };
             /** @description Validation Error */

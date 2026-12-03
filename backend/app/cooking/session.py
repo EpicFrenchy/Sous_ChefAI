@@ -301,6 +301,8 @@ class CookingSession:
             self._later(1.0, lambda: sim.camera.mix(sim.now, dur, 3.0))
 
     def _needs_confirmation(self, s: EngineState) -> bool:
+        if s.status is Status.BRIEFING:
+            return True  # the simulated cook says "start" (or "no" when asked) after the read-out
         if s.status is not Status.RUNNING or s.hold is not None:
             return False
         plan = current_plan(s)
@@ -332,7 +334,10 @@ class CookingSession:
             self.on_heard(f"this is {name} (autopilot)")
             sim.inject(t, VoiceCommand(intent=Intent.OVERRIDE_CONTAINER, slot=name, source="sim"))
             return
-        word = "start" if s.timer_phase is TimerPhase.READY else "done"
+        if s.status is Status.BRIEFING:
+            word = "no" if s.briefing_asked else "start"
+        else:
+            word = "start" if s.timer_phase is TimerPhase.READY else "done"
         self.on_heard(f"{word} (autopilot)")
         sim.inject(t, to_command(word))
 
@@ -519,6 +524,13 @@ class CookingSession:
                 "captions": [c.__dict__ for c in list(self.captions)[-30:]],
                 "detections": self.detections(),
                 "paused": s.hold is not None,
+                # The read-out before step 1, shown in large type with Start / Skip / Read again.
+                "briefing": {
+                    "text": s.last_instruction,
+                    "asked": s.briefing_asked,
+                }
+                if s.status is Status.BRIEFING
+                else None,
                 **self._vision_state(s),
             }
         )

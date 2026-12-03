@@ -29,6 +29,8 @@ class UserSettings(BaseModel):
     recording_enabled: bool = True
     #: "local": videos stay in this browser; "cloud": a copy is uploaded through signed URLs.
     recording_storage: Literal["local", "cloud"] = "local"
+    #: Read the recipe out before step 1: on, off, or ask first.
+    readout: Literal["on", "off", "ask"] = "on"
 
 
 def user_settings(raw: dict[str, object] | None) -> UserSettings:

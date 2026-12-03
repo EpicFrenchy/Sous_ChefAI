@@ -91,6 +91,12 @@ told, and `done` accepts the amount (logged as `user_confirmed_weight`).
   - Phrasings: the phrase bank, a structured rule (a question word then a time word: "what's the timer at", "how long until it's done", "is it done yet") and known mishearings ("how much times left", "how much time is lift"). Table test: `tests/unit/test_time_left_voice.py` (40 phrasings, every state).
   - Every final transcript is logged with its intent, confidence, and accepted/dropped reason as a `voice_heard` signal line in the session log.
 
+### 7.1 The recipe read-out (`handlers/briefing.py`, status `BRIEFING`)
+- On start, `config.readout` decides: `off` goes to step 1 (the engine default, used by tests and scenarios); `on` reads the plan and waits in `BRIEFING`; `ask` says *"Do you want me to read the recipe first? Say yes or no."* (`yes` reads it, `no` goes to step 1). The app's user setting defaults to `on` and a session may override it (`StartIn.readout`).
+- The plan is `templates.render_plan(recipe)`, from the recipe data only (no LLM): *"Here is the plan for X: 18 steps, about 45 minutes in all. First, … Then, … After that, … Next, … Finally, …. Say start when you are ready, or say read it again."* Consecutive weighed additions are one phrase (*"add the butter, granulated sugar and brown sugar"*); every other step is one clause, with its timer length when the text has no number. Each step appears at most once. If the estimate (2.5 words/s × the user's speaking rate) is over 75 s, clauses are shortened, then 2–3 are joined per sentence.
+- In `BRIEFING`: `start`, `skip`, `done`/Next, `continue` go to step 1 (no step is skipped); `read it again`, `what is the plan` and `repeat` read it again; `time left` answers as usual; anything else changes nothing. "stop"/"wait" interrupts the speech (barge-in); a held "what is the plan" or "read it again" is answered after speech.
+- While cooking: `what is the plan` reads the plan without the closing line and is not remembered (so `repeat` still repeats the step); `read it again` repeats the step.
+
 ## 8. Race rules
 | Situation | Winner | Behavior |
 |---|---|---|

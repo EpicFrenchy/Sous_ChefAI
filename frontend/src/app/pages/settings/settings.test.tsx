@@ -30,6 +30,10 @@ describe("settings", () => {
     await userEvent.click(screen.getByRole("radio", { name: "Brief" }));
     expect(puts.at(-1)).toMatchObject({ verbosity: "terse" });
     expect(useSettings.getState().settings.verbosity).toBe("terse");
+    // Bugfix 7 M6: read the recipe before cooking, On by default.
+    expect(screen.getByRole("radio", { name: "On" })).toBeChecked();
+    await userEvent.click(screen.getByRole("radio", { name: "Ask" }));
+    expect(puts.at(-1)).toMatchObject({ readout: "ask" });
   });
 
   it("explains recording privacy and switches to cloud copies", async () => {

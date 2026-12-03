@@ -738,6 +738,15 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
   - **Screens:** the overview lists every step with its type, time and weighed amount (the M0 `it.fails` now passes as a normal test); the live view's "All steps" list is collapsible, shows times, and marks skipped steps (from the engine's record, not the step index); the review already had one row per step (M2).
   - **Tests:** `tests/unit/test_import_keeps_steps.py` (6 fixture pages incl. two new ones: source step count = draft step count, no empty step; short steps; flagged step; LLM per-step fallback; step-type inference; legacy types; live snapshot rows); Vitest overview steps. The injection test now expects the unsafe step kept as a flagged step.
 
+- **M6 Recipe read-out before cooking** (done).
+  - **Engine:** status `BRIEFING`, intents `PLAN` / `READ_AGAIN`, `EngineConfig.readout` (on / off / ask; engine default off so tests start at step 1) and `speech_rate`, state `briefing_asked`, notes `readout` / `readout_done`. Rules in `docs/engine_rules.md` §7.1. `templates.render_plan` builds the plan from the recipe data only: grouped additions, rotating connectors (First, Then / After that / Next, Finally), under 75 s at the user's speaking rate (cookies 57 s, pancakes 52 s, apple pie 40 s).
+  - **Interface changes (why):** the new status, intents and config fields are additive; `Status.BRIEFING` is needed because the engine must wait for "start" without any step being current.
+  - **Voice:** "what is the plan", "read me the recipe", "read it again" and similar; heard during speech they are held and answered after it (like "time left").
+  - **API:** `UserSettings.readout` (default on), `StartIn.readout` (optional override), `GET /api/recipes/{id}/readout` (text + estimated seconds), snapshot `briefing: {text, asked}`. The simulated cook says "start" (or "no" when asked).
+  - **Screens:** the live view shows the plan in large type with "Read me the recipe" and "Skip, start cooking" (Yes / No when asked); the overview has "Preview recipe" (ingredients, numbered steps with type and time, and the exact read-out) and "Read me the recipe" (starts with the read-out on); Settings → Voice has "Read recipe before cooking: On / Off / Ask".
+  - **Tests:** `tests/unit/test_readout.py` (snapshots of 4 recipes in `tests/snapshots/readout/`, no undefined/empty phrases, only recipe ingredients, each step at most once, connectors, budget at normal and slow speed; engine start / skip / read again / plan / repeat / ask yes-no / off / done button / time left; phrases), `test_readout_api` (setting, override, snapshot, endpoint), Vitest (preview, briefing card, settings). API tests that test other things start with `readout: off`.
+  - **Known limit:** "start" or "skip" said *while* the plan is being read is dropped like any non-barge-in command; say "stop" first, or tap Skip.
+
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).
 - Dedupe thresholds (`app/recipes/dedupe.py`, report in `docs/dedupe_report.md`):

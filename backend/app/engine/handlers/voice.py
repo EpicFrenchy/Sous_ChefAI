@@ -20,7 +20,7 @@ from app.engine.flow import (
     maybe_advance,
     step_complete,
 )
-from app.engine.handlers import info, mixing, step_timer, timers, weight
+from app.engine.handlers import briefing, info, mixing, step_timer, timers, weight
 from app.engine.state import Status, WeightPhase
 from app.engine.txn import Txn
 
@@ -28,8 +28,12 @@ P = SpeechPriority
 
 
 def start(tx: Txn) -> None:
-    """Begin the session at step 1 (idempotent)."""
+    """Begin the session (idempotent): the read-out first unless ``config.readout`` is off."""
     if tx.state.status is not Status.IDLE:
+        return
+    readout = tx.state.config.readout
+    if readout != "off":
+        briefing.open_briefing(tx, ask=readout == "ask")
         return
     tx.set(status=Status.RUNNING)
     enter_step(tx, 0)
@@ -62,6 +66,8 @@ STATELESS = frozenset(
         Intent.SPEAK_FASTER,
         Intent.LOUDER,
         Intent.QUIETER,
+        Intent.PLAN,
+        Intent.READ_AGAIN,
     }
 )
 
@@ -81,6 +87,15 @@ def _stateless(tx: Txn, ev: VoiceCommand) -> None:
         info.how_much(tx, ev.slot)
     elif intent is Intent.OTHER_QUESTION:
         info.no_qa(tx)
+    elif intent is Intent.PLAN:
+        # "What is the plan?" mid-recipe: the read-out without "say start", not remembered, so
+        # "repeat" still repeats the current step.
+        s = tx.state
+        text = T.render_plan(s.recipe, ending=False, rate=s.config.speech_rate)
+        tx.say(text, P.INSTRUCTION, "plan", remember=False)
+    elif intent is Intent.READ_AGAIN:
+        if tx.state.last_instruction:  # outside the read-out "read it again" = repeat
+            tx.say(tx.state.last_instruction, P.INSTRUCTION, "repeat", remember=False)
     else:
         info.adjust_speech(tx, intent)
 
@@ -144,6 +159,8 @@ def _confirmation(tx: Txn, ev: VoiceCommand) -> bool:
 
 def on_voice(tx: Txn, ev: VoiceCommand) -> None:
     """Handle a recognized voice command."""
+    if tx.state.status is Status.BRIEFING and briefing.on_voice(tx, ev.intent):
+        return
     if ev.intent in STATELESS:
         _stateless(tx, ev)
         return

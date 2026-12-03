@@ -77,6 +77,8 @@ class StartIn(BaseModel):
     #: Simulation only: skip real-time waiting while only a timer is running (demos, tests).
     #: Off by default: a 10-minute timer takes 10 minutes. Real sessions refuse it.
     fast_timers: bool = False
+    #: Read the recipe out before step 1 for this session; unset = the user's setting.
+    readout: Literal["on", "off", "ask"] | None = None
 
 
 class SessionOut(BaseModel):
@@ -252,7 +254,12 @@ async def start_session(body: StartIn, request: Request, user: CurrentUser, db: 
     row.log_path = str(log_path)
     vision = resolve_vision(body)
     prefs = user_settings(user.settings)
-    config = EngineConfig(verbosity=prefs.verbosity, vision_mode=vision)
+    config = EngineConfig(
+        verbosity=prefs.verbosity,
+        vision_mode=vision,
+        readout=body.readout or prefs.readout,
+        speech_rate=prefs.voice_speed,
+    )
     reg = _registry(recipe, tags)
     meta = {"session": row.id, "vision_mode": vision}
 
