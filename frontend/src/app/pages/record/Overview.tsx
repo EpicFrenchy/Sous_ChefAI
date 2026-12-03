@@ -7,6 +7,7 @@ import { useSettings } from "../../state/settings";
 import { Button, IconButton, Spinner } from "../../ui/controls";
 import { Icon } from "../../ui/Icon";
 import { TopBar } from "../../ui/TopBar";
+import { RecipeSteps, type RecipeData } from "./RecipeSteps";
 
 type Detail = components["schemas"]["RecipeDetail"];
 
@@ -42,7 +43,8 @@ export function Overview() {
   if (!d) return <><TopBar /><main id="main" className="page"><Spinner /></main></>;
 
   const have = d.ingredients.filter((i) => i.have).length;
-  const steps = (d.recipe as { steps?: unknown[] }).steps?.length ?? 0;
+  const recipe = d.recipe as RecipeData;
+  const steps = recipe.steps?.length ?? 0;
   return (
     <>
       <TopBar left={<IconButton icon="back" label="Back to recipes" onClick={() => nav("/record")} />} />
@@ -70,6 +72,10 @@ export function Overview() {
             ))}
           </ul>
           <p className="muted small">Based on your pantry. <Link to="/settings#pantry">Edit pantry</Link></p>
+        </section>
+        <section aria-labelledby="ov-steps" className="card">
+          <h2 id="ov-steps">Steps</h2>
+          <RecipeSteps recipe={recipe} units={units} />
         </section>
         {d.sources[0] && (
           <p className="muted small">

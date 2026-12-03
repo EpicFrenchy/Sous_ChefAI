@@ -99,4 +99,7 @@ async def rewrite_steps(steps: list[str], client: Any | None = None) -> list[str
     out = await llm.structured(LLMRewrite, system, llm.document_block(numbered), client=client)
     if out is None or len(out.steps) != len(steps):
         return None
-    return out.steps
+    # A step the model left empty keeps the deterministic rewrite: no step is ever lost.
+    from app.importer.rewrite import simplify
+
+    return [r if r.strip() else simplify(src) for r, src in zip(out.steps, steps, strict=True)]

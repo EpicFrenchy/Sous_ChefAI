@@ -31,7 +31,11 @@ export interface CameraState {
 export interface StepLine {
   order: number;
   text: string;
-  state: "done" | "current" | "todo";
+  state: "done" | "skipped" | "current" | "todo";
+  /** setup / add / mix / shape / cook / wait / finish. */
+  type?: string;
+  /** "9 to 11 min", "about 2 min" (mixing), or absent. */
+  time?: string | null;
 }
 
 export interface TimerLine {

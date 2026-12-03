@@ -27,7 +27,7 @@
   "steps": [
     {"id": "preheat", "order": 1, "instruction_text": "Preheat the oven to 425°F (220°C).",
      "spoken_text": "Preheat the oven to 425 degrees Fahrenheit. Say done once it's on.",
-     "action_type": "heat", "completion": {"kind": "voice_confirm"}},
+     "action_type": "setup", "completion": {"kind": "voice_confirm"}},
     {"id": "apples", "order": 2, "instruction_text": "Add the sliced apples to a large bowl on the scale.",
      "spoken_text": "Put a large bowl on the scale and add {grams} grams of sliced apples.",
      "action_type": "add", "ingredient_refs": ["apples"], "completion": {"kind": "weight_reached", "tolerance_pct": 0.05}},
@@ -43,10 +43,10 @@
      "action_type": "mix", "completion": {"kind": "mixing_done", "min_seconds": 20, "max_seconds": 90}},
     {"id": "assemble", "order": 7, "instruction_text": "Line the pie plate with one crust, add the filling, dot with butter and cover with the second crust. Crimp the edges and cut a few vents.",
      "spoken_text": "Line the pie plate with one crust, pour in the filling, dot it with the butter, and cover with the second crust. Crimp the edges and cut a few vents. Say done when it's ready to bake.",
-     "action_type": "prep", "ingredient_refs": ["butter", "crusts"], "completion": {"kind": "voice_confirm"}},
+     "action_type": "shape", "ingredient_refs": ["butter", "crusts"], "completion": {"kind": "voice_confirm"}},
     {"id": "bake", "order": 8, "instruction_text": "Bake for 45 minutes, until golden and bubbling.",
      "spoken_text": "Into the oven. I'll time 45 minutes. Look for a golden crust and bubbling juices.",
-     "action_type": "heat", "completion": {"kind": "timer_elapsed", "seconds": 2700, "label": "Pie"}},
+     "action_type": "cook", "completion": {"kind": "timer_elapsed", "seconds": 2700, "label": "Pie"}},
     {"id": "cool", "order": 9, "instruction_text": "Cool for 2 hours before slicing.",
      "spoken_text": "Let the pie cool for 2 hours before slicing so the filling can set.",
      "action_type": "wait", "completion": {"kind": "timer_elapsed", "seconds": 7200, "label": "Cooling"}}

@@ -18,7 +18,7 @@ function draft(): DraftRecipe {
       { id: "sugar", name: "sugar", quantity: 0.75, unit: "cup", grams: 148.5 },
     ],
     steps: [
-      { id: "s1", order: 1, instruction_text: "Preheat oven to 425°F.", spoken_text: "Preheat oven to 425°F.", action_type: "heat",
+      { id: "s1", order: 1, instruction_text: "Preheat oven to 425°F.", spoken_text: "Preheat oven to 425°F.", action_type: "setup",
         ingredient_refs: [], completion: { kind: "voice_confirm", auto: true } },
       { id: "s2", order: 2, instruction_text: "Toss apples with sugar.", spoken_text: "Toss apples with sugar.", action_type: "mix",
         ingredient_refs: ["apples", "sugar"], completion: { kind: "mixing_done", auto: true, min_seconds: 15, max_seconds: 90 } },

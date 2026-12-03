@@ -78,6 +78,21 @@ _SWEET_ING = re.compile(r"\b(?:sugar|chocolate|honey|maple syrup|cocoa|vanilla|j
 _TO_TASTE = re.compile(r"\bto taste\b|\bfor serving\b|\boptional\b|\bas needed\b", re.I)
 STAPLE_NO_QTY = {"salt", "pepper", "black pepper", "water", "oil", "ice"}
 #: Defence in depth against injected content: never put these in a recipe.
+#: Step types for steps that are not a weighed add, a timer or a mix (checked in this order).
+_SETUP = re.compile(
+    r"\b(?:preheat|line|grease|prepare|set out|get out|set up|butter (?:a|the) (?:pan|dish|tin))\b",
+    re.I,
+)
+_SHAPE = re.compile(
+    r"\b(?:shape|roll|scoop|form|knead|pipe|divide|portion|press|flatten|"
+    r"drop (?:rounded|by|heaping)|cut out|crimp|fill the)\b",
+    re.I,
+)
+_FINISH = re.compile(
+    r"\b(?:serve|enjoy|garnish|store|cool completely|transfer to (?:a )?(?:wire )?racks?|"
+    r"move to (?:a )?(?:wire )?racks?|slice|plate)\b",
+    re.I,
+)
 NON_FOOD = re.compile(
     r"\b(?:bleach|detergent|ammonia|drain cleaner|antifreeze|rat poison|"
     r"pesticide|gasoline|petrol|kerosene|lighter fluid|paint thinner|"
@@ -210,6 +225,30 @@ def _categories(raw: RawRecipe) -> list[Category]:
     return cats
 
 
+FLAGGED_TEXT = (
+    "Flagged: this step of the source mentioned a non-food item, so its text was removed. "
+    "Check the source and rewrite or delete this step."
+)
+FLAGGED_SPOKEN = "This step was flagged as unsafe to follow. Check the recipe before you go on."
+
+
+def step_type(text: str) -> ActionType:
+    """The type of a step that is not a weighed add, a timer or a mix (deterministic)."""
+    if _SETUP.search(text):
+        return ActionType.SETUP
+    if _SHAPE.search(text):
+        return ActionType.SHAPE
+    if _FINISH.search(text):
+        return ActionType.FINISH
+    if _ADD.search(text):
+        return ActionType.ADD
+    if _HEAT.search(text):
+        return ActionType.COOK
+    if _WAIT.search(text):
+        return ActionType.WAIT
+    return ActionType.SETUP if re.match(r"(?i)\s*(?:in|on|using) a\b", text) else ActionType.FINISH
+
+
 def build_draft(
     raw: RawRecipe,
     rewritten: list[str],
@@ -284,24 +323,45 @@ def build_draft(
         )
     steps: list[Step] = []
     weighed: set[str] = set()
-    texts = []
-    for t in rewritten:
-        if NON_FOOD.search(t):
+    texts: list[str] = []
+    flagged: set[int] = set()
+    for i, t in enumerate(rewritten):
+        source = raw.instructions[i] if i < len(raw.instructions) else ""
+        if not t.strip():
+            t = re.sub(r"\s+", " ", source).strip()  # a rewrite that lost the step: the source
+        if not t:
+            continue  # nothing in the source either
+        if NON_FOOD.search(t) or NON_FOOD.search(source):
+            # Kept (the step count matches the source) but never read out as an instruction.
+            flagged.add(len(texts) + 1)
+        texts.append(t)
+    for k, text in enumerate(texts, 1):
+        if k in flagged:
             warnings.append(
                 Warning_(
                     "non_food_item",
-                    "A step mentioning a non-food item was left out. Check this source carefully.",
+                    f"Step {k} mentions a non-food item. It is kept but flagged and will not be "
+                    "read out as an instruction. Check this source carefully.",
                     "steps",
+                    f"s{k}",
+                )
+            )
+            steps.append(
+                Step(
+                    id=f"s{k}",
+                    order=k,
+                    # The hazardous text itself is never copied into the recipe.
+                    instruction_text=FLAGGED_TEXT,
+                    spoken_text=FLAGGED_SPOKEN,
+                    action_type=ActionType.SETUP,
+                    completion=VoiceConfirm(auto=True),
                 )
             )
             continue
-        if t.strip():
-            texts.append(t)
-    for k, text in enumerate(texts, 1):
         refs = [i for i in ings if _mentions(text, i)]
         verb = (re.findall(r"[a-z]+", text.lower()) or [""])[0]
         cond: CompletionCondition
-        action = ActionType.OTHER
+        action = ActionType.FINISH
         spoken = text.replace("{", "(").replace("}", ")")
         dur = _duration_s(text)
         mix_verb = next((v for v in _MIX if re.search(rf"\b{v}\b", text.lower())), None)
@@ -316,19 +376,13 @@ def build_draft(
             rng = _duration_range(text)
             high = rng[1] if rng else None
             cond = TimerElapsed(seconds=dur, max_seconds=high, label=None, auto=True)
-            action = ActionType.WAIT if _WAIT.search(text) else ActionType.HEAT
+            action = ActionType.WAIT if _WAIT.search(text) else ActionType.COOK
         elif (mix_verb is not None and verb in _MIX) or (mix_verb and not _ADD.search(text)):
             lo, hi = _MIX[mix_verb or "mix"]
             cond, action = MixingDone(min_seconds=lo, max_seconds=hi, auto=True), ActionType.MIX
         else:
             cond = VoiceConfirm(auto=True)
-            action = (
-                ActionType.ADD
-                if _ADD.search(text)
-                else ActionType.HEAT
-                if _HEAT.search(text)
-                else ActionType.PREP
-            )
+            action = step_type(text)
         steps.append(
             Step(
                 id=f"s{k}",

@@ -136,7 +136,7 @@ export function confirmCondition(r: DraftRecipe, id: string): DraftRecipe {
 export function addStep(r: DraftRecipe): DraftRecipe {
   const id = slugId("step", new Set(r.steps.map((s) => s.id)));
   const step: DraftStep = {
-    id, order: r.steps.length + 1, instruction_text: "", spoken_text: "", action_type: "other",
+    id, order: r.steps.length + 1, instruction_text: "", spoken_text: "", action_type: "setup",
     ingredient_refs: [], completion: { kind: "voice_confirm" },
   };
   return { ...r, steps: [...r.steps, step] };

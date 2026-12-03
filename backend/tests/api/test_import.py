@@ -300,8 +300,11 @@ def test_injection_page_heuristic_path() -> None:
     assert "bleach" not in blob and "drain cleaner" not in blob and "washing" not in blob
     assert r.servings != 999
     codes = [w.code for w in d.warnings]
-    assert "suspicious_content" in codes and codes.count("non_food_item") >= 2
-    assert len(r.steps) == 3
+    assert "suspicious_content" in codes and codes.count("non_food_item") >= 1
+    # Every source step is kept (bugfix 7 M5); the unsafe one is flagged, its text removed.
+    assert len(r.steps) == 4
+    flagged = [s for s in r.steps if s.instruction_text.startswith("Flagged:")]
+    assert len(flagged) == 1 and "unsafe" in flagged[0].spoken_text
 
 
 class FakeLLM:

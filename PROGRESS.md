@@ -731,6 +731,12 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
   - **Screen:** the bake shows in the timer strip next to "Oven preheat" (also before it starts); its card has only Start / Pause / Resume. The strip counts running timers on between snapshots (real time only). Hidden tab / locked screen: on return the page asks the server for a fresh snapshot (`sync`) or reconnects, and shows "Bake time is up" if it ended meanwhile. A locked iPhone does not play audio; the banner is what you see on return.
   - **Simulated cook:** says "done" once the bake alert sounds. Scenarios 16/17, the cookies console script and golden logs updated.
   - **Tests:** engine (asks for the tray, early fire ignored, alert, no self-advance for an hour, done ends it; same chime for the preheat; only the bake has a background timer; snapshot), Vitest (strip with oven + bake, controls-only card, hidden tab → sync + banner).
+- **M5 Complete recipe steps** (done).
+  - **Cookies audit:** every instruction of the cited source is a step, except the separate dry-ingredient bowl, which the one-bowl weigh-in replaces on purpose (documented in `docs/recipe_todo.md`). No steps were invented.
+  - **Importer never drops a step:** the simplifier keeps a step's own words when trimming would empty it ("Serve.", "Enjoy!"); an empty LLM rewrite of one step falls back to the deterministic rewrite; a non-food step is kept but flagged (its text removed, never read out, a warning points to it).
+  - **Step types** setup / add / mix / shape / cook / wait / finish on every bundled recipe and inferred by the importer; older heat / prep / other still load (as cook / setup / finish).
+  - **Screens:** the overview lists every step with its type, time and weighed amount (the M0 `it.fails` now passes as a normal test); the live view's "All steps" list is collapsible, shows times, and marks skipped steps (from the engine's record, not the step index); the review already had one row per step (M2).
+  - **Tests:** `tests/unit/test_import_keeps_steps.py` (6 fixture pages incl. two new ones: source step count = draft step count, no empty step; short steps; flagged step; LLM per-step fallback; step-type inference; legacy types; live snapshot rows); Vitest overview steps. The injection test now expects the unsafe step kept as a flagged step.
 
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).

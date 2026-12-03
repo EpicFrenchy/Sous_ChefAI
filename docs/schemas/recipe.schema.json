@@ -1,14 +1,15 @@
 {
   "$defs": {
     "ActionType": {
-      "description": "What kind of physical action a step asks for.",
+      "description": "What kind of step this is (grouping in the overview and the read-out).\n\nsetup: get ready (preheat, line a pan); add: an ingredient goes in; mix; shape: scoop,\nroll, form; cook: on the heat or in the oven; wait: rest, cool, chill; finish: serve,\nmove to a rack, store.",
       "enum": [
+        "setup",
         "add",
         "mix",
+        "shape",
+        "cook",
         "wait",
-        "heat",
-        "prep",
-        "other"
+        "finish"
       ],
       "title": "ActionType",
       "type": "string"

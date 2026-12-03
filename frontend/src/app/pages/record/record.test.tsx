@@ -57,17 +57,29 @@ describe("overview", () => {
 });
 
 describe("overview steps (bugfix 7, problem 5)", () => {
-  // Fails until M5/M6: the overview never shows the steps, so there is no way to read the
-  // recipe before starting.
-  it.fails("lists every step before cooking", async () => {
+  it("lists every step before cooking, with its type, time and amount", async () => {
     fakeApi({
       "GET /api/recipes/a": () => ({ card: card("a", "Apple pie"), sources: [], variants: [], ingredients: [],
-        recipe: { steps: [{ id: "s1", order: 1, instruction_text: "Preheat the oven." }, { id: "s2", order: 2, instruction_text: "Bake 40 minutes." }] } }),
+        recipe: {
+          ingredients: [{ id: "apples", name: "apples", grams: 900 }],
+          steps: [
+            { id: "s1", order: 1, instruction_text: "Preheat the oven.", action_type: "heat" },
+            { id: "s2", order: 2, instruction_text: "Add the apples.", action_type: "add", ingredient_refs: ["apples"] },
+            { id: "s3", order: 3, instruction_text: "Bake 40 to 50 minutes.", action_type: "cook", completion: { kind: "timer_elapsed", seconds: 2400, max_seconds: 3000 } },
+            { id: "s4", order: 4, instruction_text: "Serve.", action_type: "finish" },
+          ] } }),
     });
     at("/record/overview/a");
     expect(await screen.findByRole("heading", { name: "Apple pie" })).toBeInTheDocument();
-    expect(screen.getByText("Preheat the oven.")).toBeInTheDocument();
-    expect(screen.getByText("Bake 40 minutes.")).toBeInTheDocument();
+    const list = screen.getByRole("list", { name: "Steps" });
+    const items = within(list).getAllByRole("listitem");
+    expect(items).toHaveLength(4);
+    expect(items[0]).toHaveTextContent("Preheat the oven.");
+    expect(items[0]).toHaveTextContent("Cook"); // an older "heat" step reads as cook
+    expect(items[1]).toHaveTextContent("900 g");
+    expect(items[2]).toHaveTextContent("40 to 50 min");
+    expect(items[3]).toHaveTextContent("Serve.");
+    expect(items[3]).toHaveTextContent("Finish");
   });
 });
 

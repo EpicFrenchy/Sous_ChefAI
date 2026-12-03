@@ -38,7 +38,7 @@ from app.domain.actions import (
     StartWeightTracking,
     TimerKind,
 )
-from app.domain.conditions import TimerElapsed
+from app.domain.conditions import MixingDone, TimerElapsed, iter_leaves
 from app.domain.events import (
     CameraLost,
     EventBase,
@@ -47,7 +47,7 @@ from app.domain.events import (
     SessionStarted,
     VoiceCommand,
 )
-from app.domain.recipe import Recipe
+from app.domain.recipe import Recipe, Step
 from app.engine.config import EngineConfig
 from app.engine.flow import current_plan
 from app.engine.state import EngineState, MixPhase, Status, TimerPhase, TimerState, WeightPhase
@@ -90,6 +90,33 @@ class _Plan:
     at: float
     fn: Callable[[], None]
     key: str = ""
+
+
+def _step_state(s: EngineState, index: int, step_id: str) -> str:
+    """done / skipped / current / todo, from the engine's record of each step (unique ids)."""
+    if s.status is Status.RUNNING and index == s.step_index:
+        return "current"
+    if step_id in s.completed_steps:
+        return "done"
+    if step_id in s.skipped_steps:
+        return "skipped"
+    return "todo"
+
+
+def step_time_text(step: Step) -> str | None:
+    """A step's time for the screen: "9 to 11 min", "20 min", "about 2 min" (mixing)."""
+    leaves = list(iter_leaves(step.completion))
+    for leaf in leaves:
+        if isinstance(leaf, TimerElapsed):
+            lo, hi = leaf.seconds, leaf.max_seconds
+            if hi and lo % 60 == 0 and hi % 60 == 0:
+                return f"{round(lo / 60)} to {round(hi / 60)} min"
+            return f"{round(lo)} s" if lo < 60 else f"{lo / 60:g} min"
+    for leaf in leaves:
+        if isinstance(leaf, MixingDone) and leaf.min_seconds:
+            m = leaf.min_seconds
+            return f"about {round(m)} s" if m < 60 else f"about {m / 60:g} min"
+    return None
 
 
 class CookingSession:
@@ -480,11 +507,9 @@ class CookingSession:
                     {
                         "order": st.order,
                         "text": st.instruction_text,
-                        "state": "done"
-                        if i < s.step_index
-                        else "current"
-                        if i == s.step_index
-                        else "todo",
+                        "state": _step_state(s, i, st.id),
+                        "type": st.action_type.value,
+                        "time": step_time_text(st),
                     }
                     for i, st in enumerate(self.recipe.steps)
                 ],

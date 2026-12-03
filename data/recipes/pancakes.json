@@ -27,7 +27,7 @@
   "steps": [
     {"id": "melt_butter", "order": 1, "instruction_text": "Melt 3 tablespoons of butter and set aside to cool slightly.",
      "spoken_text": "First, melt 3 tablespoons of butter in the microwave or a small pan, then set it aside to cool. Say done when it's melted.",
-     "action_type": "prep", "completion": {"kind": "voice_confirm"}},
+     "action_type": "setup", "completion": {"kind": "voice_confirm"}},
     {"id": "flour", "order": 2, "instruction_text": "Add 1 1/2 cups all-purpose flour to the bowl.",
      "spoken_text": "Put the bowl on the scale. We need {grams} grams of {ingredient}.",
      "action_type": "add", "ingredient_refs": ["flour"],
@@ -49,7 +49,7 @@
      "action_type": "mix", "completion": {"kind": "mixing_done", "min_seconds": 10, "max_seconds": 45}},
     {"id": "heat_pan", "order": 7, "instruction_text": "Heat a lightly oiled griddle over medium-high heat.",
      "spoken_text": "Put the griddle on medium-high heat with a little oil. I'll time the warm up. Say done once it's on.",
-     "action_type": "heat", "completion": {"kind": "voice_confirm"},
+     "action_type": "setup", "completion": {"kind": "voice_confirm"},
      "starts_timers": [{"id": "griddle", "label": "Griddle", "seconds": 300}],
      "_notes": "5-minute preheat is our estimate."},
     {"id": "milk", "order": 8, "instruction_text": "Pour in 1 1/4 cups milk.",
@@ -74,15 +74,15 @@
      "_notes": "Resting is optional in many versions; 5 minutes is common advice."},
     {"id": "side_one", "order": 13, "instruction_text": "Pour 1/4 cup batter per pancake. Cook until bubbles form and edges set, about 2 minutes.",
      "spoken_text": "Pour about a quarter cup of batter for each pancake. Cook until bubbles form on top and the edges look set. I'll time 2 minutes.",
-     "action_type": "heat", "completion": {"kind": "timer_elapsed", "seconds": 120, "label": "Pancake side one"}},
+     "action_type": "cook", "completion": {"kind": "timer_elapsed", "seconds": 120, "label": "Pancake side one"}},
     {"id": "side_two", "order": 14, "instruction_text": "Flip and cook until golden, about 1 to 2 minutes.",
      "spoken_text": "Flip them and cook the other side until golden. I'll time 90 seconds.",
-     "action_type": "heat", "completion": {"kind": "timer_elapsed", "seconds": 90, "label": "Pancake side two"}},
+     "action_type": "cook", "completion": {"kind": "timer_elapsed", "seconds": 90, "label": "Pancake side two"}},
     {"id": "repeat", "order": 15, "instruction_text": "Repeat with the remaining batter.",
      "spoken_text": "Keep going with the rest of the batter. You can set a timer by saying set a timer for 2 minutes. Say done when the batter is used up.",
-     "action_type": "heat", "completion": {"kind": "voice_confirm"}},
+     "action_type": "cook", "completion": {"kind": "voice_confirm"}},
     {"id": "serve", "order": 16, "instruction_text": "Serve warm.",
      "spoken_text": "Serve them warm. Enjoy! Say done to finish.",
-     "action_type": "other", "completion": {"kind": "voice_confirm"}}
+     "action_type": "finish", "completion": {"kind": "voice_confirm"}}
   ]
 }

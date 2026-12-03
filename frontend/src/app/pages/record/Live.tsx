@@ -397,15 +397,20 @@ export function Live({ slots, makeSocket }: { slots?: LiveSlots; makeSocket?: (u
             <Button big icon="repeat" onClick={() => send("repeat")} disabled={!snap || snap.ended} aria-keyshortcuts="R">Repeat</Button>
             <Button big variant="primary" icon="next" onClick={() => send("next")} disabled={!snap || snap.ended} aria-keyshortcuts="N">Next</Button>
           </div>
-          <ol className="progress-list" aria-label="Progress">
-            {(snap?.steps ?? []).map((st) => (
-              <li key={st.order} className={st.state} aria-current={st.state === "current" ? "step" : undefined}>
-                <span className="dot" aria-hidden="true">{st.state === "done" ? <Icon name="check" size={16} /> : st.order}</span>
-                <span>{st.text}</span>
-                {st.state === "done" && <span className="visually-hidden"> (done)</span>}
-              </li>
-            ))}
-          </ol>
+          <details className="all-steps" open>
+            <summary>All steps ({snap?.steps.length ?? 0})</summary>
+            <ol className="progress-list" aria-label="Progress">
+              {(snap?.steps ?? []).map((st) => (
+                <li key={st.order} className={st.state} aria-current={st.state === "current" ? "step" : undefined}>
+                  <span className="dot" aria-hidden="true">{st.state === "done" ? <Icon name="check" size={16} /> : st.order}</span>
+                  <span className="grow">{st.text}</span>
+                  {st.time && <span className="badge">{st.time}</span>}
+                  {st.state === "skipped" && <span className="badge warn">Skipped</span>}
+                  {st.state === "done" && <span className="visually-hidden"> (done)</span>}
+                </li>
+              ))}
+            </ol>
+          </details>
         </section>
       </main>
     </div>

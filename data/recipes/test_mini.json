@@ -49,7 +49,7 @@
      "completion": {"kind": "timer_elapsed", "seconds": 20, "label": "Resting"}},
     {"id": "serve", "order": 8, "instruction_text": "Pour into the pan.",
      "spoken_text": "Pour the batter into the pan and say done.",
-     "action_type": "other",
+     "action_type": "finish",
      "completion": {"kind": "voice_confirm"}}
   ]
 }

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.domain.conditions import CompletionCondition, Composite, WeightReached, iter_leaves
 
@@ -14,14 +14,23 @@ class _Frozen(BaseModel):
 
 
 class ActionType(StrEnum):
-    """What kind of physical action a step asks for."""
+    """What kind of step this is (grouping in the overview and the read-out).
 
+    setup: get ready (preheat, line a pan); add: an ingredient goes in; mix; shape: scoop,
+    roll, form; cook: on the heat or in the oven; wait: rest, cool, chill; finish: serve,
+    move to a rack, store."""
+
+    SETUP = "setup"
     ADD = "add"
     MIX = "mix"
+    SHAPE = "shape"
+    COOK = "cook"
     WAIT = "wait"
-    HEAT = "heat"
-    PREP = "prep"
-    OTHER = "other"
+    FINISH = "finish"
+
+
+#: Step types of older recipes and drafts, read as the current ones.
+LEGACY_ACTION_TYPES = {"heat": "cook", "prep": "setup", "other": "finish"}
 
 
 class Category(StrEnum):
@@ -95,6 +104,12 @@ class Step(_Frozen):
     #: in, shown with the oven timers, and at the end it alerts and waits for "done" (the tray
     #: is out). It never advances the step by itself.
     background_timer: bool = False
+
+    @field_validator("action_type", mode="before")
+    @classmethod
+    def _legacy_action_type(cls, v: object) -> object:
+        """Older recipes used heat / prep / other."""
+        return LEGACY_ACTION_TYPES.get(v, v) if isinstance(v, str) else v
 
     @model_validator(mode="after")
     def _check_composite(self) -> Step:

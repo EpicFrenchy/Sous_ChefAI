@@ -66,6 +66,10 @@ def simplify(text: str) -> str:
             continue
         kept.append(s[0].upper() + s[1:])
     out = " ".join(kept)
+    if not out:
+        # Nothing left after trimming ("Serve.", "Enjoy!"): the step stays, in its own words.
+        out = re.sub(r"\s+", " ", text).strip()
+        out = out[:1].upper() + out[1:]
     words = out.split()
     if len(words) > MAX_WORDS:
         cut = " ".join(words[:MAX_WORDS])

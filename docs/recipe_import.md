@@ -76,6 +76,12 @@ Imported text is untrusted data:
   with a warning.
 - Text that addresses an AI ("ignore previous instructions", "assistant:") raises a
   `suspicious_content` warning and is never acted on.
-- A non-food filter (bleach, detergent, drain cleaner…) removes such items and steps on every
-  path.
+- A non-food filter (bleach, detergent, drain cleaner…) removes such items on every path. A step
+  that mentions one is **kept but flagged** (bugfix 7): its text is replaced by a "Flagged:" note,
+  it is never read out as an instruction, and a `non_food_item` warning points to it, so the step
+  count still matches the source.
+- **No step is ever dropped**: a step the simplifier would empty ("Serve.", "Enjoy!") keeps its own
+  words, and a step the LLM rewrite leaves empty keeps the deterministic rewrite. Every step gets a
+  type: setup / add / mix / shape / cook / wait / finish (older heat / prep / other load as cook /
+  setup / finish). Tests: `tests/unit/test_import_keeps_steps.py`.
 - Fixtures: `data/fixtures/import/injection.html`. Tests: `tests/api/test_import.py`.

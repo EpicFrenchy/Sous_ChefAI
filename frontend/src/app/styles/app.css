@@ -160,6 +160,12 @@ fieldset.plain legend { padding: 0; margin-bottom: var(--space-2); font-weight: 
 .progress-list li.done { color: var(--muted); }
 .progress-list .dot { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); font-size: var(--fs-sm); font-weight: 700; }
 .progress-list li.done .dot { background: var(--ok); color: #fff; }
+.all-steps > summary { cursor: pointer; font-weight: 600; padding: var(--space-2) 0; }
+.recipe-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.recipe-steps li { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
+.recipe-steps .dot { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); font-size: var(--fs-sm); font-weight: 700; }
+.recipe-steps .grow { flex: 1 1 12rem; min-width: 0; }
+.step-facts { gap: 4px; }
 @media (max-width: 899px) { .live-grid { grid-template-columns: 1fr; } .live-right { order: -1; } }
 
 /* Recording + review */

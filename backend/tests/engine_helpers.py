@@ -92,7 +92,7 @@ def make_recipe() -> Recipe:
                 order=7,
                 instruction_text="Serve",
                 spoken_text="Serve it.",
-                action_type=ActionType.OTHER,
+                action_type=ActionType.FINISH,
                 completion=VoiceConfirm(),
             ),
         ],

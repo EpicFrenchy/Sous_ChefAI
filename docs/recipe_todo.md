@@ -22,13 +22,24 @@ Quantities follow the classic Nestlé Toll House recipe printed on the chip bag,
 | Eggs | 2 large | 100 g (counted, not weighed) | |
 | Semisweet chips | 2 cups (12 oz bag) | 340 g | 12 oz is 340 g, which matches the density |
 | Oven | 375 °F (190 °C) | — | |
-| Bake time | 9–11 min; we time **10 min** | — | |
+| Bake time | 9–11 min; we time the range (check at 9, alert at 11; bugfix 7) | — | |
 | Cool on sheet | 2 min | — | |
 | Yield | about 5 dozen | — | |
 | Preheat timer | **10 min** (my estimate) | — | |
 | Creaming window | min 90 s / max 240 s (my tuning) | — | Heuristic thresholds, not from the source |
 
 The original's optional 1 cup chopped nuts is omitted.
+
+**Step audit (bugfix 7, M5).** Against the Toll House method as remembered: preheat; combine flour,
+baking soda and salt in a small bowl; beat butter, sugars and vanilla until creamy; add eggs one at
+a time, beating well; gradually beat in the flour mixture; stir in the chips; drop rounded
+tablespoons onto ungreased sheets; bake 9–11 min until golden brown; cool on the sheets 2 min;
+move to wire racks to cool completely. Every one of these is a step of ours, except:
+- *Combine flour, baking soda and salt in a small bowl* is replaced on purpose by weighing each
+  into the one bowl (flour, baking soda, salt steps, then "Mix on low until just combined"); the
+  attribution says so.
+- Vanilla goes in after creaming instead of with it (one ingredient per weighed step).
+No storing, lining or serving step exists in the source, so none was added (no invented steps).
 
 ## Pancakes (`data/recipes/pancakes.json`)
 Proportions follow a widely published basic American pancake recipe, from memory:
