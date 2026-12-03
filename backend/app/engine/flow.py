@@ -172,6 +172,7 @@ def _reset_step_fields(tx: Txn, index: int, review_only: bool) -> None:
         mix_started_at=None,
         timer_phase=None,
         range_checked=False,
+        done_asked=False,
         review_only=review_only,
         last_wrong=None,
         step_scale_ok=tx.state.scale_connected,

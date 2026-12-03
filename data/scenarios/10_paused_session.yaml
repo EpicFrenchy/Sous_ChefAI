@@ -12,7 +12,7 @@ timeline:
 expect:
   - speak: "Paused. Timers keep running."
   - speak: "I'll wait until you say continue"
-  - speak: "Oven: 4 minutes 41 seconds left."
+  - speak: "About 5 minutes left on oven."
   - speak: "Okay, let's go on."
   - step: sugar
     by: 25.5

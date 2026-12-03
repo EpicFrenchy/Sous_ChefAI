@@ -69,17 +69,26 @@ told, and `done` accepts the amount (logged as `user_confirmed_weight`).
 - Time up: `PlaySound(chime)` and *"Time's up."* (SAFETY); the leaf (`timer_elapsed`, or `mixing_done`) is satisfied and the step advances.
 - **Ranges** ("bake 9 to 11 minutes, until golden brown"): `TimerElapsed.seconds` is the low end, `max_seconds` the high end, `Step.done_cue` the cue. At the low end: chime and *"It has been 9 minutes. Check if it is golden brown. I will check again in 2 minutes."* (`T.RANGE_CHECK`); the same timer id restarts for the gap. "done" after the check finishes the step; at the high end the normal time-up applies. The importer keeps both ends (`importer/normalize.py` `_duration_range`, `_done_cue`).
 - Only the current step's timer pauses: the oven and timers you set keep running and still interrupt.
-- `time left` works while paused: *"Beating: 2 minutes left, paused."*
-- `done` on a timed non-mixing step: *"The timer hasn't started..."* (READY) or *"There's still N on this step's timer. Say skip to move on anyway."*
+- `time left` works in every state (section 7), e.g. while paused: *"Beating is paused with 2 minutes left."*
+- `done` while the step's timer is RUNNING or PAUSED (`step_timer.done_while_timing`): with more than 20 % left, the first `done` asks once, *"There are still 2 minutes left. Say done again to move on, or keep going."*; the next `done` cancels the timer and finishes the step (`step_timer_ended_by_user`). With 20 % or less left it moves on at once. After a range check, `done` finishes the step. `time left` neither answers nor resets the question.
+- `done` on a timed non-mixing step whose timer hasn't started: *"The timer hasn't started. Say start when you begin, it's N."* On a mixing step whose timer never started, `done` completes it (the cook judged it by eye).
 - Precedence: on a step with an unfinished timer, start/wait/pause/resume/continue act on that timer (unless the session is held or paused for another reason, e.g. the scale was lost). On every other step they keep the meanings in section 7 ("wait" during a pour holds the step).
 - Pure: remaining time is `duration − running time` from event timestamps; the runtime only cancels and reschedules deadlines on the injected clock.
+- While the assistant is speaking, "how much time is left" is **held and answered when the speech ends** (`AFTER_SPEECH`, `RouteResult.deferred`): it changes nothing, so it is never echo-risky. The self-hearing filter drops it only if it is word for word something the assistant just said.
 - While the assistant is speaking, "wait" and "pause" are barge-in intents (`voice/intent_router.py` `BARGE_IN`) and act at once. "start" and "resume" are not: heard over the assistant's own voice (which itself says "Say start...") they are more likely echo, so they are dropped and must be said again once it stops.
 
 ## 7. Pause, wait, repeat, back, time left
 - `pause` / `wait` (on a step without its own running timer, see 6.1): hold step advancement. Completion events are still recorded; the step advances on `resume` / `continue`. Timers keep running and still interrupt. Pour cues are suppressed while held, but *stop* is still said.
 - `repeat`: re-speaks the last INSTRUCTION verbatim. Returns the identical state object. Property test: `test_repeat_does_not_change_state`.
 - `back`: returns to the previous step and re-announces it. If that step's ingredient is already in the bowl (pouring had started), the engine says it can't be taken out and offers `continue`. Nothing is re-weighed.
-- `time left`: lists non-internal timers, soonest first (paused ones last, marked *paused*).
+- `time left` (any status, never changes state; `handlers/timers.time_left`, templates in `templates.py`): every non-internal timer, running first (soonest first), then paused, then the step's own timer if not started.
+  - one running: *"About 3 minutes left on beating."* (rounded: whole minutes from 2 minutes up)
+  - one paused: *"Beating is paused with 3 minutes left."*
+  - one not started: *"The beating timer has not started. It is 4 minutes. Say start when you begin."*
+  - several: *"Baking has 6 minutes 20 seconds left. Preheating has not started."* (+ *"Say start when you begin."* if the step's timer waits)
+  - none: *"There is no timer right now."*
+  - Phrasings: the phrase bank, a structured rule (a question word then a time word: "what's the timer at", "how long until it's done", "is it done yet") and known mishearings ("how much times left", "how much time is lift"). Table test: `tests/unit/test_time_left_voice.py` (40 phrasings, every state).
+  - Every final transcript is logged with its intent, confidence, and accepted/dropped reason as a `voice_heard` signal line in the session log.
 
 ## 8. Race rules
 | Situation | Winner | Behavior |

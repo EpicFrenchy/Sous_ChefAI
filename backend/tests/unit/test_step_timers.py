@@ -53,7 +53,7 @@ def test_ready_start_wait_resume_and_times_up() -> None:
     assert of_type(acts, PauseTimer)[0].timer_id == "step:rest"
     # Ten minutes later, still 2 minutes left; "how much time is left" works while paused.
     acts = d.at(t0 + 660).voice(Intent.TIME_LEFT)
-    assert "Beating: 2 minutes left, paused." in said(acts)[0]
+    assert "Beating is paused with 2 minutes left." in said(acts)[0]
     acts = d.at(t0 + 661).voice(Intent.RESUME)
     assert said(acts) == ["Resuming, 2 minutes left."]
     rt = of_type(acts, ResumeTimer)[0]

@@ -49,7 +49,8 @@ def test_decimal_words() -> None:
 def test_every_engine_template_normalizes_without_digits() -> None:
     samples = [
         T.STOP.format(grams="120"), T.OVERSHOOT.format(over="15", grams="135", target="120"),
-        T.TIME_LEFT_ONE.format(label="Oven", left=T.fmt_duration(281)),
+        T.TIME_LEFT_RUNNING.format(name="oven", left=T.fmt_about(281)),
+        T.TIME_LEFT_MANY_RUNNING.format(Name="Baking", left=T.fmt_duration(380)),
         T.HOW_MUCH_GRAMS.format(grams="270", ingredient="flour", amount="2 1/4 cups"),
         T.TIMER_REMINDER.format(order=16, instruction="Into the oven."),
     ]  # fmt: skip

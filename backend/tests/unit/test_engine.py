@@ -279,14 +279,14 @@ def test_time_left_lists_timers() -> None:
     d = Driver()
     d.start()
     acts = d.at(90).voice(Intent.TIME_LEFT)
-    assert said(acts) == ["Oven preheat: 8 minutes 30 seconds left."]
+    assert said(acts) == ["About 9 minutes left on oven preheat."]
 
 
 def test_time_left_no_timers() -> None:
     d = Driver(config=EngineConfig())
     d.start()
     d.at(600).send(TimerFired(timer_id="oven"))
-    assert said(d.at(601).voice(Intent.TIME_LEFT)) == ["There are no timers running."]
+    assert said(d.at(601).voice(Intent.TIME_LEFT)) == ["There is no timer right now."]
 
 
 def test_user_timer_set_and_cancel() -> None:
@@ -572,7 +572,10 @@ def test_mixing_done_by_voice_completes_even_while_timer_runs() -> None:
     to_step(d, "mix")
     acts = d.at(d.t + 1).voice(Intent.START)
     assert said(acts) == ["Timer started, 10 seconds."]
-    acts = d.at(d.t + 3).voice(Intent.DONE)
+    acts = d.at(d.t + 3).voice(Intent.DONE)  # 7 of 10 s left: asked once
+    assert said(acts)[0].startswith("There are still 10 seconds left. Say done again")
+    assert d.state.step.id == "mix"
+    acts = d.at(d.t + 2).voice(Intent.DONE)
     assert "step:mix" in [a.timer_id for a in of_type(acts, CancelTimer)]
     assert d.state.step.id == "rest"
 

@@ -13,8 +13,6 @@ import asyncio
 import time
 from pathlib import Path
 
-import pytest
-
 from app.api.routes.sessions import StartIn
 from app.cooking.session import CookingSession
 from app.domain.actions import ShowStep
@@ -110,13 +108,11 @@ def test_bake_range_keeps_both_ends() -> None:
 
 
 # --- 4. "how much time is left?" ------------------------------------------------------------
-@pytest.mark.xfail(strict=True, reason="M3: the router drops it while the assistant speaks")
 async def test_time_left_while_the_assistant_speaks_is_answered() -> None:
     res = await IntentRouter().route("how much time is left", 0.9, 10.0, assistant_speaking=True)
     assert res.accepted and res.events[0].intent is Intent.TIME_LEFT  # type: ignore[attr-defined]
 
 
-@pytest.mark.xfail(strict=True, reason="M3: a not-started step timer is not mentioned")
 def test_time_left_mentions_a_step_timer_that_has_not_started() -> None:
     d = Driver(recipe=beat_recipe())
     d.start()
@@ -125,7 +121,6 @@ def test_time_left_mentions_a_step_timer_that_has_not_started() -> None:
     assert "has not started" in answer and "Say start when you begin" in answer
 
 
-@pytest.mark.xfail(strict=True, reason="M3: 'done' on a running timer answers with time left")
 def test_done_with_most_of_the_timer_left_asks_once() -> None:
     d = Driver(recipe=beat_recipe())
     d.start()

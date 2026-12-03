@@ -25,7 +25,7 @@ from collections import deque
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Literal, TextIO
+from typing import TYPE_CHECKING, Any, Literal, TextIO
 
 from app.dashboard.feed import DashboardFeed
 from app.domain.actions import (
@@ -57,6 +57,9 @@ from app.runtime import SessionRuntime
 from app.scenarios.simulation import Simulation
 from app.storage.session_log import SessionLogWriter
 from app.voice.intents import to_command
+
+if TYPE_CHECKING:
+    from app.voice.intent_router import RouteResult
 
 log = logging.getLogger(__name__)
 Send = Callable[[dict[str, Any]], Awaitable[None]]
@@ -201,6 +204,27 @@ class CookingSession:
         mapped = {"next": "done", "resume": "resume"}.get(text.strip().lower(), text)
         self.on_heard(text, button=True)
         self.post_event(to_command(mapped))
+
+    def on_voice_routed(self, text: str, stt_confidence: float, res: RouteResult) -> None:
+        """Log every final transcript next to what it was understood as (``voice_heard``
+        signal line): raw text, intent, confidence, accepted or dropped, and why. This is how a
+        "not understood" is diagnosed from the session log."""
+        fusion = self.sim.fusion if self.sim is not None else getattr(self.live, "fusion", None)
+        if fusion is None:
+            return
+        fusion.signals.log(
+            self.now,
+            "voice_heard",
+            {
+                "text": text,
+                "stt_confidence": round(stt_confidence, 3),
+                "intent": res.parsed.intent.value,
+                "confidence": round(res.parsed.confidence, 3),
+                "layer": res.parsed.layer,
+                "accepted": res.accepted,
+                "reason": res.reason,
+            },
+        )
 
     def on_heard(self, text: str, button: bool = False) -> None:
         """What the user said (or pressed), for captions."""

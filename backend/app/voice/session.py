@@ -69,6 +69,7 @@ class VoiceSession:
         runtime: SessionRuntime | None = None,
         post_event: Callable[[EventBase], None] | None = None,
         on_heard: Callable[[str], None] | None = None,
+        on_routed: Callable[[str, float, RouteResult], None] | None = None,
     ) -> None:
         self.settings = settings or VoiceSettings()
         self.outbox = outbox
@@ -123,6 +124,7 @@ class VoiceSession:
             on_events=self._on_events,
             on_utterance=self._record_utterance if self.recording_dir else None,
             speech=self.speech,
+            on_routed=on_routed,
         )
         self._actions: deque[Action] = deque()
         self._action_task: asyncio.Task[None] | None = None

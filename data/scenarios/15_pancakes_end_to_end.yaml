@@ -50,7 +50,7 @@ expect:
   - speak: "42 grams"
   - step: whisk_batter
   - step: rest
-  - speak: "Batter rest:"
+  - speak: "Griddle has 2 minutes 27 seconds left. Batter rest has 3 minutes 20 seconds left."
   - speak: "Griddle timer is done!"
     priority: safety
   - speak: "Back to step 12."

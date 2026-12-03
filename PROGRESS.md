@@ -717,6 +717,14 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
   - **Narrative:** "finishing 18 of 18 steps." or "…16 of 18 steps, 2 skipped."
   - **Review:** status badges, visits, a "Timer ran" column next to measured and planned time.
   - **CI fix from M1:** the product e2e runs its demo session with `&fast=1` (fast-forward is now opt-in).
+- **M3 "How much time is left?" by voice** (done).
+  - **Root causes fixed:** the router dropped it while the assistant spoke; the answer skipped a step timer that hadn't started; "done" replied with the time left; several phrasings were misparsed ("what's the timer at" → what's next).
+  - **Router:** TIME_LEFT heard during speech is held and answered once the speech ends (`RouteResult.deferred`, `VoicePipeline.answer_held`); the echo filter keeps it unless it is word for word the assistant's own sentence.
+  - **Phrasings:** a structured rule (question word + time word), more phrases and known mishearings; 40 phrasings in the table test.
+  - **Answers:** new templates for running / paused / not started / several / none, in every session state; nothing changes state.
+  - **"done" with more than 20 % of the timer left** asks once ("There are still 2 minutes left. Say done again to move on, or keep going."); the next "done" moves on. 20 % or less: moves on at once. Assumption (as planned): "done" on a mixing step whose timer never started completes it at once.
+  - **Logging:** every final transcript goes into the session log as a `voice_heard` signal (text, STT confidence, intent, confidence, layer, accepted, reason).
+  - **Tests:** `tests/unit/test_time_left_voice.py` (phrasings, 6 states x 10 phrasings, done-asks-once, deferral through a real `VoiceSession`, echo, logging); the M0 xfails for problem 4 pass. Scenarios 08, 10, 15, 17 and the voice browser test updated to the new wording.
 
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).

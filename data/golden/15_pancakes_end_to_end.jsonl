@@ -469,8 +469,8 @@
 {"actions":[],"kind":"actions","seq":234}
 {"event":{"grams":41.9,"source":"scale","ts_mono":199.0,"ts_wall":1700000199.0,"type":"weight_stable"},"kind":"event","seq":235}
 {"actions":[],"kind":"actions","seq":235}
-{"event":{"confidence":1.0,"intent":"time_left","slot":null,"source":"voice","text":"how much time is left?","ts_mono":200.0,"ts_wall":1700000200.0,"type":"voice_command","value":null},"kind":"event","seq":236}
-{"actions":[{"key":"time_left","priority":20,"text":"Griddle: 2 minutes 27 seconds left. Batter rest: 3 minutes 20 seconds left.","type":"speak"}],"kind":"actions","seq":236}
+{"event":{"confidence":0.95,"intent":"time_left","slot":null,"source":"voice","text":"how much time is left?","ts_mono":200.0,"ts_wall":1700000200.0,"type":"voice_command","value":null},"kind":"event","seq":236}
+{"actions":[{"key":"time_left","priority":20,"text":"Griddle has 2 minutes 27 seconds left. Batter rest has 3 minutes 20 seconds left.","type":"speak"}],"kind":"actions","seq":236}
 {"event":{"grams":42.2,"source":"scale","ts_mono":200.0,"ts_wall":1700000200.0,"type":"weight_stable"},"kind":"event","seq":237}
 {"actions":[],"kind":"actions","seq":237}
 {"event":{"grams":42.0,"source":"scale","ts_mono":201.0,"ts_wall":1700000201.0,"type":"weight_stable"},"kind":"event","seq":238}

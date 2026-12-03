@@ -41,6 +41,8 @@ log = logging.getLogger(__name__)
 UtteranceHandler = Callable[[Utterance, int], Awaitable[None]]
 TranscriptHandler = Callable[[Transcript, int, UtteranceTiming], Awaitable[None]]
 EventsHandler = Callable[[list[EventBase], RouteResult, int], Awaitable[None]]
+#: (raw transcript, STT confidence, route result): called for every final transcript.
+RoutedHandler = Callable[[str, float, RouteResult], None]
 
 
 @dataclass
@@ -82,6 +84,7 @@ class VoicePipeline:
         router: IntentRouter | None = None,
         on_events: EventsHandler | None = None,
         speech: SpeechQueue | None = None,
+        on_routed: RoutedHandler | None = None,
     ) -> None:
         self.outbox = outbox
         self.clock = clock
@@ -94,6 +97,10 @@ class VoicePipeline:
         self.on_transcript = on_transcript
         self.router = router
         self.on_events = on_events
+        #: Every routed transcript, accepted or dropped (the session log's ``voice_heard``).
+        self.on_routed = on_routed
+        #: Questions heard while the assistant spoke, answered when it stops.
+        self._after_speech: list[tuple[list[EventBase], RouteResult, int]] = []
         st = self.settings
         self.turns = TurnManager(
             st.duplex, st.ptt, st.half_duplex_tail_ms / 1000, on_change=self._turn_changed
@@ -277,8 +284,28 @@ class VoicePipeline:
         )
         if res.llm_ms is not None:
             await self.outbox.json(server_message("metrics", name="llm", ms=res.llm_ms, utt=n))
+        if self.on_routed is not None:
+            self.on_routed(tr.text, tr.confidence, res)
+        if res.deferred and self.assistant_speaking():
+            self._after_speech.append((res.events, res, n))
+            return
         if res.accepted and res.events and self.on_events is not None:
             await self.on_events(res.events, res, n)
+
+    def answer_held(self) -> None:
+        """The assistant stopped talking: deliver the questions heard meanwhile (once each)."""
+        held, self._after_speech = self._after_speech, []
+        if not held or self.on_events is None:
+            return
+        handler = self.on_events
+
+        async def deliver() -> None:
+            for events, res, n in held:
+                await handler(events, res, n)
+
+        task = asyncio.ensure_future(deliver())
+        self._bg.add(task)
+        task.add_done_callback(self._bg.discard)
 
     async def handle_text(self, text: str) -> None:
         """A typed utterance (debug page): skips VAD/STT, goes through the router."""
@@ -382,6 +409,8 @@ class _SpeechHooks:
         self.p.turns.assistant_ended(t)
         if self.p.router is not None:
             self.p.router.echo.ended(t)
+        if not self.p.assistant_speaking():
+            self.p.answer_held()
 
 
 SELFTEST_UTT = 4_000_000_000  # outside the speech queue's utterance-id range

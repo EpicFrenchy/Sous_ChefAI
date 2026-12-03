@@ -145,7 +145,12 @@ PHRASES: dict[Intent, tuple[str, ...]] = {
         "time left", "how much longer", "how long on the timer", "how long on the oven",
         "time check", "how is the timer", "when is the timer done", "how many minutes left",
         "how long until the timer", "how long do i have", "how much time do i have",
-        "how long until it is done", "timer status",
+        "how long until it is done", "timer status", "what is the timer at", "what is the time",
+        "how long till done", "how long until done", "how much longer on the timer",
+        "how long to go", "how much time remaining", "time remaining", "check the timer",
+        "how long is it got", "what does the timer say", "how many minutes are left",
+        "is it done yet", "how much time have i got", "how long has it got", "the timer",
+        "timer", "time",
     ),
     Intent.WHATS_NEXT: (
         "what is next", "what comes next", "what is after this", "what is the next step",
@@ -212,6 +217,13 @@ ALIASES: dict[str, Intent] = {
     "resum": Intent.RESUME, "rezoom": Intent.RESUME, "re zoom": Intent.RESUME,
     "star": Intent.START, "stark": Intent.START, "re peat": Intent.REPEAT,
     "repeats": Intent.REPEAT, "repeat dat": Intent.REPEAT,
+    # "How much time is left?" as Whisper mishears it in a noisy kitchen.
+    "how much times left": Intent.TIME_LEFT, "how much time is lift": Intent.TIME_LEFT,
+    "how much time lift": Intent.TIME_LEFT, "how much tim left": Intent.TIME_LEFT,
+    "how much dime left": Intent.TIME_LEFT, "how much time is last": Intent.TIME_LEFT,
+    "how mush time is left": Intent.TIME_LEFT, "how much time's left": Intent.TIME_LEFT,
+    "how much time s left": Intent.TIME_LEFT, "how much tie is left": Intent.TIME_LEFT,
+    "time lift": Intent.TIME_LEFT, "times left": Intent.TIME_LEFT,
 }  # fmt: skip
 
 #: Tie-break order (earlier wins on equal score). Confirmations last: "no, skip it" is a skip.
@@ -249,9 +261,21 @@ _HOW_MUCH = re.compile(
     r"^how (?:much|many(?: grams of)?) (?P<what>[a-z][a-z ]*?)"
     r"(?: do i (?:need|add|use|put in)| should i (?:add|use)| goes in| is it| again)?$"
 )
+#: Quantity questions that mention time words but ask for an amount ("how many minutes of
+#: flour" is not a thing, but "how much flour is left in the bag" is not a timer question).
+_HOW_MUCH_INGREDIENT = re.compile(r"\b(?:grams?|cups?|spoons?|tablespoons?|teaspoons?|bag|jar)\b")
 _NOT_INGREDIENT = {
     "time", "longer", "time is left", "is left", "left", "do i need", "should i add", "is it",
 }  # fmt: skip
+#: "How much time is left?" in its many shapes: a question word, then a time word. Checked
+#: after "how much <ingredient>" and the cooking questions, so "how much flour" stays HOW_MUCH.
+_TIME_LEFT = re.compile(
+    r"^(?:(?:so|okay|um|uh|hey|and)\s+)*"
+    r"(?:how (?:much|many|long)|what is the|what does the|when is|when will|is the|is it|check)\b"
+    r".*\b(?:times?|timers?|tim|tie|dime|left|lift|longer|remaining|to go|minutes?|"
+    r"seconds?|countdown|clock|done yet)\b"
+    r"|^how long (?:until|till|before|for)\b.*\b(?:done|ready|finished|out)\b"
+)
 _QUESTION = [
     re.compile(p)
     for p in (
@@ -329,6 +353,8 @@ def _structured(norm: str) -> ParsedIntent | None:
         timeish = re.search(r"\b(time|minutes?|seconds?|hours?|left|longer)\b", what)
         if what not in _NOT_INGREDIENT and not timeish:
             return ParsedIntent(Intent.HOW_MUCH, slot=what, matched="how much X")
+    if _TIME_LEFT.search(norm) and not _HOW_MUCH_INGREDIENT.search(norm):
+        return ParsedIntent(Intent.TIME_LEFT, confidence=0.95, matched="time left")
     m = _OVERRIDE.match(_LEADING_FILLER.sub("", norm))
     if m and _plausible_container(m.group("what")):
         what = strip_fillers(m.group("what").strip())

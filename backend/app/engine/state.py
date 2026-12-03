@@ -164,6 +164,8 @@ class EngineState(BaseModel):
     timer_phase: TimerPhase | None = None
     #: A range timer ("9 to 11 minutes") already gave its low-end check on this step.
     range_checked: bool = False
+    #: "done" was said once with most of the step's timer left (the next "done" moves on).
+    done_asked: bool = False
     #: Re-visiting a step whose ingredient is already in the bowl (after "back").
     review_only: bool = False
     #: Scale state captured on step entry; the step's plan does not change mid-step.

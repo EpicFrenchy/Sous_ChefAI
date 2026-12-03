@@ -139,7 +139,7 @@ def test_cookie_session_by_voice_through_the_browser(  # type: ignore[no-untyped
     page.goto(f"{live_server.url}/debug.html?autostart&recipe=chocolate_chip_cookies")
     page.wait_for_function("window.__voiceDebug.conn === 'open'", timeout=15_000)
     page.wait_for_function(
-        "window.__voiceDebug.spoken.some(t => t.startsWith('Oven preheat:'))", timeout=60_000
+        "window.__voiceDebug.spoken.some(t => t.endsWith('left on oven preheat.'))", timeout=60_000
     )
     spoken = page.evaluate("window.__voiceDebug.spoken")
     intents = page.evaluate("window.__voiceDebug.intents")

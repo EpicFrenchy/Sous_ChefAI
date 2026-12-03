@@ -145,18 +145,52 @@ def on_timer_fired(tx: Txn, ev: TimerFired) -> None:
         )
 
 
+def _name(t: TimerInfo) -> str:
+    """How a timer is named mid-sentence: "beating", "oven preheat", "your timer"."""
+    label = t.label.strip() or "timer"
+    if label.lower() in ("your", "user"):
+        return "your timer"
+    return label[0].lower() + label[1:] if not label[:2].isupper() else label
+
+
+def _cap(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
 def time_left(tx: Txn) -> None:
-    """Answer "how much time is left?" from running timers."""
-    timers = tx.state.user_visible_timers()
-    if not timers:
+    """Answer "how much time is left?" for every timer, in any session state.
+
+    Running timers first (soonest first), then paused ones, then the step's own timer if it
+    has not been started. It never changes state (and never answers a pending "done")."""
+    s = tx.state
+    live = [t for t in s.timers if t.kind is not TimerKind.INTERNAL]
+    rank = {TimerState.RUNNING: 0, TimerState.PAUSED: 1, TimerState.NOT_STARTED: 2}
+    live.sort(key=lambda t: (rank.get(t.state, 3), t.remaining(tx.now), t.id))
+    if not live:
         tx.say(T.NO_TIMERS, P.CUE, "time_left")
         return
-    parts = [
-        (T.TIME_LEFT_PAUSED if t.paused else T.TIME_LEFT_ONE).format(
-            label=t.label, left=T.fmt_duration(t.remaining(tx.now))
-        )
-        for t in timers
-    ]
+    if len(live) == 1:
+        t = live[0]
+        name = _name(t)
+        if t.state is TimerState.NOT_STARTED:
+            text = T.TIME_LEFT_NOT_STARTED.format(name=name, left=T.fmt_duration(t.duration_s))
+        elif t.paused:
+            text = T.TIME_LEFT_PAUSED.format(Name=_cap(name), left=T.fmt_about(t.remaining(tx.now)))
+        else:
+            text = T.TIME_LEFT_RUNNING.format(name=name, left=T.fmt_about(t.remaining(tx.now)))
+        tx.say(text, P.CUE, "time_left")
+        return
+    parts = []
+    for t in live:
+        name, left = _cap(_name(t)), T.fmt_duration(t.remaining(tx.now))
+        if t.state is TimerState.NOT_STARTED:
+            parts.append(T.TIME_LEFT_MANY_NOT_STARTED.format(Name=name))
+        elif t.paused:
+            parts.append(T.TIME_LEFT_MANY_PAUSED.format(Name=name, left=left))
+        else:
+            parts.append(T.TIME_LEFT_MANY_RUNNING.format(Name=name, left=left))
+    if any(t.state is TimerState.NOT_STARTED for t in live):
+        parts.append(T.TIMER_READY)
     tx.say(" ".join(parts), P.CUE, "time_left")
 
 

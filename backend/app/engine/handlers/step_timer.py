@@ -197,14 +197,42 @@ def done_after_check(tx: Txn) -> None:
     mark_satisfied(tx, "timer_elapsed")
 
 
-def not_done_reply(tx: Txn) -> None:
-    """ "done" on a timed (non-mixing) step whose timer hasn't run out."""
+#: "done" with more than this fraction of the step's timer left asks once before moving on.
+EARLY_DONE_FRACTION = 0.2
+
+
+def done_while_timing(tx: Txn) -> bool:
+    """ "done" while the step's timer is running or paused. Returns True if handled.
+
+    After a range's check, "done" ends the step. With more than 20 % of the timer left, the
+    first "done" asks ("There are still 2 minutes left. Say done again to move on, or keep
+    going.") and the next one moves on; with less left, it moves on at once. "how much time is
+    left" never counts as either."""
     s = tx.state
     info = _info(tx)
-    if s.timer_phase is TimerPhase.READY or info is None:
-        dur = step_duration(s)
-        left = T.fmt_duration(dur[0]) if dur else "a little time"
-        tx.say(T.TIMER_NOT_STARTED.format(left=left), P.CUE, "timer_not_started")
-        return
-    left = T.fmt_duration(info.remaining(tx.now))
-    tx.say(T.TIMER_STEP_NOT_DONE.format(left=left), P.CUE, "timer_not_done")
+    if s.timer_phase not in (TimerPhase.RUNNING, TimerPhase.PAUSED) or info is None:
+        return False
+    if s.range_checked:
+        done_after_check(tx)
+        return True
+    left = info.remaining(tx.now)
+    if left > EARLY_DONE_FRACTION * info.duration_s and not s.done_asked:
+        tx.set(done_asked=True)
+        tx.note("done_early_asked", "Done with the timer still running", left_s=round(left, 1))
+        tx.say(T.DONE_EARLY_CONFIRM.format(left=T.fmt_about(left)), P.CUE, "done_early")
+        return True
+    cancel_timer(tx, info.id)
+    tx.set(timer_phase=TimerPhase.DONE)
+    tx.note("step_timer_ended_by_user", "Cook moved on before the timer", left_s=round(left, 1))
+    if current_plan(tx.state).has("timer_elapsed"):
+        mark_satisfied(tx, "timer_elapsed")
+    elif not mixing.user_done(tx):
+        mixing.complete(tx)
+    return True
+
+
+def not_started_reply(tx: Txn) -> None:
+    """ "done" on a timed (non-mixing) step whose timer hasn't been started."""
+    dur = step_duration(tx.state)
+    left = T.fmt_duration(dur[0]) if dur else "a little time"
+    tx.say(T.TIMER_NOT_STARTED.format(left=left), P.CUE, "timer_not_started")

@@ -53,7 +53,6 @@ MANUAL_CONFIRMED = "Okay, {ingredient}, confirmed by you. Start pouring."
 MANUAL_NOT_ALLOWED = "I can only tell the {ingredient} by its tag. Show the tag to the camera."
 #: The mixing detector is a heuristic: it suggests, the user decides.
 MIX_SUGGEST = "This looks mixed. Say done when you're happy."
-TIMER_STEP_NOT_DONE = "There's still {left} on this step's timer. Say skip to move on anyway."
 # The current step's own timer ("beat for 3 minutes"), controlled by voice or the buttons.
 TIMER_READY = "Say start when you begin."
 TIMER_STARTED = "Timer started, {left}."
@@ -66,11 +65,19 @@ TIMER_NOT_STARTED = "The timer hasn't started. Say start when you begin, it's {l
 TIMES_UP = "Time's up."
 #: The low end of a range timer ("bake 9 to 11 minutes").
 RANGE_CHECK = "It has been {elapsed}. Check if it is {cue}. I will check again in {gap}."
-TIME_LEFT_PAUSED = "{label}: {left} left, paused."
+#: "How much time is left?" (``handlers/timers.time_left``). One timer:
+TIME_LEFT_RUNNING = "About {left} left on {name}."
+TIME_LEFT_PAUSED = "{Name} is paused with {left} left."
+TIME_LEFT_NOT_STARTED = "The {name} timer has not started. It is {left}. Say start when you begin."
+#: Several timers, one short clause each ("Baking has 6 minutes 20 seconds left. ...").
+TIME_LEFT_MANY_RUNNING = "{Name} has {left} left."
+TIME_LEFT_MANY_PAUSED = "{Name} is paused with {left} left."
+TIME_LEFT_MANY_NOT_STARTED = "{Name} has not started."
+NO_TIMERS = "There is no timer right now."
+#: "done" while the step's timer still has more than 20 % to go: asked once.
+DONE_EARLY_CONFIRM = "There are still {left} left. Say done again to move on, or keep going."
 TIMER_FIRED = "{label} timer is done!"
 TIMER_REMINDER = "Back to step {order}. {instruction}"
-TIME_LEFT_ONE = "{label}: {left} left."
-NO_TIMERS = "There are no timers running."
 TIMER_SET = "Timer set for {left}."
 TIMER_CANCELLED = "{label} timer cancelled."
 NO_TIMER_TO_CANCEL = "There's no timer to cancel."
@@ -175,6 +182,16 @@ def fmt_duration(seconds: float) -> str:
     if sec or not parts:
         parts.append(f"{sec} second{'s' if sec != 1 else ''}")
     return " ".join(parts)
+
+
+def fmt_about(seconds: float) -> str:
+    """A rounded duration for "about ... left": whole minutes from 2 minutes up, else to the
+    next 10 seconds above a minute and the next 5 seconds below ("About 3 minutes")."""
+    s = max(0.0, seconds)
+    if s >= 120:
+        return fmt_duration(int(s / 60 + 0.5) * 60)
+    step = 10 if s >= 60 else 5
+    return fmt_duration(math.ceil(s / step - 1e-9) * step)
 
 
 def fmt_range(low: float, high: float) -> str:

@@ -1,5 +1,5 @@
 name: mixing_detection_fails_falls_back_to_time
-description: The camera never sees the batter settle (bad lighting). The heuristic detector stays silent (it only ever suggests), the cook runs the timer and says done before it ends; done always wins.
+description: The camera never sees the batter settle (bad lighting). The heuristic detector stays silent (it only ever suggests), the cook runs the timer and says done before it ends. With most of the timer left, the first done asks once; the second moves on.
 recipe: test_mini
 duration: 90
 timeline:
@@ -12,9 +12,11 @@ timeline:
   - {at: 11, mix: {duration: 70, converge_tau: null}}
   - {at: 12, voice: "start"}
   - {at: 16, voice: "done"}
+  - {at: 18, voice: "done"}
 expect:
   - step: mix
   - speak: "Timer started, 10 seconds."
+  - speak: "There are still 10 seconds left. Say done again to move on, or keep going."
   - note: mixing_user_confirmed
   - step: rest
   - no_speak: "This looks mixed"

@@ -138,6 +138,7 @@ def create_app(
                         runtime=cs.runtime,
                         post_event=cs.post_event,
                         on_heard=cs.on_heard,
+                        on_routed=cs.on_voice_routed,
                     )
             recipe = load_recipe(find_recipe(options.get("recipe", DEFAULT_RECIPE)))
             return VoiceSession(

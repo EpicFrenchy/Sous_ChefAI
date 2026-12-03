@@ -251,13 +251,12 @@ def done(tx: Txn) -> None:
         return
     if plan.has("weight_reached") and weight.accept_weight(tx, "user_confirmed_weight"):
         return
-    if plan.has("mixing_done") and mixing.user_done(tx):
+    if step_timer.done_while_timing(tx):
         return
+    if plan.has("mixing_done") and mixing.user_done(tx):
+        return  # a mixing step whose timer never started: the cook judged it by eye
     if plan.has("timer_elapsed") and "timer_elapsed" not in s.satisfied:
-        if s.range_checked:
-            step_timer.done_after_check(tx)  # past the low end of the range: the cook decides
-        else:
-            step_timer.not_done_reply(tx)
+        step_timer.not_started_reply(tx)
         return
     maybe_advance(tx)
 

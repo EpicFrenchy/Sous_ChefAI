@@ -53,7 +53,7 @@ expect:
   - step: butter
   - note: ingredient_manual
   - step: cream
-  - speak: "Oven preheat:"                           # time left
+  - speak: "About 8 minutes left on oven preheat."   # time left
   - step: eggs
   - step: flour
   - speak: "I need all-purpose flour"

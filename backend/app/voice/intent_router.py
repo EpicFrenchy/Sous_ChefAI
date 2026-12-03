@@ -7,7 +7,12 @@ Order for one final transcript:
 2. **Layer 1** (rules). If the result is UNKNOWN or OTHER_QUESTION and **layer 2** (Claude) is
    available, ask it (with a timeout). A cooking answer becomes a ``QuestionAnswered`` event.
 3. **Barge-in policy**: while the assistant is speaking, only a short whitelist is acted on
-   (stop/wait, pause, repeat); anything else is dropped (it is probably echo or cross-talk).
+   (stop/wait, pause, repeat). Questions that change nothing ("how much time is left?") are
+   **held and answered once the assistant stops** (``RouteResult.deferred``). Anything else is
+   dropped (it is probably echo or cross-talk).
+4. "How much time is left?" is never taken for echo unless it is word for word something the
+   assistant just said: the assistant never asks it, and dropping it is what made it "not
+   understood" while the assistant was talking.
 
 Low-confidence skip / back / stop session are NOT handled here: the engine asks for a spoken
 yes/no itself, so the confirmation is part of the replayable session log.
@@ -41,6 +46,8 @@ log = logging.getLogger(__name__)
 
 #: Commands honoured while the assistant is talking ("stop" maps to WAIT).
 BARGE_IN = frozenset({Intent.WAIT, Intent.PAUSE, Intent.REPEAT})
+#: Read-only questions heard while the assistant talks: held, then answered when it stops.
+AFTER_SPEECH = frozenset({Intent.TIME_LEFT})
 
 
 @dataclass
@@ -89,6 +96,15 @@ class SelfHearingFilter:
                 return True
         return False
 
+    def is_exact_echo(self, transcript: str, t: float) -> bool:
+        """Whether ``transcript`` is, word for word, a recent utterance or one of its
+        sentences (the only way a question the assistant never asks can be echo)."""
+        norm = normalize(transcript)
+        return bool(norm) and any(
+            start <= t and (norm == said or norm in sentences)
+            for start, _end, said, sentences in self._recent
+        )
+
 
 @dataclass(frozen=True)
 class RouteResult:
@@ -99,6 +115,8 @@ class RouteResult:
     accepted: bool
     reason: str
     llm_ms: float | None = None
+    #: Heard while the assistant spoke: deliver ``events`` once it stops (``AFTER_SPEECH``).
+    deferred: bool = False
 
 
 Context = Callable[[], tuple[Recipe | None, Step | None]]
@@ -124,10 +142,12 @@ class IntentRouter:
         self, text: str, stt_confidence: float, t: float, assistant_speaking: bool = False
     ) -> RouteResult:
         """Decide what to do with one final transcript heard at time ``t``."""
-        if self.echo.is_echo(text, t, assistant_speaking):
+        parsed = parse_intent(text)
+        if self.echo.is_echo(text, t, assistant_speaking) and not (
+            parsed.intent in AFTER_SPEECH and not self.echo.is_exact_echo(text, t)
+        ):
             p = ParsedIntent(Intent.UNKNOWN, confidence=0.0, layer="none")
             return RouteResult(p, [], False, "self_hearing")
-        parsed = parse_intent(text)
         llm_ms = None
         if parsed.slot == IDENTIFY_SLOT and parsed.intent is Intent.OTHER_QUESTION:
             if assistant_speaking:
@@ -142,6 +162,9 @@ class IntentRouter:
             res = await self.llm.classify(text, recipe, step)
             if res is not None:
                 parsed, llm_ms = res.parsed, res.latency_ms
+        if assistant_speaking and parsed.intent in AFTER_SPEECH:
+            cmd = command_from(parsed, text, stt_confidence)
+            return RouteResult(parsed, [cmd], True, "after_speech", llm_ms, deferred=True)
         if assistant_speaking and parsed.intent not in BARGE_IN:
             return RouteResult(parsed, [], False, "assistant_speaking", llm_ms)
         if parsed.intent is Intent.OTHER_QUESTION and parsed.answer:
