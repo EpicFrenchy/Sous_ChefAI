@@ -251,7 +251,7 @@ async def run_console(
 
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
-    ap = argparse.ArgumentParser(description="Sous Chef AI terminal console")
+    ap = argparse.ArgumentParser(description="SousChef terminal console")
     ap.add_argument("--recipe", default="pancakes", help="recipe name in data/recipes or a path")
     ap.add_argument("--script", type=Path, help="run commands from a file instead of stdin")
     ap.add_argument("--log", type=Path, help="write a JSONL session log here")

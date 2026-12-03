@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Browser voice I/O for Sous Chef AI: mic capture (AudioWorklet, 16 kHz PCM over WebSocket), TTS playback, debug page.",
+  "description": "Browser voice I/O for SousChef: mic capture (AudioWorklet, 16 kHz PCM over WebSocket), TTS playback, debug page.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
