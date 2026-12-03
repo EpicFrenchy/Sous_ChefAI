@@ -672,6 +672,16 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
     - with the synthetic test voice, Whisper base.en mishears single-word "wait" ("What?"), "resume" ("Resil.") and "pause" ("Yes."), whatever the prompt; "wait a second", "hold on", "resume the timer", "keep going" and "start" are recognized. **Needs a check with a real voice.**
     - The oven reminder no longer repeats "Say start…" once the step's timer runs.
 
+- **M5 Tests** (done). New `tests/e2e/test_m5_detection.py`, on top of the detector and recognizer tests added in M0–M4 (`tests/unit/test_markers.py`, `tests/e2e/test_empty_table.py`, `tests/e2e/test_add_ingredient.py`, `tests/unit/test_step_timers.py`):
+  - **Rendered tags on the wood table** (real `cv2.aruco` marker images, warped into the frame): plain, rotated 37°/135°/250°, blurred, glare, 10 % occluded by a thumb, and blur + glare. Each is detected and confirmed once.
+  - **Negatives:** the empty table, hands only, the white box only, all of them together, and an unregistered tag (#33, listed for the UI). None produces a confirmation or a wrong-ingredient event. The wrong tag (flour while sugar is expected) produces exactly one `WrongIngredientShown`, never a confirmation.
+  - **Recorded video through the whole chain:** `VideoFileCameraSource` (a name for the existing `VideoFileSource`) → `VisionPipeline` → `ContainerRecognizer` → `SensorFusion` → engine, on a `FakeClock` that follows the video time.
+    - The 6 s empty-table video produces 0 confirmations; the engine still waits for the sugar.
+    - The same video with the sugar tag pasted in from second 3 produces **exactly one** confirmation, between 3.7 s and 4.5 s (after the stability window), one "Got the sugar", and the pour starts.
+  - **Step flow with the simulated scale:** weight poured without the container shown → no advance and no weighing. Container confirmed with nothing poured → no advance. Both → "Got the …" then "Stop." and the next step.
+  - New helpers in `app/vision/synthetic.py`: `paste_marker` and `overlay_marker_video`.
+  - Timer fake-clock tests are the M4 ones (`tests/unit/test_step_timers.py`).
+
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).
 - Dedupe thresholds (`app/recipes/dedupe.py`, report in `docs/dedupe_report.md`):

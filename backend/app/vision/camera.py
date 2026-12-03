@@ -265,6 +265,10 @@ class VideoFileSource:
         self._closed = True
 
 
+#: The name the M5 tests and docs use for a recorded-video camera.
+VideoFileCameraSource = VideoFileSource
+
+
 class ArraySource:
     """Frames from memory at a fixed rate, timestamps ``i / fps`` (tests, synthetic video).
 

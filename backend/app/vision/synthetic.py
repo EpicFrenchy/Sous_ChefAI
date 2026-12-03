@@ -66,6 +66,30 @@ def _marker_quad(m: MarkerPlacement, total_cells: float) -> np.ndarray:
     return out
 
 
+def paste_marker(img: Image, m: MarkerPlacement) -> Image:
+    """Draw a printed tag (marker plus white quiet zone) into ``img`` in place, on top of
+    whatever is there (a container held in front of the table). Returns ``img``."""
+    h, w = img.shape[:2]
+    q = m.quiet_zone_cells
+    cells = 6 + 2 * q
+    res = 300
+    tile = np.full((res, res), 255, dtype=np.uint8)
+    inner = round(res * 6 / cells)
+    off = (res - inner) // 2
+    tile[off : off + inner, off : off + inner] = cv2.resize(
+        marker_image(m.marker_id, 120), (inner, inner), interpolation=cv2.INTER_NEAREST
+    )
+    src = np.array([[0, 0], [res, 0], [res, res], [0, res]], dtype=np.float32)
+    dst = _marker_quad(m, cells).astype(np.float32)
+    hmat = cv2.getPerspectiveTransform(src, dst)
+    warped = cv2.warpPerspective(
+        cv2.cvtColor(tile, cv2.COLOR_GRAY2BGR), hmat, (w, h), flags=cv2.INTER_AREA
+    )
+    mask = cv2.warpPerspective(np.full((res, res), 255, dtype=np.uint8), hmat, (w, h))
+    img[mask > 127] = warped[mask > 127]
+    return img
+
+
 def render(scene: Scene) -> Image:
     """Render a BGR frame."""
     rng = np.random.default_rng(scene.seed)
@@ -78,28 +102,7 @@ def render(scene: Scene) -> Image:
     )
     img = np.clip(img.astype(np.float32) + tex[..., None], 0, 255).astype(np.uint8)
     for m in scene.markers:
-        q = m.quiet_zone_cells
-        cells = 6 + 2 * q
-        res = 300
-        tile = np.full((res, res), 255, dtype=np.uint8)
-        inner = round(res * 6 / cells)
-        off = (res - inner) // 2
-        tile[off : off + inner, off : off + inner] = cv2.resize(
-            marker_image(m.marker_id, 120), (inner, inner), interpolation=cv2.INTER_NEAREST
-        )
-        src = np.array([[0, 0], [res, 0], [res, res], [0, res]], dtype=np.float32)
-        dst = _marker_quad(m, cells).astype(np.float32)
-        hmat = cv2.getPerspectiveTransform(src, dst)
-        warped = cv2.warpPerspective(
-            cv2.cvtColor(tile, cv2.COLOR_GRAY2BGR),
-            hmat,
-            (scene.width, scene.height),
-            flags=cv2.INTER_AREA,
-        )
-        mask = cv2.warpPerspective(
-            np.full((res, res), 255, dtype=np.uint8), hmat, (scene.width, scene.height)
-        )
-        img[mask > 127] = warped[mask > 127]
+        paste_marker(img, m)
     if scene.markers and scene.occlusion > 0:
         m = scene.markers[0]
         quad = _marker_quad(m, 6 + 2 * m.quiet_zone_cells)
@@ -258,3 +261,32 @@ def write_video(frames: list[Image], path: str, fps: float = 10.0) -> str:
         vw.write(f)
     vw.release()
     return path
+
+
+def overlay_marker_video(
+    frames: list[Image],
+    marker_id: int,
+    *,
+    from_s: float,
+    fps: float = 10.0,
+    side_px: float = 90.0,
+    seed: int = 0,
+) -> list[Image]:
+    """``frames`` with a tag held in view from ``from_s`` on (slight hand shake and rotation),
+    pasted on top of the scene. Frames before ``from_s`` are unchanged. SYNTHETIC."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for i, f in enumerate(frames):
+        img = f.copy()
+        if i / fps >= from_s:
+            h, w = img.shape[:2]
+            m = MarkerPlacement(
+                marker_id,
+                (w * 0.62 + rng.normal(0, 3), h * 0.5 + rng.normal(0, 3)),
+                side_px,
+                rotation_deg=10 + rng.normal(0, 3),
+                tilt_deg=12 + rng.normal(0, 3),
+            )
+            paste_marker(img, m)
+        out.append(img)
+    return out
