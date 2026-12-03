@@ -749,6 +749,8 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
 
 - **M7 Verification and report** (done). `make ci` (952 tests incl. browser) and `make fe-ci` pass. The README now covers the read-out, timers (start / wait / resume, ranges, the bake, real time, `/debug/timers`) and a voice command table. The final report, with the root cause per problem, the changes and the open decisions, is at the end of `docs/bugfix_report_7.md`. Your real session log was not available; add it as a fixture to make it a regression test.
 
+- **After bugfix 7: no endless loading spinner.** The app's startup "who am I?" check had no time limit, so a server that accepts the connection but never answers (still starting, stuck, or another process holding port 8000) left the app on "Loading…" forever. It now gives up after 10 s and says "The server isn't answering", with Try again. Vitest test plus a manual check against a hung server.
+
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).
 - Dedupe thresholds (`app/recipes/dedupe.py`, report in `docs/dedupe_report.md`):

@@ -5,14 +5,15 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "./App";
 import { APP_NAME } from "./config";
-import { useAuth } from "./state/auth";
+import { AUTH_CHECK_TIMEOUT_MS, useAuth } from "./state/auth";
 import { useToasts } from "./state/toasts";
 import { Captions, Toasts } from "./ui/feedback";
 import { TopBar } from "./ui/TopBar";
 
 afterEach(() => {
   vi.restoreAllMocks();
-  useAuth.setState({ user: null, checked: false });
+  useAuth.setState({ user: null, checked: false, unreachable: false });
+  vi.useRealTimers();
 });
 
 describe("app shell", () => {
@@ -79,5 +80,25 @@ describe("auth race", () => {
     release!(new Response(JSON.stringify({ detail: "Not signed in." }), { status: 401, headers: { "content-type": "application/json" } }));
     await pending;
     expect(useAuth.getState().user?.id).toBe("u1");
+  });
+
+  it("says the server isn't answering instead of spinning forever, and retries", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const signal = (input as Request).signal;
+      return new Promise((_, reject) => signal.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))));
+    });
+    render(<MemoryRouter initialEntries={["/"]}><AppRoutes pages={{ home: <h1>My home</h1> }} /></MemoryRouter>);
+    const pending = useAuth.getState().load();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading…");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(AUTH_CHECK_TIMEOUT_MS);
+      await pending;
+    });
+    expect(screen.getByRole("heading", { name: "The server isn't answering" })).toBeInTheDocument();
+    vi.mocked(globalThis.fetch).mockResolvedValue(new Response(JSON.stringify({ id: "u1", email: "a@b.c", display_name: "", is_admin: false }), { status: 200, headers: { "content-type": "application/json" } }));
+    vi.useRealTimers();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "My home" })).toBeInTheDocument();
   });
 });

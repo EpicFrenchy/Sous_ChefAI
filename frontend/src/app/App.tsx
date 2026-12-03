@@ -15,15 +15,24 @@ import { RecorderSlot } from "./live/RecorderSlot";
 import { useAuth } from "./state/auth";
 import { useSettings } from "./state/settings";
 import { ErrorBoundary, OfflineBanner, Toasts } from "./ui/feedback";
-import { Spinner } from "./ui/controls";
+import { Button, Spinner } from "./ui/controls";
 
 function RequireAuth({ children }: { children: ReactNode }) {
-  const { user, checked } = useAuth();
+  const { user, checked, unreachable, load } = useAuth();
   const loc = useLocation();
   const settingsLoaded = useSettings((s) => s.loaded);
   useEffect(() => {
     if (user && !settingsLoaded) void useSettings.getState().load();
   }, [user, settingsLoaded]);
+  if (!checked && unreachable) {
+    return (
+      <main className="page narrow-page stack" role="alert">
+        <h1>The server isn&apos;t answering</h1>
+        <p>The app is waiting for its server. If you started it with <code>make dev</code>, check that terminal for an error, then try again.</p>
+        <Button variant="primary" onClick={() => void load()}>Try again</Button>
+      </main>
+    );
+  }
   if (!checked) return <main className="page"><Spinner /></main>;
   if (!user) return <Navigate to="/signin" replace state={{ from: loc.pathname }} />;
   return <>{children}</>;
