@@ -682,6 +682,12 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
   - New helpers in `app/vision/synthetic.py`: `paste_marker` and `overlay_marker_video`.
   - Timer fake-clock tests are the M4 ones (`tests/unit/test_step_timers.py`).
 
+- **M6 Docs and report** (done). The README now covers printing tags (100 %, matte, at least 4 cm, keep the white border), placing them (flat, facing the camera), registering them (Settings → Containers), checking them on `/camera-test`, which parts are real or simulated (and how to pick them), and how to run the tests.
+  - **Deviations from the plan, and open decisions:**
+    - **Confirmation tolerates one missed frame** (`VISION_MAX_MISSED_FRAMES=1`). The plan said any miss resets the count. A single motion-blurred frame while the container is held up was resetting real handheld sightings. Two misses in a row still reset it, and flicker never confirms (tested). Set it to 0 for strict.
+    - **Intent precedence:** on a step with its own timer, start / wait / pause / resume / continue act on that timer. Elsewhere they keep their old meanings. "Pause" therefore no longer pauses the whole session on a timed step. Say if you want it the other way.
+    - **Tiny amounts** (below `scale_min_reliable_g`, 5 g; for example 1/4 tsp salt or vanilla) are confirmed by voice ("done"). They get no container check, because the scale can't verify them either. A tag check could be added to these steps if you want it.
+
 ## Product phase: defaults and assumptions
 - App name: "App name", in `config/app.json` (one place for backend, frontend, PWA).
 - Dedupe thresholds (`app/recipes/dedupe.py`, report in `docs/dedupe_report.md`):
@@ -711,6 +717,9 @@ Plan: build the product around the engine: accounts, a shared recipe database wi
 - **Profile:** no display-name editing (no endpoint for it yet).
 
 ## Needs real-world testing
+- **Tag detection with printed tags on your table**: distance, angle, the glare from your lights (`/camera-test` shows it), and the ~1 s confirmation feeling right in the hand. Everything here was tested on rendered tags and synthetic video.
+- **Voice timer words with a real voice**: with the synthetic test voice, Whisper base.en misheard single-word "wait", "pause" and "resume" (multi-word phrases worked).
+- **Known flake:** `tests/browser/test_audio_check_page.py` sometimes hears no words under full-suite load (passes alone).
 - A real scale and camera end to end (hardware mode): tag detection distance with printed markers, pour accuracy, the calibration wizard on the ESP32 firmware, and scale port contention.
 - Audio on a real iPhone/iPad (Safari): sound turns on at the first tap, and the Ring/Silent switch.
 - Recording on real devices: Safari/iOS (MP4 path, OPFS support, wake lock), long sessions (storage growth, 1 h+), backgrounding and recovery on a phone.
