@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from app.voice.audio import write_wav
+from app.voice.models import have_piper, have_whisper
 
 pytestmark = pytest.mark.browser
 
@@ -31,7 +32,12 @@ def test_debug_page_streams_mic_audio(tmp_path: Path, live_server, browser_facto
     assert state["sessionId"]
     # A 0.3-amplitude sine is about -13.5 dBFS; AGC/NS may change it somewhat.
     assert -30 < state["serverDbfs"] < 0
-    assert state["error"] == ""
+    if have_whisper() and have_piper():
+        assert state["error"] == ""
+    else:
+        # Without the voice models the server now says so (instead of failing silently).
+        assert state["error"] == "" or state["error"].startswith(("tts_failed", "stt_failed"))
+        assert "make models" in state["error"] or state["error"] == ""
     assert not errors
     assert "AEC true" in page.inner_text("#device")
 
