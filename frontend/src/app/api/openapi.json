@@ -3455,6 +3455,27 @@
     ]
    }
   },
+  "/api/voice/status": {
+   "get": {
+    "description": "Whether speech recognition and the assistant's voice can work on this server (model\nfiles / API keys; nothing is loaded). The browser's audio check starts here.",
+    "operationId": "voice_ready_api_voice_status_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Voice Ready Api Voice Status Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Voice Ready"
+   }
+  },
   "/health": {
    "get": {
     "description": "Liveness probe.",
